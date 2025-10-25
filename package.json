@@ -1,0 +1,32 @@
+{
+  "name": "datadesaku",
+  "version": "1.0.0",
+  "description": "Aplikasi Pendataan Desa",
+  "main": "index.js",
+  "scripts": {
+    "test": "nodemon index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fauzaro01/DataDesaKu.git"
+  },
+  "author": "fauzaro01",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/fauzaro01/DataDesaKu/issues"
+  },
+  "homepage": "https://github.com/fauzaro01/DataDesaKu#readme",
+  "dependencies": {
+    "@prisma/client": "^6.17.1",
+    "@tailwindcss/cli": "^4.1.14",
+    "dotenv": "^17.2.3",
+    "ejs": "^3.1.10",
+    "express": "^5.1.0",
+    "morgan": "^1.10.1",
+    "tailwindcss": "^4.1.14"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10",
+    "prisma": "^6.17.1"
+  }
+}
