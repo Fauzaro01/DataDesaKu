@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataDesaKu - Sistem Pendataan Penduduk Desa</title>
+    <link href="/tailwind.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Custom responsive adjustments */
+        @media (max-width: 640px) {
+            .hero-section {
+                padding-top: 3rem;
+                padding-bottom: 3rem;
+            }
+        }
+        
+        /* Smooth scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* Prevent horizontal scroll on mobile */
+        body {
+            overflow-x: hidden;
+        }
+        
+        /* Mobile menu animation */
+        #mobile-menu {
+            transition: all 0.3s ease-in-out;
+        }
+        
+        /* Ensure buttons are touch-friendly on mobile */
+        @media (max-width: 640px) {
+            button, a {
+                min-height: 44px;
+                min-width: 44px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-blue-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white/80 backdrop-blur-md shadow-sm border-b border-blue-100 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-gradient-to-r from-blue-600 to-indigo-600 p-2 rounded-lg">
+                        <i class="fas fa-users text-white text-xl"></i>
+                    </div>
+                    <span class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                        DataDesaKu
+                    </span>
+                </div>
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="#" class="text-gray-700 hover:text-blue-600 transition-colors duration-200 font-medium">Beranda</a>
+                    <a href="#" class="text-gray-700 hover:text-blue-600 transition-colors duration-200 font-medium">Data Penduduk</a>
+                    <a href="#" class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-4 py-2 rounded-lg font-medium hover:shadow-md transition-all duration-200">Login</a>
+                </div>
+                <button id="mobile-menu-button" class="md:hidden p-2 rounded-md text-gray-600 hover:text-blue-600 hover:bg-gray-100 transition-colors duration-200">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            <!-- Mobile menu -->
+            <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-200">
+                <div class="px-4 py-4 space-y-3">
+                    <a href="#" class="block text-gray-700 hover:text-blue-600 transition-colors duration-200 font-medium py-2">Beranda</a>
+                    <a href="#" class="block text-gray-700 hover:text-blue-600 transition-colors duration-200 font-medium py-2">Data Penduduk</a>
+                    <a href="#" class="block bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-4 py-3 rounded-lg font-medium text-center hover:shadow-md transition-all duration-200">Login</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section relative py-12 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center">
+                <div class="mb-8">
+                    <div class="inline-flex items-center px-4 py-2 bg-blue-100 text-blue-800 rounded-full text-sm font-medium mb-6">
+                        <i class="fas fa-home mr-2"></i>
+                        Sistem Pendataan Desa Digital
+                    </div>
+                </div>
+                <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6 leading-tight">
+                    Kelola Data Penduduk
+                    <span class="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                        Desa Modern
+                    </span>
+                </h1>
+                <p class="text-lg sm:text-xl text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed px-4 sm:px-0">
+                    Platform digital terpadu untuk mengelola data penduduk desa dengan mudah, cepat, dan akurat. 
+                    Modernisasi administrasi desa untuk pelayanan yang lebih baik.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center px-4 sm:px-0">
+                    <button class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-semibold text-base sm:text-lg hover:shadow-lg transform hover:-translate-y-1 transition-all duration-200 flex items-center justify-center">
+                        <i class="fas fa-rocket mr-2"></i>
+                        Mulai Sekarang
+                    </button>
+                    <button class="bg-white text-gray-700 px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-semibold text-base sm:text-lg border-2 border-gray-200 hover:border-blue-300 hover:shadow-md transition-all duration-200 flex items-center justify-center">
+                        <i class="fas fa-play mr-2"></i>
+                        Lihat Demo
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Decorative elements -->
+        <div class="absolute top-4 left-4 sm:top-10 sm:left-10 w-12 h-12 sm:w-20 sm:h-20 bg-gradient-to-r from-blue-400 to-indigo-400 rounded-full opacity-10 animate-pulse"></div>
+        <div class="absolute bottom-4 right-4 sm:bottom-14 sm:right-10 w-20 h-20 sm:w-32 sm:h-32 bg-gradient-to-r from-indigo-400 to-purple-400 rounded-full opacity-10 animate-pulse delay-1000"></div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-20 px-4 sm:px-6 lg:px-8 bg-white/50">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+                    Fitur Unggulan
+                </h2>
+                <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+                    Solusi lengkap untuk pengelolaan data penduduk desa yang efisien dan modern
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                <!-- Feature 1 -->
+                <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300 group">
+                    <div class="bg-gradient-to-r from-blue-500 to-indigo-500 w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center mb-4 sm:mb-6 group-hover:scale-110 transition-transform duration-200">
+                        <i class="fas fa-database text-white text-lg sm:text-xl"></i>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-gray-900 mb-2 sm:mb-3">Data Terintegrasi</h3>
+                    <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                        Kelola semua data penduduk dalam satu sistem yang terintegrasi dengan keamanan tinggi.
+                    </p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300 group">
+                    <div class="bg-gradient-to-r from-green-500 to-emerald-500 w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center mb-4 sm:mb-6 group-hover:scale-110 transition-transform duration-200">
+                        <i class="fas fa-chart-bar text-white text-lg sm:text-xl"></i>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-gray-900 mb-2 sm:mb-3">Laporan Otomatis</h3>
+                    <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                        Generate laporan statistik penduduk secara otomatis dengan visualisasi data yang menarik.
+                    </p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300 group">
+                    <div class="bg-gradient-to-r from-purple-500 to-pink-500 w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center mb-4 sm:mb-6 group-hover:scale-110 transition-transform duration-200">
+                        <i class="fas fa-mobile-alt text-white text-lg sm:text-xl"></i>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-gray-900 mb-2 sm:mb-3">Akses Mobile</h3>
+                    <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                        Interface responsif yang dapat diakses dari berbagai perangkat kapan saja, dimana saja.
+                    </p>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300 group">
+                    <div class="bg-gradient-to-r from-orange-500 to-red-500 w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center mb-4 sm:mb-6 group-hover:scale-110 transition-transform duration-200">
+                        <i class="fas fa-shield-alt text-white text-lg sm:text-xl"></i>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-gray-900 mb-2 sm:mb-3">Keamanan Tinggi</h3>
+                    <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                        Sistem keamanan berlapis untuk melindungi data sensitif penduduk desa.
+                    </p>
+                </div>
+
+                <!-- Feature 5 -->
+                <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300 group">
+                    <div class="bg-gradient-to-r from-teal-500 to-cyan-500 w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center mb-4 sm:mb-6 group-hover:scale-110 transition-transform duration-200">
+                        <i class="fas fa-search text-white text-lg sm:text-xl"></i>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-gray-900 mb-2 sm:mb-3">Pencarian Cerdas</h3>
+                    <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                        Temukan data penduduk dengan cepat menggunakan fitur pencarian yang canggih.
+                    </p>
+                </div>
+
+                <!-- Feature 6 -->
+                <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300 group">
+                    <div class="bg-gradient-to-r from-indigo-500 to-blue-500 w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center mb-4 sm:mb-6 group-hover:scale-110 transition-transform duration-200">
+                        <i class="fas fa-users-cog text-white text-lg sm:text-xl"></i>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-gray-900 mb-2 sm:mb-3">Multi User</h3>
+                    <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                        Sistem multi-user dengan role dan permission yang dapat disesuaikan kebutuhan.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="py-20 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl sm:rounded-3xl p-6 sm:p-8 lg:p-12 text-white">
+                <div class="text-center mb-8 sm:mb-12">
+                    <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 sm:mb-4">
+                        Dipercaya Oleh Desa di Seluruh Indonesia
+                    </h2>
+                    <p class="text-blue-100 text-base sm:text-lg">
+                        Platform yang telah membantu digitalisasi administrasi desa
+                    </p>
+                </div>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 lg:gap-8">
+                    <div class="text-center">
+                        <div class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-1 sm:mb-2">250+</div>
+                        <div class="text-blue-100 text-sm sm:text-base">Desa Terdaftar</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-1 sm:mb-2">50K+</div>
+                        <div class="text-blue-100 text-sm sm:text-base">Data Penduduk</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-1 sm:mb-2">99%</div>
+                        <div class="text-blue-100 text-sm sm:text-base">Akurasi Data</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-1 sm:mb-2">24/7</div>
+                        <div class="text-blue-100 text-sm sm:text-base">Support</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-20 px-4 sm:px-6 lg:px-8 bg-white/50">
+        <div class="max-w-4xl mx-auto text-center px-4 sm:px-0">
+            <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4 sm:mb-6">
+                Siap Modernisasi Desa Anda?
+            </h2>
+            <p class="text-lg sm:text-xl text-gray-600 mb-6 sm:mb-8 leading-relaxed">
+                Bergabunglah dengan ratusan desa lainnya yang telah merasakan kemudahan 
+                pengelolaan data penduduk dengan DataDesaKu
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-semibold text-base sm:text-lg hover:shadow-lg transform hover:-translate-y-1 transition-all duration-200 flex items-center justify-center">
+                    <i class="fas fa-arrow-right mr-2"></i>
+                    Mulai Gratis Sekarang
+                </button>
+                <button class="bg-white text-gray-700 px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-semibold text-base sm:text-lg border-2 border-gray-200 hover:border-blue-300 hover:shadow-md transition-all duration-200 flex items-center justify-center">
+                    <i class="fas fa-phone mr-2"></i>
+                    Hubungi Kami
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-0">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+                <div class="sm:col-span-2 lg:col-span-2">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="bg-gradient-to-r from-blue-600 to-indigo-600 p-2 rounded-lg">
+                            <i class="fas fa-users text-white text-lg sm:text-xl"></i>
+                        </div>
+                        <span class="text-xl sm:text-2xl font-bold">DataDesaKu</span>
+                    </div>
+                    <p class="text-gray-400 mb-6 max-w-md text-sm sm:text-base leading-relaxed">
+                        Platform digital terpadu untuk modernisasi sistem pendataan penduduk desa 
+                        dengan teknologi terdepan dan keamanan tinggi.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-blue-400 transition-colors">
+                            <i class="fab fa-facebook-f text-lg sm:text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-blue-400 transition-colors">
+                            <i class="fab fa-twitter text-lg sm:text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-blue-400 transition-colors">
+                            <i class="fab fa-instagram text-lg sm:text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-blue-400 transition-colors">
+                            <i class="fab fa-linkedin-in text-lg sm:text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="font-semibold text-base sm:text-lg mb-3 sm:mb-4">Menu</h3>
+                    <ul class="space-y-2 text-gray-400 text-sm sm:text-base">
+                        <li><a href="#" class="hover:text-white transition-colors">Beranda</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Data Penduduk</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Login</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="font-semibold text-base sm:text-lg mb-3 sm:mb-4">Kontak</h3>
+                    <ul class="space-y-2 text-gray-400 text-sm sm:text-base">
+                        <li class="flex items-start">
+                            <i class="fas fa-envelope mr-2 mt-1 flex-shrink-0"></i>
+                            <span class="break-all">info@datadesaku.com</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-phone mr-2 flex-shrink-0"></i>
+                            <span>+62 123 456 789</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-map-marker-alt mr-2 mt-1 flex-shrink-0"></i>
+                            <span>Jakarta, Indonesia</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2025 DataDesaKu. Seluruh hak cipta dilindungi.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobile Menu Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const menuIcon = mobileMenuButton.querySelector('i');
+            
+            if (mobileMenuButton && mobileMenu) {
+                mobileMenuButton.addEventListener('click', function() {
+                    // Toggle mobile menu visibility
+                    mobileMenu.classList.toggle('hidden');
+                    
+                    // Toggle icon between bars and times
+                    if (mobileMenu.classList.contains('hidden')) {
+                        menuIcon.classList.remove('fa-times');
+                        menuIcon.classList.add('fa-bars');
+                    } else {
+                        menuIcon.classList.remove('fa-bars');
+                        menuIcon.classList.add('fa-times');
+                    }
+                });
+                
+                // Close mobile menu when clicking outside
+                document.addEventListener('click', function(event) {
+                    if (!mobileMenuButton.contains(event.target) && !mobileMenu.contains(event.target)) {
+                        mobileMenu.classList.add('hidden');
+                        menuIcon.classList.remove('fa-times');
+                        menuIcon.classList.add('fa-bars');
+                    }
+                });
+                
+                // Close mobile menu when window is resized to desktop view
+                window.addEventListener('resize', function() {
+                    if (window.innerWidth >= 768) { // md breakpoint
+                        mobileMenu.classList.add('hidden');
+                        menuIcon.classList.remove('fa-times');
+                        menuIcon.classList.add('fa-bars');
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,232 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// Enum untuk role pengguna
+enum UserRole {
+  ADMIN
+  USER
+}
+
+// Enum untuk jenis kelamin
+enum JenisKelamin {
+  LAKI_LAKI
+  PEREMPUAN
+}
+
+// Enum untuk agama
+enum Agama {
+  ISLAM
+  KRISTEN
+  KATOLIK
+  HINDU
+  BUDDHA
+  KONGHUCU
+  LAINNYA
+}
+
+// Enum untuk status perkawinan
+enum StatusPerkawinan {
+  BELUM_MENIKAH
+  MENIKAH
+  CERAI_HIDUP
+  CERAI_MATI
+}
+
+// Enum untuk status pengajuan
+enum StatusPengajuan {
+  PENDING
+  DISETUJUI
+  DITOLAK
+}
+
+// Model User untuk autentikasi dan otorisasi
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  nama      String
+  role      UserRole @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relasi dengan pengajuan penduduk (sebagai pengaju)
+  pengajuanPenduduk PengajuanPenduduk[]
+  
+  // Relasi dengan pengajuan yang disetujui admin
+  pengajuanDisetujui PengajuanPenduduk[] @relation("AdminApproval")
+  
+  // Relasi dengan kartu identitas yang diterbitkan admin
+  kartuDiterbitkan  KartuIdentitas[] @relation("KartuDiterbitkan")
+  
+  // Relasi dengan penduduk (jika user menjadi penduduk)
+  penduduk          Penduduk?
+  
+  // Relasi dengan activity log
+  activityLogs      ActivityLog[] @relation("UserActivityLog")
+
+  @@map("users")
+}
+
+// Model Penduduk - data lengkap penduduk desa
+model Penduduk {
+  id               Int              @id @default(autoincrement())
+  nik              String           @unique // Nomor Induk Kependudukan
+  nama             String
+  alamat           String           @db.Text
+  umur             Int
+  agama            Agama
+  tanggalLahir     DateTime
+  jenisKelamin     JenisKelamin
+  pekerjaan        String
+  statusPerkawinan StatusPerkawinan
+  tempatLahir      String
+  noTelepon        String?
+  
+  // Informasi tambahan
+  namaAyah         String?
+  namaIbu          String?
+  
+  // Timestamps
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  // Foreign key ke User
+  userId           Int?             @unique
+  user             User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  // Relasi dengan kartu identitas
+  kartuIdentitas   KartuIdentitas[]
+
+  @@map("penduduk")
+}
+
+// Model PengajuanPenduduk - untuk user yang mengajukan menjadi penduduk
+model PengajuanPenduduk {
+  id               Int              @id @default(autoincrement())
+  
+  // Data yang diajukan
+  nik              String           @unique
+  nama             String
+  alamat           String           @db.Text
+  umur             Int
+  agama            Agama
+  tanggalLahir     DateTime
+  jenisKelamin     JenisKelamin
+  pekerjaan        String
+  statusPerkawinan StatusPerkawinan
+  tempatLahir      String
+  noTelepon        String?
+  namaAyah         String?
+  namaIbu          String?
+  
+  // Status pengajuan
+  status           StatusPengajuan  @default(PENDING)
+  catatanAdmin     String?          @db.Text // Catatan dari admin jika ditolak
+  
+  // Timestamps
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  approvedAt       DateTime?        // Tanggal disetujui
+  
+  // Foreign key ke User yang mengajukan
+  userId           Int
+  user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Foreign key ke Admin yang menyetujui/menolak
+  approvedById     Int?
+  approvedBy       User?            @relation("AdminApproval", fields: [approvedById], references: [id], onDelete: SetNull)
+
+  @@map("pengajuan_penduduk")
+}
+
+// Enum untuk status kartu identitas
+enum StatusKartu {
+  AKTIF
+  TIDAK_AKTIF
+  KADALUARSA
+}
+
+// Model KartuIdentitas - kartu pengenal khusus desa
+model KartuIdentitas {
+  id              Int         @id @default(autoincrement())
+  nomorKartu      String      @unique // Nomor unik kartu desa
+  
+  // Informasi kartu
+  tanggalTerbit   DateTime    @default(now())
+  tanggalKadaluarsa DateTime  // Masa berlaku kartu
+  status          StatusKartu @default(AKTIF)
+  
+  // Data foto dan tanda tangan (path file)
+  fotoPath        String?
+  tandaTanganPath String?
+  
+  // Informasi tambahan
+  keterangan      String?     @db.Text
+  
+  // Timestamps
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  
+  // Foreign key ke Penduduk
+  pendudukId      Int
+  penduduk        Penduduk    @relation(fields: [pendudukId], references: [id], onDelete: Cascade)
+  
+  // Foreign key ke Admin yang menerbitkan
+  diterbitkanOleh Int?
+  admin           User?       @relation("KartuDiterbitkan", fields: [diterbitkanOleh], references: [id], onDelete: SetNull)
+
+  @@map("kartu_identitas")
+}
+
+// Model untuk informasi desa
+model InfoDesa {
+  id            Int      @id @default(autoincrement())
+  namaDesa      String
+  kecamatan     String
+  kabupaten     String
+  provinsi      String
+  kodePos       String
+  kepalaDesaa   String
+  alamatKantor  String   @db.Text
+  noTelepon     String?
+  email         String?
+  website       String?
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("info_desa")
+}
+
+// Model untuk log aktivitas sistem
+model ActivityLog {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  action      String   // CREATE, UPDATE, DELETE, LOGIN, LOGOUT, etc
+  tableName   String?  // Nama tabel yang dipengaruhi
+  recordId    String?  // ID record yang dipengaruhi
+  oldValues   String?  @db.Text // Data lama (JSON)
+  newValues   String?  @db.Text // Data baru (JSON)
+  ipAddress   String?
+  userAgent   String?  @db.Text
+  
+  createdAt   DateTime @default(now())
+  
+  user        User     @relation("UserActivityLog", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("activity_logs")
+}
+
