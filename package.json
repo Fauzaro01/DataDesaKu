@@ -6,8 +6,17 @@
   "scripts": {
     "test": "nodemon index.js",
     "dev": "nodemon index.js",
+    "start": "node index.js",
     "tailwind": "tailwindcss -i ./public/input.css -o ./public/tailwind.css --watch",
+    "db:migrate": "npx prisma migrate dev",
+    "db:generate": "npx prisma generate",
+    "db:push": "npx prisma db push",
+    "db:seed": "node prisma/seed.js",
+    "db:reset": "npx prisma migrate reset --force && npm run db:seed",
     "postinstall": "prisma generate && npx prisma db push"
+  },
+  "prisma": {
+    "seed": "node prisma/seed.js"
   },
   "repository": {
     "type": "git",
@@ -22,13 +31,22 @@
   "dependencies": {
     "@prisma/client": "^6.17.1",
     "@tailwindcss/cli": "^4.1.14",
+    "bcryptjs": "^3.0.3",
+    "connect-flash": "^0.1.1",
     "dotenv": "^17.2.3",
     "ejs": "^3.1.10",
     "express": "^5.1.0",
+    "express-session": "^1.18.2",
     "morgan": "^1.10.1",
+    "passport": "^0.7.0",
+    "passport-local": "^1.0.0",
     "tailwindcss": "^4.1.14"
   },
   "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/express-session": "^1.18.2",
+    "@types/passport": "^1.0.17",
+    "@types/passport-local": "^1.0.38",
     "nodemon": "^3.1.10",
     "prisma": "^6.17.1"
   }

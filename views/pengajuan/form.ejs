@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengajuan Kependudukan - DataDesaKu</title>
+    <link href="/tailwind.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { overflow-x: hidden; }
+        .form-input { transition: all 0.3s ease; }
+        .form-input:focus { transform: translateY(-1px); }
+        .loading { opacity: 0.7; pointer-events: none; }
+        .step { transition: all 0.5s ease; }
+        .step.hidden { opacity: 0; transform: translateX(50px); pointer-events: none; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-blue-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white/80 backdrop-blur-md shadow-sm border-b border-blue-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-gradient-to-r from-blue-600 to-indigo-600 p-2 rounded-lg">
+                        <i class="fas fa-users text-white text-xl"></i>
+                    </div>
+                    <a href="/" class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                        DataDesaKu
+                    </a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="/dashboard" class="text-gray-700 hover:text-blue-600 transition-colors duration-200 font-medium">
+                        <i class="fas fa-arrow-left mr-2"></i>Dashboard
+                    </a>
+                    <span class="text-sm text-gray-600">Hai, <strong><%= user.nama %></strong></span>
+                    <form action="/auth/logout" method="POST" class="inline">
+                        <button type="submit" class="bg-red-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-red-600 transition-colors">
+                            <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <div class="mx-auto h-16 w-16 bg-gradient-to-r from-green-600 to-emerald-600 rounded-full flex items-center justify-center mb-6">
+                <i class="fas fa-file-alt text-white text-2xl"></i>
+            </div>
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Pengajuan Kependudukan</h1>
+            <p class="text-gray-600">Isi formulir berikut untuk mengajukan diri sebagai penduduk desa</p>
+        </div>
+
+        <!-- Progress Steps -->
+        <div class="mb-8">
+            <div class="flex items-center justify-center space-x-4">
+                <div class="flex items-center">
+                    <div id="step1-indicator" class="w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold">1</div>
+                    <span class="ml-2 text-sm font-medium text-blue-600">Data Pribadi</span>
+                </div>
+                <div class="w-12 h-1 bg-gray-300" id="progress1"></div>
+                <div class="flex items-center">
+                    <div id="step2-indicator" class="w-10 h-10 bg-gray-300 text-gray-500 rounded-full flex items-center justify-center font-bold">2</div>
+                    <span class="ml-2 text-sm font-medium text-gray-500">Data Keluarga</span>
+                </div>
+                <div class="w-12 h-1 bg-gray-300" id="progress2"></div>
+                <div class="flex items-center">
+                    <div id="step3-indicator" class="w-10 h-10 bg-gray-300 text-gray-500 rounded-full flex items-center justify-center font-bold">3</div>
+                    <span class="ml-2 text-sm font-medium text-gray-500">Konfirmasi</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Flash Messages -->
+        <% if (messages.error && messages.error.length > 0) { %>
+            <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+                <div class="flex items-center">
+                    <i class="fas fa-exclamation-circle text-red-500 mr-3"></i>
+                    <div class="text-red-700">
+                        <% messages.error.forEach(function(error) { %>
+                            <p class="text-sm"><%= error %></p>
+                        <% }); %>
+                    </div>
+                </div>
+            </div>
+        <% } %>
+
+        <!-- Form Container -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8">
+            <form id="pengajuanForm" action="/pengajuan" method="POST">
+                <!-- Step 1: Data Pribadi -->
+                <div id="step1" class="step">
+                    <h3 class="text-xl font-bold text-gray-900 mb-6">Step 1: Data Pribadi</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- NIK -->
+                        <div class="md:col-span-2">
+                            <label for="nik" class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-id-card mr-2 text-gray-400"></i>NIK (Nomor Induk Kependudukan) *
+                            </label>
+                            <input 
+                                id="nik" 
+                                name="nik" 
+                                type="text" 
+                                required 
+                                pattern="[0-9]{16}"
+                                maxlength="16"
+                                class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                placeholder="Masukkan 16 digit NIK"
+                            >
+                            <p class="text-xs text-gray-500 mt-1">16 digit angka sesuai KTP</p>
+                        </div>
+
+                        <!-- Nama Lengkap -->
+                        <div class="md:col-span-2">
+                            <label for="nama" class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-user mr-2 text-gray-400"></i>Nama Lengkap *
+                            </label>
+                            <input 
+                                id="nama" 
+                                name="nama" 
+                                type="text" 
+                                required 
+                                maxlength="100"
+                                class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                placeholder="Nama lengkap sesuai KTP"
+                            >
+                        </div>
+
+                        <!-- Tempat Lahir -->
+                        <div>
+                            <label for="tempatLahir" class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-map-marker-alt mr-2 text-gray-400"></i>Tempat Lahir *
+                            </label>
+                            <input 
+                                id="tempatLahir" 
+                                name="tempatLahir" 
+                                type="text" 
+                                required 
+                                maxlength="50"
+                                class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                placeholder="Kota/Kabupaten tempat lahir"
+                            >
+                        </div>
+
+                        <!-- Tanggal Lahir -->
+                        <div>
+                            <label for="tanggalLahir" class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-calendar mr-2 text-gray-400"></i>Tanggal Lahir *
+                            </label>
+                            <input 
+                                id="tanggalLahir" 
+                                name="tanggalLahir" 
+                                type="date" 
+                                required 
+                                max="2006-01-01"
+                                class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            >
+                        </div>
+
+                        <!-- Jenis Kelamin -->
+                        <div>
+                            <label for="jenisKelamin" class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-venus-mars mr-2 text-gray-400"></i>Jenis Kelamin *
+                            </label>
+                            <select 
+                                id="jenisKelamin" 
+                                name="jenisKelamin" 
+                                required 
+                                class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            >
+                                <option value="">Pilih Jenis Kelamin</option>
+                                <option value="LAKI_LAKI">Laki-laki</option>
+                                <option value="PEREMPUAN">Perempuan</option>
+                            </select>
+                        </div>
+
+                        <!-- Agama -->
+                        <div>
+                            <label for="agama" class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-praying-hands mr-2 text-gray-400"></i>Agama *
+                            </label>
+                            <select 
+                                id="agama" 
+                                name="agama" 
+                                required 
+                                class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            >
+                                <option value="">Pilih Agama</option>
+                                <option value="ISLAM">Islam</option>
+                                <option value="KRISTEN">Kristen</option>
+                                <option value="KATOLIK">Katolik</option>
+                                <option value="HINDU">Hindu</option>
+                                <option value="BUDDHA">Buddha</option>
+                                <option value="KONGHUCU">Konghucu</option>
+                                <option value="LAINNYA">Lainnya</option>
+                            </select>
+                        </div>
+
+                        <!-- Status Perkawinan -->
+                        <div>
+                            <label for="statusPerkawinan" class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-ring mr-2 text-gray-400"></i>Status Perkawinan *
+                            </label>
+                            <select 
+                                id="statusPerkawinan" 
+                                name="statusPerkawinan" 
+                                required 
+                                class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            >
+                                <option value="">Pilih Status</option>
+                                <option value="BELUM_MENIKAH">Belum Menikah</option>
+                                <option value="MENIKAH">Menikah</option>
+                                <option value="CERAI_HIDUP">Cerai Hidup</option>
+                                <option value="CERAI_MATI">Cerai Mati</option>
+                            </select>
+                        </div>
+
+                        <!-- Pekerjaan -->
+                        <div>
+                            <label for="pekerjaan" class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-briefcase mr-2 text-gray-400"></i>Pekerjaan *
+                            </label>
+                            <input 
+                                id="pekerjaan" 
+                                name="pekerjaan" 
+                                type="text" 
+                                required 
+                                maxlength="50"
+                                class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                placeholder="Pekerjaan/Profesi"
+                            >
+                        </div>
+
+                        <!-- Alamat -->
+                        <div class="md:col-span-2">
+                            <label for="alamat" class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-home mr-2 text-gray-400"></i>Alamat Lengkap *
+                            </label>
+                            <textarea 
+                                id="alamat" 
+                                name="alamat" 
+                                required 
+                                rows="3"
+                                maxlength="500"
+                                class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                placeholder="Alamat lengkap tempat tinggal"
+                            ></textarea>
+                        </div>
+
+                        <!-- No Telepon -->
+                        <div>
+                            <label for="noTelepon" class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-phone mr-2 text-gray-400"></i>No. Telepon
+                            </label>
+                            <input 
+                                id="noTelepon" 
+                                name="noTelepon" 
+                                type="tel" 
+                                maxlength="15"
+                                class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                placeholder="08xxxxxxxxxx"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end mt-8">
+                        <button type="button" onclick="nextStep(2)" class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all duration-200">
+                            Selanjutnya <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Data Keluarga -->
+                <div id="step2" class="step hidden">
+                    <h3 class="text-xl font-bold text-gray-900 mb-6">Step 2: Data Keluarga</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Nama Ayah -->
+                        <div>
+                            <label for="namaAyah" class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-male mr-2 text-gray-400"></i>Nama Ayah
+                            </label>
+                            <input 
+                                id="namaAyah" 
+                                name="namaAyah" 
+                                type="text" 
+                                maxlength="100"
+                                class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                placeholder="Nama lengkap ayah"
+                            >
+                        </div>
+
+                        <!-- Nama Ibu -->
+                        <div>
+                            <label for="namaIbu" class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-female mr-2 text-gray-400"></i>Nama Ibu
+                            </label>
+                            <input 
+                                id="namaIbu" 
+                                name="namaIbu" 
+                                type="text" 
+                                maxlength="100"
+                                class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                placeholder="Nama lengkap ibu"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Info -->
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mt-6">
+                        <div class="flex items-start">
+                            <i class="fas fa-info-circle text-blue-500 mr-3 mt-1"></i>
+                            <div class="text-blue-700 text-sm">
+                                <p class="font-medium mb-1">Informasi Data Keluarga</p>
+                                <p>Data keluarga bersifat opsional namun disarankan untuk diisi guna melengkapi data kependudukan.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between mt-8">
+                        <button type="button" onclick="prevStep(1)" class="bg-gray-500 text-white px-6 py-3 rounded-lg font-semibold hover:bg-gray-600 transition-all duration-200">
+                            <i class="fas fa-arrow-left mr-2"></i> Sebelumnya
+                        </button>
+                        <button type="button" onclick="nextStep(3)" class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all duration-200">
+                            Selanjutnya <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Konfirmasi -->
+                <div id="step3" class="step hidden">
+                    <h3 class="text-xl font-bold text-gray-900 mb-6">Step 3: Konfirmasi Data</h3>
+                    
+                    <div id="konfirmasi-data" class="bg-gray-50 rounded-lg p-6 mb-6">
+                        <!-- Data akan diisi oleh JavaScript -->
+                    </div>
+
+                    <!-- Persetujuan -->
+                    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+                        <div class="flex items-start">
+                            <input type="checkbox" id="persetujuan" required class="mt-1 mr-3">
+                            <div class="text-yellow-800 text-sm">
+                                <label for="persetujuan" class="font-medium cursor-pointer">
+                                    Saya menyatakan bahwa data yang saya berikan adalah benar dan dapat dipertanggungjawabkan.
+                                </label>
+                                <p class="mt-1">Pengajuan ini akan direview oleh admin desa dan saya bersedia menerima keputusan yang diberikan.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between">
+                        <button type="button" onclick="prevStep(2)" class="bg-gray-500 text-white px-6 py-3 rounded-lg font-semibold hover:bg-gray-600 transition-all duration-200">
+                            <i class="fas fa-arrow-left mr-2"></i> Sebelumnya
+                        </button>
+                        <button type="submit" id="submitBtn" class="bg-gradient-to-r from-green-600 to-emerald-600 text-white px-6 py-3 rounded-lg font-semibold hover:from-green-700 hover:to-emerald-700 transition-all duration-200">
+                            <i class="fas fa-paper-plane mr-2"></i> Ajukan Kependudukan
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+
+        // Auto calculate age
+        document.getElementById('tanggalLahir').addEventListener('change', function() {
+            const birthDate = new Date(this.value);
+            const today = new Date();
+            let age = today.getFullYear() - birthDate.getFullYear();
+            const monthDiff = today.getMonth() - birthDate.getMonth();
+            
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+                age--;
+            }
+            
+            // Set hidden umur field
+            let umurField = document.getElementById('umur');
+            if (!umurField) {
+                umurField = document.createElement('input');
+                umurField.type = 'hidden';
+                umurField.name = 'umur';
+                umurField.id = 'umur';
+                document.getElementById('pengajuanForm').appendChild(umurField);
+            }
+            umurField.value = age;
+        });
+
+        function validateStep(step) {
+            let isValid = true;
+            const stepElement = document.getElementById(`step${step}`);
+            const requiredFields = stepElement.querySelectorAll('[required]');
+            
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    field.classList.add('border-red-300');
+                    isValid = false;
+                } else {
+                    field.classList.remove('border-red-300');
+                }
+            });
+
+            // Validate NIK format
+            if (step === 1) {
+                const nik = document.getElementById('nik');
+                if (nik.value && (nik.value.length !== 16 || !/^\d{16}$/.test(nik.value))) {
+                    nik.classList.add('border-red-300');
+                    alert('NIK harus 16 digit angka');
+                    isValid = false;
+                }
+            }
+
+            return isValid;
+        }
+
+        function nextStep(step) {
+            if (validateStep(currentStep)) {
+                document.getElementById(`step${currentStep}`).classList.add('hidden');
+                document.getElementById(`step${step}`).classList.remove('hidden');
+                
+                updateStepIndicator(step);
+                currentStep = step;
+
+                if (step === 3) {
+                    showKonfirmasi();
+                }
+            }
+        }
+
+        function prevStep(step) {
+            document.getElementById(`step${currentStep}`).classList.add('hidden');
+            document.getElementById(`step${step}`).classList.remove('hidden');
+            
+            updateStepIndicator(step);
+            currentStep = step;
+        }
+
+        function updateStepIndicator(activeStep) {
+            for (let i = 1; i <= 3; i++) {
+                const indicator = document.getElementById(`step${i}-indicator`);
+                const progress = document.getElementById(`progress${i}`);
+                
+                if (i <= activeStep) {
+                    indicator.classList.remove('bg-gray-300', 'text-gray-500');
+                    indicator.classList.add('bg-blue-600', 'text-white');
+                    indicator.parentElement.querySelector('span').classList.remove('text-gray-500');
+                    indicator.parentElement.querySelector('span').classList.add('text-blue-600');
+                } else {
+                    indicator.classList.remove('bg-blue-600', 'text-white');
+                    indicator.classList.add('bg-gray-300', 'text-gray-500');
+                    indicator.parentElement.querySelector('span').classList.remove('text-blue-600');
+                    indicator.parentElement.querySelector('span').classList.add('text-gray-500');
+                }
+
+                if (progress && i < activeStep) {
+                    progress.classList.remove('bg-gray-300');
+                    progress.classList.add('bg-blue-600');
+                } else if (progress) {
+                    progress.classList.remove('bg-blue-600');
+                    progress.classList.add('bg-gray-300');
+                }
+            }
+        }
+
+        function showKonfirmasi() {
+            const data = {
+                'NIK': document.getElementById('nik').value,
+                'Nama': document.getElementById('nama').value,
+                'Tempat/Tgl Lahir': `${document.getElementById('tempatLahir').value}, ${document.getElementById('tanggalLahir').value}`,
+                'Jenis Kelamin': document.getElementById('jenisKelamin').options[document.getElementById('jenisKelamin').selectedIndex].text,
+                'Agama': document.getElementById('agama').options[document.getElementById('agama').selectedIndex].text,
+                'Status Perkawinan': document.getElementById('statusPerkawinan').options[document.getElementById('statusPerkawinan').selectedIndex].text,
+                'Pekerjaan': document.getElementById('pekerjaan').value,
+                'Alamat': document.getElementById('alamat').value,
+                'No. Telepon': document.getElementById('noTelepon').value || '-',
+                'Nama Ayah': document.getElementById('namaAyah').value || '-',
+                'Nama Ibu': document.getElementById('namaIbu').value || '-'
+            };
+
+            let html = '<h4 class="font-semibold text-gray-900 mb-4">Periksa Kembali Data Anda:</h4>';
+            html += '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">';
+            
+            for (const [key, value] of Object.entries(data)) {
+                html += `
+                    <div class="flex justify-between py-2 border-b border-gray-200">
+                        <span class="font-medium text-gray-700">${key}:</span>
+                        <span class="text-gray-900">${value}</span>
+                    </div>
+                `;
+            }
+            
+            html += '</div>';
+            document.getElementById('konfirmasi-data').innerHTML = html;
+        }
+
+        // Form submission
+        document.getElementById('pengajuanForm').addEventListener('submit', function(e) {
+            if (!validateStep(3)) {
+                e.preventDefault();
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Mengirim...';
+        });
+
+        // NIK input validation
+        document.getElementById('nik').addEventListener('input', function() {
+            this.value = this.value.replace(/\D/g, '');
+        });
+
+        // Phone input validation
+        document.getElementById('noTelepon').addEventListener('input', function() {
+            this.value = this.value.replace(/\D/g, '');
+        });
+    </script>
+</body>
+</html>
