@@ -89,7 +89,7 @@
 
         <!-- Form Container -->
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8">
-            <form id="pengajuanForm" action="/pengajuan" method="POST">
+            <form id="pengajuanForm" action="/pengajuan" method="POST" enctype="multipart/form-data">
                 <!-- Step 1: Data Pribadi -->
                 <div id="step1" class="step">
                     <h3 class="text-xl font-bold text-gray-900 mb-6">Step 1: Data Pribadi</h3>
@@ -263,6 +263,28 @@
                                 class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                 placeholder="08xxxxxxxxxx"
                             >
+                        </div>
+
+                        <!-- Foto Profil -->
+                        <div>
+                            <label for="foto" class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-camera mr-2 text-gray-400"></i>Foto Profil *
+                            </label>
+                            <div class="relative">
+                                <input 
+                                    id="foto" 
+                                    name="foto" 
+                                    type="file" 
+                                    required 
+                                    accept="image/jpeg,image/jpg,image/png"
+                                    class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                >
+                                <p class="text-xs text-gray-500 mt-1">Format: JPG, JPEG, PNG. Maksimal 2MB</p>
+                            </div>
+                            <!-- Preview foto -->
+                            <div id="fotoPreview" class="mt-3 hidden">
+                                <img id="previewImage" src="" alt="Preview" class="w-32 h-32 object-cover rounded-lg border border-gray-300">
+                            </div>
                         </div>
                     </div>
 
@@ -517,6 +539,42 @@
         // Phone input validation
         document.getElementById('noTelepon').addEventListener('input', function() {
             this.value = this.value.replace(/\D/g, '');
+        });
+
+        // Photo upload preview
+        document.getElementById('foto').addEventListener('change', function() {
+            const file = this.files[0];
+            const preview = document.getElementById('fotoPreview');
+            const previewImage = document.getElementById('previewImage');
+            
+            if (file) {
+                // Validate file size (2MB = 2 * 1024 * 1024 bytes)
+                if (file.size > 2 * 1024 * 1024) {
+                    alert('Ukuran file terlalu besar. Maksimal 2MB');
+                    this.value = '';
+                    preview.classList.add('hidden');
+                    return;
+                }
+
+                // Validate file type
+                const validTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+                if (!validTypes.includes(file.type)) {
+                    alert('Format file tidak valid. Gunakan JPG, JPEG, atau PNG');
+                    this.value = '';
+                    preview.classList.add('hidden');
+                    return;
+                }
+
+                // Show preview
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImage.src = e.target.result;
+                    preview.classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                preview.classList.add('hidden');
+            }
         });
     </script>
 </body>

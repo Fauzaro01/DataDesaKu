@@ -5,8 +5,10 @@ const path = require('path');
 const session = require('express-session');
 const flash = require('connect-flash');
 const { passport, ensureUser } = require('./config/passport');
+const { PrismaClient } = require('@prisma/client');
 
 const app = express();
+const prisma = new PrismaClient();
 
 // Middleware setup
 app.use(express.urlencoded({ extended: true }));
@@ -44,20 +46,19 @@ app.use((req, res, next) => {
 const authRoutes = require('./route/auth');
 const pengajuanRoutes = require('./route/pengajuan');
 const adminRoutes = require('./route/admin');
+const pendudukRoutes = require('./route/penduduk');
 
 app.use('/auth', authRoutes);
 app.use('/pengajuan', pengajuanRoutes);
 app.use('/admin/pengajuan', adminRoutes);
+app.use('/admin/penduduk', pendudukRoutes);
 
 // Protected routes
 const { ensureAuthenticated, ensureAdmin } = require('./config/passport');
 
 // Home page
 app.get('/', (req, res) => {
-    res.render('index', { 
-        title: 'DataDesaKu - Sistem Pendataan Penduduk Desa',
-        user: req.user 
-    });
+    res.render('index');
 });
 
 // Dashboard untuk user biasa
@@ -69,11 +70,153 @@ app.get('/dashboard', ensureAuthenticated, (req, res) => {
 });
 
 // Dashboard untuk admin
-app.get('/admin', ensureAdmin, (req, res) => {
-    res.render('dashboard/admin', {
-        title: 'Admin Dashboard - DataDesaKu',
-        user: req.user
-    });
+app.get('/admin', ensureAdmin, async (req, res) => {
+    try {
+        // Ambil statistik dari database
+        const totalPenduduk = await prisma.penduduk.count();
+        const pengajuanPending = await prisma.pengajuanPenduduk.count({
+            where: { status: 'PENDING' }
+        });
+        const pengajuanDisetujui = await prisma.pengajuanPenduduk.count({
+            where: { status: 'DISETUJUI' }
+        });
+        const pendudukDenganKartu = await prisma.penduduk.count({
+            where: { uidKartu: { not: null } }
+        });
+
+        res.render('dashboard/admin', {
+            title: 'Admin Dashboard - DataDesaKu',
+            user: req.user,
+            stats: {
+                totalPenduduk,
+                pengajuanPending,
+                pengajuanDisetujui,
+                pendudukDenganKartu
+            }
+        });
+    } catch (error) {
+        console.error('Error loading admin dashboard:', error);
+        res.render('dashboard/admin', {
+            title: 'Admin Dashboard - DataDesaKu',
+            user: req.user,
+            stats: {
+                totalPenduduk: 0,
+                pengajuanPending: 0,
+                pengajuanDisetujui: 0,
+                pendudukDenganKartu: 0
+            }
+        });
+    }
+});
+
+app.get('/penduduk', async (req, res) => {
+    try {
+        const { search, page = 1, agama, jenisKelamin, pekerjaan } = req.query;
+        const limit = 12; // Menampilkan dalam bentuk card grid
+        const offset = (page - 1) * limit;
+
+        // Build query conditions
+        const where = {};
+        
+        // Search query
+        if (search) {
+            where.OR = [
+                { nama: { contains: search } },
+                { alamat: { contains: search } },
+                { pekerjaan: { contains: search } }
+            ];
+        }
+
+        // Filter conditions
+        if (agama && agama !== 'all') {
+            where.agama = agama;
+        }
+        if (jenisKelamin && jenisKelamin !== 'all') {
+            where.jenisKelamin = jenisKelamin;
+        }
+        if (pekerjaan && pekerjaan !== 'all') {
+            where.pekerjaan = { contains: pekerjaan };
+        }
+
+        // Get data penduduk dengan informasi terbatas (tanpa data sensitif)
+        const [penduduk, total] = await Promise.all([
+            prisma.penduduk.findMany({
+                where,
+                select: {
+                    id: true,
+                    nama: true,
+                    // NIK disembunyikan untuk privasi
+                    alamat: true, // Alamat disederhanakan di view
+                    jenisKelamin: true,
+                    agama: true,
+                    pekerjaan: true,
+                    // Data keluarga dan nomor telepon disembunyikan
+                    createdAt: true
+                },
+                orderBy: {
+                    nama: 'asc' // Urutkan berdasarkan nama A-Z
+                },
+                skip: offset,
+                take: limit
+            }),
+            prisma.penduduk.count({ where })
+        ]);
+
+        // Get statistics untuk ditampilkan
+        const stats = await prisma.penduduk.groupBy({
+            by: ['agama'],
+            _count: { agama: true }
+        });
+
+        const agamaStats = stats.reduce((acc, item) => {
+            acc[item.agama] = item._count.agama;
+            return acc;
+        }, {});
+
+        // Get unique values untuk filter
+        const [agamaList, pekerjaanList] = await Promise.all([
+            prisma.penduduk.groupBy({ by: ['agama'] }),
+            prisma.penduduk.groupBy({ by: ['pekerjaan'] })
+        ]);
+
+        const totalPages = Math.ceil(total / limit);
+
+        res.render('penduduk', {
+            title: 'Data Penduduk Desa - DataDesaKu',
+            user: req.user || null,
+            penduduk,
+            search: search || '',
+            filters: {
+                agama: agama || 'all',
+                jenisKelamin: jenisKelamin || 'all',
+                pekerjaan: pekerjaan || 'all'
+            },
+            agamaList: agamaList.map(a => a.agama),
+            pekerjaanList: pekerjaanList.map(p => p.pekerjaan),
+            agamaStats,
+            currentPage: parseInt(page),
+            totalPages,
+            total,
+            messages: req.flash()
+        });
+
+    } catch (error) {
+        console.error('Error fetching public penduduk data:', error);
+        res.render('penduduk', {
+            title: 'Data Penduduk Desa - DataDesaKu',
+            user: req.user || null,
+            penduduk: [],
+            search: '',
+            filters: { agama: 'all', jenisKelamin: 'all', pekerjaan: 'all' },
+            agamaList: [],
+            pekerjaanList: [],
+            agamaStats: {},
+            currentPage: 1,
+            totalPages: 1,
+            total: 0,
+            messages: [{ error: ['Terjadi kesalahan saat memuat data'] }]
+        });
+    }
 });
 
 // 404 Handler

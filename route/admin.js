@@ -114,7 +114,8 @@ router.post('/:id/approve', ensureAuthenticated, ensureAdmin, async (req, res) =
                     noTelepon: pengajuan.noTelepon,
                     namaAyah: pengajuan.namaAyah,
                     namaIbu: pengajuan.namaIbu,
-                    createdById: req.user.id
+                    foto: pengajuan.foto, // Transfer foto dari pengajuan
+                    userId: pengajuan.userId // Menghubungkan dengan user yang mengajukan
                 }
             });
 
@@ -127,7 +128,6 @@ router.post('/:id/approve', ensureAuthenticated, ensureAdmin, async (req, res) =
     } catch (error) {
         console.error('Error approving pengajuan:', error);
         
-        // Handle specific errors
         if (error.code === 'P2002') {
             req.flash('error', 'NIK sudah terdaftar sebagai penduduk');
         } else {

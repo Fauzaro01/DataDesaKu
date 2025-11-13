@@ -102,7 +102,7 @@ router.post('/login', ensureGuest, (req, res, next) => {
             
             // Redirect berdasarkan role
             if (user.role === 'ADMIN') {
-                return res.redirect('/admin/dashboard');
+                return res.redirect('/admin/');
             } else {
                 return res.redirect('/dashboard');
             }

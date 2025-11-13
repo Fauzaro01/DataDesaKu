@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link href="/tailwind.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-blue-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white/80 backdrop-blur-md shadow-sm border-b border-blue-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-gradient-to-r from-blue-600 to-indigo-600 p-2 rounded-lg">
+                        <i class="fas fa-users text-white text-xl"></i>
+                    </div>
+                    <a href="/" class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                        DataDesaKu
+                    </a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="/admin/penduduk" class="text-gray-700 hover:text-blue-600 transition-colors duration-200 font-medium">
+                        <i class="fas fa-arrow-left mr-2"></i>Kembali ke Data Penduduk
+                    </a>
+                    <span class="text-sm text-gray-600">Hai, <strong><%= user.nama %></strong></span>
+                    <form action="/auth/logout" method="POST" class="inline">
+                        <button type="submit" class="bg-red-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-red-600 transition-colors">
+                            <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+        <!-- Flash Messages -->
+        <% if (messages.error && messages.error.length > 0) { %>
+            <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+                <div class="flex items-center">
+                    <i class="fas fa-exclamation-circle text-red-500 mr-3"></i>
+                    <div class="text-red-700">
+                        <% messages.error.forEach(function(error) { %>
+                            <p class="text-sm"><%= error %></p>
+                        <% }); %>
+                    </div>
+                </div>
+            </div>
+        <% } %>
+
+        <% if (messages.success && messages.success.length > 0) { %>
+            <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
+                <div class="flex items-center">
+                    <i class="fas fa-check-circle text-green-500 mr-3"></i>
+                    <div class="text-green-700">
+                        <% messages.success.forEach(function(success) { %>
+                            <p class="text-sm"><%= success %></p>
+                        <% }); %>
+                    </div>
+                </div>
+            </div>
+        <% } %>
+
+        <!-- Header Card -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-6">
+            <div class="bg-gradient-to-r from-sky-500 to-sky-600 px-6 py-8">
+                <div class="flex items-center space-x-6">
+                    <div class="h-24 w-24 rounded-full bg-white/20 backdrop-blur-sm border-4 border-white/30 overflow-hidden flex items-center justify-center">
+                        <% if (penduduk.foto) { %>
+                            <img src="/img/upload/<%= penduduk.foto %>" alt="Foto <%= penduduk.nama %>" 
+                                 class="w-full h-full object-cover">
+                        <% } else { %>
+                            <span class="text-white font-bold text-2xl">
+                                <%= penduduk.nama.split(' ').map(n => n.charAt(0)).join('').substring(0, 2).toUpperCase() %>
+                            </span>
+                        <% } %>
+                    </div>
+                    <div class="text-white">
+                        <h1 class="text-3xl font-bold mb-2"><%= penduduk.nama %></h1>
+                        <p class="text-sky-100 text-lg">NIK: <%= penduduk.nik %></p>
+                        <div class="flex items-center mt-2">
+                            <% if (penduduk.uidKartu) { %>
+                                <span class="inline-flex px-3 py-1 text-sm font-medium bg-green-500/20 text-green-100 rounded-full border border-green-400/30">
+                                    <i class="fas fa-id-card mr-2"></i>Kartu: <%= penduduk.uidKartu %>
+                                </span>
+                            <% } else { %>
+                                <span class="inline-flex px-3 py-1 text-sm font-medium bg-yellow-500/20 text-yellow-100 rounded-full border border-yellow-400/30">
+                                    <i class="fas fa-exclamation-triangle mr-2"></i>Belum Ada Kartu
+                                </span>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="px-6 py-4 bg-gray-50 border-b border-gray-100">
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <a href="/admin/penduduk/<%= penduduk.id %>/edit" class="flex-1 bg-yellow-600 text-white text-center px-4 py-2 rounded-lg hover:bg-yellow-700 transition-colors duration-200 font-semibold">
+                        <i class="fas fa-edit mr-2"></i>Edit Data
+                    </a>
+                    <form action="/admin/penduduk/<%= penduduk.id %>/delete" method="POST" class="flex-1" 
+                          onsubmit="return confirm('Apakah Anda yakin ingin menghapus data <%= penduduk.nama %>? Data yang dihapus tidak dapat dikembalikan.')">
+                        <button type="submit" class="w-full bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors duration-200 font-semibold">
+                            <i class="fas fa-trash mr-2"></i>Hapus Data
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Pribadi -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-6">
+            <div class="px-6 py-4 bg-sky-50 border-b border-sky-100">
+                <h2 class="text-xl font-semibold text-gray-900 flex items-center">
+                    <i class="fas fa-user text-sky-600 mr-3"></i>
+                    Data Pribadi
+                </h2>
+            </div>
+            <div class="p-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Foto Profile Section -->
+                    <div class="lg:col-span-1">
+                        <div class="text-center">
+                            <% if (penduduk.foto) { %>
+                                <div class="w-48 h-48 mx-auto rounded-2xl overflow-hidden border-4 border-sky-100 shadow-lg">
+                                    <img src="/img/upload/<%= penduduk.foto %>" alt="Foto <%= penduduk.nama %>" 
+                                         class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+                                </div>
+                                <p class="text-sm text-gray-500 mt-3">
+                                    <i class="fas fa-camera mr-1"></i>
+                                    Foto Profile
+                                </p>
+                            <% } else { %>
+                                <div class="w-48 h-48 mx-auto rounded-2xl bg-gradient-to-br from-sky-100 to-sky-200 border-4 border-sky-100 shadow-lg flex items-center justify-center">
+                                    <div class="text-center">
+                                        <i class="fas fa-user text-sky-400 text-6xl mb-3"></i>
+                                        <p class="text-sky-600 font-medium text-lg">
+                                            <%= penduduk.nama.split(' ').map(n => n.charAt(0)).join('').substring(0, 2).toUpperCase() %>
+                                        </p>
+                                    </div>
+                                </div>
+                                <p class="text-sm text-gray-500 mt-3">
+                                    <i class="fas fa-image mr-1"></i>
+                                    Belum ada foto
+                                </p>
+                            <% } %>
+                        </div>
+                    </div>
+                    
+                    <!-- Data Detail Section -->
+                    <div class="lg:col-span-2 space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+                            <div class="flex justify-between py-3 border-b border-gray-100">
+                                <span class="font-medium text-gray-700">Nama Lengkap:</span>
+                                <span class="text-gray-900"><%= penduduk.nama %></span>
+                            </div>
+                            <div class="flex justify-between py-3 border-b border-gray-100">
+                                <span class="font-medium text-gray-700">NIK:</span>
+                                <span class="text-gray-900 font-mono"><%= penduduk.nik %></span>
+                            </div>
+                            <div class="flex justify-between py-3 border-b border-gray-100">
+                                <span class="font-medium text-gray-700">Tempat, Tgl Lahir:</span>
+                                <span class="text-gray-900"><%= penduduk.tempatLahir %>, <%= new Date(penduduk.tanggalLahir).toLocaleDateString('id-ID') %></span>
+                            </div>
+                            <div class="flex justify-between py-3 border-b border-gray-100">
+                                <span class="font-medium text-gray-700">Umur:</span>
+                                <span class="text-gray-900">
+                                    <%
+                                        const today = new Date();
+                                        const birthDate = new Date(penduduk.tanggalLahir);
+                                        let age = today.getFullYear() - birthDate.getFullYear();
+                                        const monthDiff = today.getMonth() - birthDate.getMonth();
+                                        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+                                            age--;
+                                        }
+                                    %>
+                                    <%= age %> tahun
+                                </span>
+                            </div>
+                            <div class="flex justify-between py-3 border-b border-gray-100">
+                                <span class="font-medium text-gray-700">Jenis Kelamin:</span>
+                                <span class="text-gray-900"><%= penduduk.jenisKelamin === 'LAKI_LAKI' ? 'Laki-laki' : 'Perempuan' %></span>
+                            </div>
+                            <div class="flex justify-between py-3 border-b border-gray-100">
+                                <span class="font-medium text-gray-700">Agama:</span>
+                                <span class="text-gray-900"><%= penduduk.agama %></span>
+                            </div>
+                            <div class="flex justify-between py-3 border-b border-gray-100">
+                                <span class="font-medium text-gray-700">Status Perkawinan:</span>
+                                <span class="text-gray-900">
+                                    <% if (penduduk.statusPerkawinan === 'BELUM_MENIKAH') { %>Belum Menikah<% } %>
+                                    <% if (penduduk.statusPerkawinan === 'MENIKAH') { %>Menikah<% } %>
+                                    <% if (penduduk.statusPerkawinan === 'CERAI_HIDUP') { %>Cerai Hidup<% } %>
+                                    <% if (penduduk.statusPerkawinan === 'CERAI_MATI') { %>Cerai Mati<% } %>
+                                </span>
+                            </div>
+                            <div class="flex justify-between py-3 border-b border-gray-100">
+                                <span class="font-medium text-gray-700">Pekerjaan:</span>
+                                <span class="text-gray-900"><%= penduduk.pekerjaan %></span>
+                            </div>
+                            <div class="flex justify-between py-3 border-b border-gray-100">
+                                <span class="font-medium text-gray-700">No. Telepon:</span>
+                                <span class="text-gray-900"><%= penduduk.noTelepon || 'Tidak ada' %></span>
+                            </div>
+                            <div class="flex justify-between py-3 border-b border-gray-100">
+                                <span class="font-medium text-gray-700">UID Kartu:</span>
+                                <span class="text-gray-900">
+                                    <% if (penduduk.uidKartu) { %>
+                                        <span class="font-mono bg-green-100 text-green-800 px-2 py-1 rounded"><%= penduduk.uidKartu %></span>
+                                    <% } else { %>
+                                        <span class="text-gray-500 italic">Belum ada kartu</span>
+                                    <% } %>
+                                </span>
+                            </div>
+                            <div class="flex justify-between py-3 border-b border-gray-100">
+                                <span class="font-medium text-gray-700">Nama Ayah:</span>
+                                <span class="text-gray-900"><%= penduduk.namaAyah || 'Tidak diketahui' %></span>
+                            </div>
+                            <div class="flex justify-between py-3 border-b border-gray-100">
+                                <span class="font-medium text-gray-700">Nama Ibu:</span>
+                                <span class="text-gray-900"><%= penduduk.namaIbu || 'Tidak diketahui' %></span>
+                            </div>
+                        </div>
+                </div>
+
+                <div class="mt-6 pt-6 border-t border-gray-100">
+                    <div class="flex justify-between items-start">
+                        <span class="font-medium text-gray-700">Alamat:</span>
+                        <span class="text-gray-900 text-right max-w-md"><%= penduduk.alamat %></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Informasi Akun -->
+        <% if (penduduk.user) { %>
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-6">
+                <div class="px-6 py-4 bg-green-50 border-b border-green-100">
+                    <h2 class="text-xl font-semibold text-gray-900 flex items-center">
+                        <i class="fas fa-user-check text-green-600 mr-3"></i>
+                        Informasi Akun
+                    </h2>
+                </div>
+                <div class="p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-4">
+                            <div class="flex justify-between py-3 border-b border-gray-100">
+                                <span class="font-medium text-gray-700">Nama User:</span>
+                                <span class="text-gray-900"><%= penduduk.user.nama %></span>
+                            </div>
+                            <div class="flex justify-between py-3 border-b border-gray-100">
+                                <span class="font-medium text-gray-700">Email:</span>
+                                <span class="text-gray-900"><%= penduduk.user.email %></span>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="flex justify-between py-3 border-b border-gray-100">
+                                <span class="font-medium text-gray-700">Akun Dibuat:</span>
+                                <span class="text-gray-900"><%= new Date(penduduk.user.createdAt).toLocaleDateString('id-ID') %></span>
+                            </div>
+                            <div class="flex justify-between py-3 border-b border-gray-100">
+                                <span class="font-medium text-gray-700">Status:</span>
+                                <span class="inline-flex px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded-full">
+                                    Terhubung dengan akun user
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <% } else { %>
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-6">
+                <div class="px-6 py-4 bg-gray-50 border-b border-gray-100">
+                    <h2 class="text-xl font-semibold text-gray-900 flex items-center">
+                        <i class="fas fa-user-times text-gray-600 mr-3"></i>
+                        Informasi Akun
+                    </h2>
+                </div>
+                <div class="p-6 text-center">
+                    <div class="mx-auto h-12 w-12 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-user-slash text-gray-400 text-xl"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-gray-900 mb-2">Tidak Terhubung dengan Akun</h3>
+                    <p class="text-gray-600">Data penduduk ini ditambahkan langsung oleh admin dan tidak terhubung dengan akun user manapun.</p>
+                </div>
+            </div>
+        <% } %>
+
+        <!-- Informasi Sistem -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="px-6 py-4 bg-purple-50 border-b border-purple-100">
+                <h2 class="text-xl font-semibold text-gray-900 flex items-center">
+                    <i class="fas fa-info-circle text-purple-600 mr-3"></i>
+                    Informasi Sistem
+                </h2>
+            </div>
+            <div class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div class="flex justify-between py-3 border-b border-gray-100">
+                            <span class="font-medium text-gray-700">Data Dibuat:</span>
+                            <span class="text-gray-900"><%= new Date(penduduk.createdAt).toLocaleString('id-ID') %></span>
+                        </div>
+                        <div class="flex justify-between py-3 border-b border-gray-100">
+                            <span class="font-medium text-gray-700">Terakhir Diperbarui:</span>
+                            <span class="text-gray-900"><%= new Date(penduduk.updatedAt).toLocaleString('id-ID') %></span>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex justify-between py-3 border-b border-gray-100">
+                            <span class="font-medium text-gray-700">ID Database:</span>
+                            <span class="text-gray-900 font-mono">#<%= penduduk.id %></span>
+                        </div>
+                        <div class="flex justify-between py-3 border-b border-gray-100">
+                            <span class="font-medium text-gray-700">Status Data:</span>
+                            <span class="inline-flex px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full">
+                                <i class="fas fa-check-circle mr-1"></i>Aktif
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

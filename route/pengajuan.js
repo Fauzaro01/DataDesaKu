@@ -1,9 +1,41 @@
 const express = require('express');
+const multer = require('multer');
+const path = require('path');
 const { PrismaClient } = require('@prisma/client');
 const { ensureAuthenticated, ensureAdmin } = require('../config/passport');
 
 const router = express.Router();
 const prisma = new PrismaClient();
+
+// Konfigurasi multer untuk upload foto
+const storage = multer.diskStorage({
+    destination: function (req, file, cb) {
+        cb(null, 'public/img/upload/');
+    },
+    filename: function (req, file, cb) {
+        // Generate filename: timestamp_userID_original
+        const timestamp = Date.now();
+        const ext = path.extname(file.originalname);
+        cb(null, `foto_${timestamp}_${req.user.id}${ext}`);
+    }
+});
+
+const fileFilter = (req, file, cb) => {
+    // Accept image files only
+    if (file.mimetype.startsWith('image/')) {
+        cb(null, true);
+    } else {
+        cb(new Error('File harus berupa gambar (JPG, JPEG, PNG)'), false);
+    }
+};
+
+const upload = multer({ 
+    storage: storage,
+    fileFilter: fileFilter,
+    limits: {
+        fileSize: 2 * 1024 * 1024 // 2MB limit
+    }
+});
 
 // Halaman form pengajuan kependudukan (GET)
 router.get('/', ensureAuthenticated, async (req, res) => {
@@ -51,7 +83,7 @@ router.get('/', ensureAuthenticated, async (req, res) => {
 });
 
 // Submit pengajuan kependudukan (POST)
-router.post('/', ensureAuthenticated, async (req, res) => {
+router.post('/', ensureAuthenticated, upload.single('foto'), async (req, res) => {
     try {
         const {
             nik, nama, alamat, umur, agama, tanggalLahir, jenisKelamin,
@@ -62,6 +94,12 @@ router.post('/', ensureAuthenticated, async (req, res) => {
         // Validasi input
         if (!nik || !nama || !alamat || !tanggalLahir || !jenisKelamin || !agama || !statusPerkawinan || !pekerjaan || !tempatLahir) {
             req.flash('error', 'Semua field wajib harus diisi');
+            return res.redirect('/pengajuan');
+        }
+
+        // Validasi foto
+        if (!req.file) {
+            req.flash('error', 'Foto profil wajib diupload');
             return res.redirect('/pengajuan');
         }
 
@@ -124,6 +162,7 @@ router.post('/', ensureAuthenticated, async (req, res) => {
                 noTelepon: noTelepon || null,
                 namaAyah: namaAyah || null,
                 namaIbu: namaIbu || null,
+                foto: req.file.filename, // Simpan nama file foto
                 userId: req.user.id,
                 status: 'PENDING'
             }
@@ -134,7 +173,15 @@ router.post('/', ensureAuthenticated, async (req, res) => {
 
     } catch (error) {
         console.error('Error submitting pengajuan:', error);
-        req.flash('error', 'Terjadi kesalahan saat mengirim pengajuan');
+        
+        // Handle multer errors
+        if (error.code === 'LIMIT_FILE_SIZE') {
+            req.flash('error', 'Ukuran file foto terlalu besar. Maksimal 2MB');
+        } else if (error.message && error.message.includes('File harus berupa gambar')) {
+            req.flash('error', error.message);
+        } else {
+            req.flash('error', 'Terjadi kesalahan saat mengirim pengajuan');
+        }
         res.redirect('/pengajuan');
     }
 });
