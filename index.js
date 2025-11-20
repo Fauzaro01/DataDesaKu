@@ -47,11 +47,13 @@ const authRoutes = require('./route/auth');
 const pengajuanRoutes = require('./route/pengajuan');
 const adminRoutes = require('./route/admin');
 const pendudukRoutes = require('./route/penduduk');
+const apiRoutes = require('./route/api');
 
 app.use('/auth', authRoutes);
-app.use('/pengajuan', pengajuanRoutes);
-app.use('/admin/pengajuan', adminRoutes);
+app.use('/api', apiRoutes);
+app.use('/admin', adminRoutes);
 app.use('/admin/penduduk', pendudukRoutes);
+app.use('/pengajuan', pengajuanRoutes);
 
 // Protected routes
 const { ensureAuthenticated, ensureAdmin } = require('./config/passport');

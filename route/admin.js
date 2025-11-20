@@ -6,7 +6,7 @@ const { ensureAuthenticated, ensureAdmin } = require('../config/passport');
 const prisma = new PrismaClient();
 
 // Admin pengajuan dashboard - Lihat semua pengajuan
-router.get('/', ensureAuthenticated, ensureAdmin, async (req, res) => {
+router.get('/pengajuan', ensureAuthenticated, ensureAdmin, async (req, res) => {
     try {
         // Ambil semua pengajuan dengan relasi user dan approvedBy
         const pengajuan = await prisma.pengajuanPenduduk.findMany({
@@ -55,7 +55,7 @@ router.get('/', ensureAuthenticated, ensureAdmin, async (req, res) => {
 });
 
 // Approve pengajuan
-router.post('/:id/approve', ensureAuthenticated, ensureAdmin, async (req, res) => {
+router.post('/pengajuan/:id/approve', ensureAuthenticated, ensureAdmin, async (req, res) => {
     try {
         const { id } = req.params;
 
@@ -139,7 +139,7 @@ router.post('/:id/approve', ensureAuthenticated, ensureAdmin, async (req, res) =
 });
 
 // Reject pengajuan
-router.post('/:id/reject', ensureAuthenticated, ensureAdmin, async (req, res) => {
+router.post('/pengajuan/:id/reject', ensureAuthenticated, ensureAdmin, async (req, res) => {
     try {
         const { id } = req.params;
         const { catatan } = req.body;
@@ -177,6 +177,187 @@ router.post('/:id/reject', ensureAuthenticated, ensureAdmin, async (req, res) =>
         console.error('Error rejecting pengajuan:', error);
         req.flash('error', 'Terjadi kesalahan saat menolak pengajuan');
         res.redirect('/admin/pengajuan');
+    }
+});
+
+// Admin kartu dashboard - Kelola kartu penduduk
+router.get('/kartu', ensureAuthenticated, ensureAdmin, async (req, res) => {
+    try {
+        // Ambil semua penduduk beserta status kartunya
+        const pendudukWithCard = await prisma.penduduk.findMany({
+            where: { uidKartu: { not: null } },
+            select: {
+                id: true,
+                nama: true,
+                nik: true,
+                uidKartu: true,
+                foto: true,
+                createdAt: true,
+                updatedAt: true
+            },
+            orderBy: { updatedAt: 'desc' }
+        });
+
+        const pendudukWithoutCard = await prisma.penduduk.findMany({
+            where: { uidKartu: null },
+            select: {
+                id: true,
+                nama: true,
+                nik: true,
+                foto: true,
+                createdAt: true
+            },
+            orderBy: { nama: 'asc' }
+        });
+
+        // Statistik
+        const totalPenduduk = await prisma.penduduk.count();
+        const stats = {
+            total: totalPenduduk,
+            withCard: pendudukWithCard.length,
+            withoutCard: pendudukWithoutCard.length,
+            percentage: totalPenduduk > 0 ? Math.round((pendudukWithCard.length / totalPenduduk) * 100) : 0
+        };
+
+        res.render('admin/kartu/index', {
+            title: 'Manajemen Kartu Penduduk - Admin DataDesaKu',
+            user: req.user,
+            pendudukWithCard,
+            pendudukWithoutCard,
+            stats,
+            messages: req.flash()
+        });
+
+    } catch (error) {
+        console.error('Error fetching kartu data:', error);
+        req.flash('error', 'Terjadi kesalahan saat memuat data kartu');
+        res.redirect('/admin');
+    }
+});
+
+// Form pendaftaran kartu manual
+router.get('/kartu/daftar/:pendudukId', ensureAuthenticated, ensureAdmin, async (req, res) => {
+    try {
+        const { pendudukId } = req.params;
+
+        const penduduk = await prisma.penduduk.findUnique({
+            where: { id: parseInt(pendudukId) }
+        });
+
+        if (!penduduk) {
+            req.flash('error', 'Penduduk tidak ditemukan');
+            return res.redirect('/admin/kartu');
+        }
+
+        if (penduduk.uidKartu) {
+            req.flash('error', 'Penduduk sudah memiliki kartu');
+            return res.redirect('/admin/kartu');
+        }
+
+        res.render('admin/kartu/daftar', {
+            title: `Daftarkan Kartu - ${penduduk.nama}`,
+            user: req.user,
+            penduduk,
+            messages: req.flash()
+        });
+
+    } catch (error) {
+        console.error('Error loading daftar kartu form:', error);
+        req.flash('error', 'Terjadi kesalahan saat memuat formulir');
+        res.redirect('/admin/kartu');
+    }
+});
+
+// Process pendaftaran kartu manual
+router.post('/kartu/daftar/:pendudukId', ensureAuthenticated, ensureAdmin, async (req, res) => {
+    try {
+        const { pendudukId } = req.params;
+        const { uidKartu } = req.body;
+
+        // Validasi input
+        if (!uidKartu || uidKartu.trim() === '') {
+            req.flash('error', 'UID Kartu harus diisi');
+            return res.redirect(`/admin/kartu/daftar/${pendudukId}`);
+        }
+
+        // Validasi format UID
+        if (!/^[A-Fa-f0-9]{8,16}$/i.test(uidKartu.trim())) {
+            req.flash('error', 'Format UID Kartu tidak valid (gunakan 8-16 karakter hex)');
+            return res.redirect(`/admin/kartu/daftar/${pendudukId}`);
+        }
+
+        // Cek apakah UID sudah digunakan
+        const existingCard = await prisma.penduduk.findFirst({
+            where: { uidKartu: uidKartu.trim().toUpperCase() }
+        });
+
+        if (existingCard) {
+            req.flash('error', `UID Kartu sudah digunakan oleh ${existingCard.nama}`);
+            return res.redirect(`/admin/kartu/daftar/${pendudukId}`);
+        }
+
+        // Cek penduduk
+        const penduduk = await prisma.penduduk.findUnique({
+            where: { id: parseInt(pendudukId) }
+        });
+
+        if (!penduduk) {
+            req.flash('error', 'Penduduk tidak ditemukan');
+            return res.redirect('/admin/kartu');
+        }
+
+        if (penduduk.uidKartu) {
+            req.flash('error', 'Penduduk sudah memiliki kartu');
+            return res.redirect('/admin/kartu');
+        }
+
+        // Assign kartu
+        await prisma.penduduk.update({
+            where: { id: parseInt(pendudukId) },
+            data: { uidKartu: uidKartu.trim().toUpperCase() }
+        });
+
+        req.flash('success', `Kartu berhasil didaftarkan untuk ${penduduk.nama}`);
+        res.redirect('/admin/kartu');
+
+    } catch (error) {
+        console.error('Error assigning card:', error);
+        req.flash('error', 'Terjadi kesalahan saat mendaftarkan kartu');
+        res.redirect('/admin/kartu');
+    }
+});
+
+// Hapus kartu dari penduduk
+router.post('/kartu/hapus/:pendudukId', ensureAuthenticated, ensureAdmin, async (req, res) => {
+    try {
+        const { pendudukId } = req.params;
+
+        const penduduk = await prisma.penduduk.findUnique({
+            where: { id: parseInt(pendudukId) }
+        });
+
+        if (!penduduk) {
+            req.flash('error', 'Penduduk tidak ditemukan');
+            return res.redirect('/admin/kartu');
+        }
+
+        if (!penduduk.uidKartu) {
+            req.flash('error', 'Penduduk tidak memiliki kartu');
+            return res.redirect('/admin/kartu');
+        }
+
+        await prisma.penduduk.update({
+            where: { id: parseInt(pendudukId) },
+            data: { uidKartu: null }
+        });
+
+        req.flash('success', `Kartu berhasil dihapus dari ${penduduk.nama}`);
+        res.redirect('/admin/kartu');
+
+    } catch (error) {
+        console.error('Error removing card:', error);
+        req.flash('error', 'Terjadi kesalahan saat menghapus kartu');
+        res.redirect('/admin/kartu');
     }
 });
 

@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link href="/tailwind.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-sky-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white/80 backdrop-blur-md shadow-sm border-b border-sky-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-gradient-to-r from-sky-500 to-sky-600 p-2 rounded-lg">
+                        <i class="fas fa-id-card text-white text-xl"></i>
+                    </div>
+                    <a href="/" class="text-2xl font-bold bg-gradient-to-r from-sky-500 to-sky-600 bg-clip-text text-transparent">
+                        DataDesaKu
+                    </a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="/admin" class="text-gray-700 hover:text-sky-600 transition-colors duration-200 font-medium">
+                        <i class="fas fa-arrow-left mr-2"></i>Dashboard Admin
+                    </a>
+                    <span class="text-sm text-gray-600">Hai, <strong><%= user.nama %></strong></span>
+                    <form action="/auth/logout" method="POST" class="inline">
+                        <button type="submit" class="bg-red-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-red-600 transition-colors">
+                            <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <div class="mx-auto h-16 w-16 bg-gradient-to-r from-sky-500 to-sky-600 rounded-full flex items-center justify-center mb-6">
+                <i class="fas fa-id-card text-white text-2xl"></i>
+            </div>
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Manajemen Kartu Penduduk</h1>
+            <p class="text-gray-600">Kelola dan pantau status kartu penduduk di desa</p>
+        </div>
+
+        <!-- Flash Messages -->
+        <% if (messages.error && messages.error.length > 0) { %>
+            <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+                <div class="flex items-center">
+                    <i class="fas fa-exclamation-circle text-red-500 mr-3"></i>
+                    <div class="text-red-700">
+                        <% messages.error.forEach(function(error) { %>
+                            <p class="text-sm"><%= error %></p>
+                        <% }); %>
+                    </div>
+                </div>
+            </div>
+        <% } %>
+
+        <% if (messages.success && messages.success.length > 0) { %>
+            <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
+                <div class="flex items-center">
+                    <i class="fas fa-check-circle text-green-500 mr-3"></i>
+                    <div class="text-green-700">
+                        <% messages.success.forEach(function(success) { %>
+                            <p class="text-sm"><%= success %></p>
+                        <% }); %>
+                    </div>
+                </div>
+            </div>
+        <% } %>
+
+        <!-- Statistics Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Total Penduduk</p>
+                        <p class="text-3xl font-bold text-gray-900"><%= stats.total %></p>
+                    </div>
+                    <div class="h-12 w-12 bg-sky-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-users text-sky-600 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Sudah Berkartu</p>
+                        <p class="text-3xl font-bold text-green-600"><%= stats.withCard %></p>
+                    </div>
+                    <div class="h-12 w-12 bg-green-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-id-card text-green-600 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Belum Berkartu</p>
+                        <p class="text-3xl font-bold text-red-600"><%= stats.withoutCard %></p>
+                    </div>
+                    <div class="h-12 w-12 bg-red-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-user-times text-red-600 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Persentase</p>
+                        <p class="text-3xl font-bold text-sky-600"><%= stats.percentage %>%</p>
+                    </div>
+                    <div class="h-12 w-12 bg-sky-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-chart-pie text-sky-600 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-4 mb-8">
+            <button onclick="refreshPendingCards()" class="bg-sky-500 text-white px-6 py-3 rounded-lg hover:bg-sky-600 transition-colors font-semibold">
+                <i class="fas fa-sync-alt mr-2"></i>Cek Kartu Baru dari Scanner
+            </button>
+            <button onclick="openManualRegistration()" class="bg-green-500 text-white px-6 py-3 rounded-lg hover:bg-green-600 transition-colors font-semibold">
+                <i class="fas fa-plus mr-2"></i>Daftarkan Kartu Manual
+            </button>
+        </div>
+
+        <!-- Pending Cards Alert -->
+        <div id="pendingCardsAlert" class="hidden bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <i class="fas fa-exclamation-triangle text-yellow-500 mr-3"></i>
+                    <div class="text-yellow-700">
+                        <p class="font-semibold">Ada kartu baru yang terdeteksi scanner!</p>
+                        <p class="text-sm">Klik "Daftarkan Kartu Pending" untuk melihat dan mendaftarkan kartu baru.</p>
+                    </div>
+                </div>
+                <button onclick="showPendingCards()" class="bg-yellow-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-yellow-600 transition-colors">
+                    Lihat Kartu Pending
+                </button>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="border-b border-gray-200">
+                <nav class="flex space-x-8 px-6">
+                    <button onclick="showTab('with-card')" class="tab-button py-4 px-1 border-b-2 border-sky-500 text-sky-600 font-medium text-sm">
+                        Sudah Berkartu (<%= stats.withCard %>)
+                    </button>
+                    <button onclick="showTab('without-card')" class="tab-button py-4 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-medium text-sm">
+                        Belum Berkartu (<%= stats.withoutCard %>)
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Tab Content: Sudah Berkartu -->
+            <div id="with-card-tab" class="tab-content p-6">
+                <% if (pendudukWithCard.length === 0) { %>
+                    <div class="text-center py-12">
+                        <i class="fas fa-id-card text-gray-300 text-6xl mb-4"></i>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-2">Belum Ada Penduduk Berkartu</h3>
+                        <p class="text-gray-600">Belum ada penduduk yang memiliki kartu terdaftar</p>
+                    </div>
+                <% } else { %>
+                    <!-- Desktop Table -->
+                    <div class="hidden lg:block overflow-x-auto">
+                        <table class="w-full table-auto">
+                            <thead class="bg-sky-50 border-b border-sky-100">
+                                <tr>
+                                    <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900">Foto</th>
+                                    <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900">Nama</th>
+                                    <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900">NIK</th>
+                                    <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900">UID Kartu</th>
+                                    <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900">Terdaftar</th>
+                                    <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <% pendudukWithCard.forEach(function(penduduk) { %>
+                                    <tr class="hover:bg-gray-50 transition-colors">
+                                        <td class="px-6 py-4">
+                                            <div class="h-10 w-10 rounded-full overflow-hidden bg-sky-100">
+                                                <% if (penduduk.foto) { %>
+                                                    <img src="/img/upload/<%= penduduk.foto %>" alt="<%= penduduk.nama %>" class="w-full h-full object-cover">
+                                                <% } else { %>
+                                                    <div class="w-full h-full flex items-center justify-center text-sky-600 font-semibold text-sm">
+                                                        <%= penduduk.nama.split(' ').map(n => n.charAt(0)).join('').substring(0, 2).toUpperCase() %>
+                                                    </div>
+                                                <% } %>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm font-medium text-gray-900"><%= penduduk.nama %></td>
+                                        <td class="px-6 py-4 text-sm text-gray-600 font-mono"><%= penduduk.nik %></td>
+                                        <td class="px-6 py-4">
+                                            <span class="inline-flex px-3 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full font-mono">
+                                                <%= penduduk.uidKartu %>
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm text-gray-600">
+                                            <%= new Date(penduduk.updatedAt).toLocaleDateString('id-ID') %>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <form action="/admin/kartu/hapus/<%= penduduk.id %>" method="POST" class="inline" 
+                                                  onsubmit="return confirm('Apakah Anda yakin ingin menghapus kartu dari <%= penduduk.nama %>?')">
+                                                <button type="submit" class="text-red-600 hover:text-red-800 text-sm font-medium">
+                                                    <i class="fas fa-trash mr-1"></i>Hapus Kartu
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                <% }); %>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Mobile Cards -->
+                    <div class="lg:hidden space-y-4">
+                        <% pendudukWithCard.forEach(function(penduduk) { %>
+                            <div class="bg-sky-50 rounded-lg p-4 border border-sky-100">
+                                <div class="flex items-center space-x-3 mb-3">
+                                    <div class="h-12 w-12 rounded-full overflow-hidden bg-sky-100">
+                                        <% if (penduduk.foto) { %>
+                                            <img src="/img/upload/<%= penduduk.foto %>" alt="<%= penduduk.nama %>" class="w-full h-full object-cover">
+                                        <% } else { %>
+                                            <div class="w-full h-full flex items-center justify-center text-sky-600 font-semibold">
+                                                <%= penduduk.nama.split(' ').map(n => n.charAt(0)).join('').substring(0, 2).toUpperCase() %>
+                                            </div>
+                                        <% } %>
+                                    </div>
+                                    <div class="flex-1">
+                                        <h3 class="font-semibold text-gray-900"><%= penduduk.nama %></h3>
+                                        <p class="text-sm text-gray-600 font-mono"><%= penduduk.nik %></p>
+                                    </div>
+                                </div>
+                                <div class="space-y-2 mb-3">
+                                    <div class="flex justify-between">
+                                        <span class="text-sm text-gray-600">UID Kartu:</span>
+                                        <span class="text-sm font-mono bg-green-100 text-green-800 px-2 py-1 rounded">
+                                            <%= penduduk.uidKartu %>
+                                        </span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-sm text-gray-600">Terdaftar:</span>
+                                        <span class="text-sm text-gray-900">
+                                            <%= new Date(penduduk.updatedAt).toLocaleDateString('id-ID') %>
+                                        </span>
+                                    </div>
+                                </div>
+                                <form action="/admin/kartu/hapus/<%= penduduk.id %>" method="POST" 
+                                      onsubmit="return confirm('Apakah Anda yakin ingin menghapus kartu dari <%= penduduk.nama %>?')">
+                                    <button type="submit" class="w-full bg-red-500 text-white px-3 py-2 rounded-lg text-sm hover:bg-red-600 transition-colors">
+                                        <i class="fas fa-trash mr-2"></i>Hapus Kartu
+                                    </button>
+                                </form>
+                            </div>
+                        <% }); %>
+                    </div>
+                <% } %>
+            </div>
+
+            <!-- Tab Content: Belum Berkartu -->
+            <div id="without-card-tab" class="tab-content p-6 hidden">
+                <% if (pendudukWithoutCard.length === 0) { %>
+                    <div class="text-center py-12">
+                        <i class="fas fa-check-circle text-green-300 text-6xl mb-4"></i>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-2">Semua Penduduk Sudah Berkartu!</h3>
+                        <p class="text-gray-600">Selamat! Semua penduduk sudah memiliki kartu terdaftar</p>
+                    </div>
+                <% } else { %>
+                    <!-- Desktop Table -->
+                    <div class="hidden lg:block overflow-x-auto">
+                        <table class="w-full table-auto">
+                            <thead class="bg-red-50 border-b border-red-100">
+                                <tr>
+                                    <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900">Foto</th>
+                                    <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900">Nama</th>
+                                    <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900">NIK</th>
+                                    <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900">Terdaftar</th>
+                                    <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <% pendudukWithoutCard.forEach(function(penduduk) { %>
+                                    <tr class="hover:bg-gray-50 transition-colors">
+                                        <td class="px-6 py-4">
+                                            <div class="h-10 w-10 rounded-full overflow-hidden bg-red-100">
+                                                <% if (penduduk.foto) { %>
+                                                    <img src="/img/upload/<%= penduduk.foto %>" alt="<%= penduduk.nama %>" class="w-full h-full object-cover">
+                                                <% } else { %>
+                                                    <div class="w-full h-full flex items-center justify-center text-red-600 font-semibold text-sm">
+                                                        <%= penduduk.nama.split(' ').map(n => n.charAt(0)).join('').substring(0, 2).toUpperCase() %>
+                                                    </div>
+                                                <% } %>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm font-medium text-gray-900"><%= penduduk.nama %></td>
+                                        <td class="px-6 py-4 text-sm text-gray-600 font-mono"><%= penduduk.nik %></td>
+                                        <td class="px-6 py-4 text-sm text-gray-600">
+                                            <%= new Date(penduduk.createdAt).toLocaleDateString('id-ID') %>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <a href="/admin/kartu/daftar/<%= penduduk.id %>" class="bg-sky-500 text-white px-3 py-1 rounded text-sm hover:bg-sky-600 transition-colors">
+                                                <i class="fas fa-plus mr-1"></i>Daftarkan Kartu
+                                            </a>
+                                        </td>
+                                    </tr>
+                                <% }); %>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Mobile Cards -->
+                    <div class="lg:hidden space-y-4">
+                        <% pendudukWithoutCard.forEach(function(penduduk) { %>
+                            <div class="bg-red-50 rounded-lg p-4 border border-red-100">
+                                <div class="flex items-center space-x-3 mb-3">
+                                    <div class="h-12 w-12 rounded-full overflow-hidden bg-red-100">
+                                        <% if (penduduk.foto) { %>
+                                            <img src="/img/upload/<%= penduduk.foto %>" alt="<%= penduduk.nama %>" class="w-full h-full object-cover">
+                                        <% } else { %>
+                                            <div class="w-full h-full flex items-center justify-center text-red-600 font-semibold">
+                                                <%= penduduk.nama.split(' ').map(n => n.charAt(0)).join('').substring(0, 2).toUpperCase() %>
+                                            </div>
+                                        <% } %>
+                                    </div>
+                                    <div class="flex-1">
+                                        <h3 class="font-semibold text-gray-900"><%= penduduk.nama %></h3>
+                                        <p class="text-sm text-gray-600 font-mono"><%= penduduk.nik %></p>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="flex justify-between">
+                                        <span class="text-sm text-gray-600">Terdaftar:</span>
+                                        <span class="text-sm text-gray-900">
+                                            <%= new Date(penduduk.createdAt).toLocaleDateString('id-ID') %>
+                                        </span>
+                                    </div>
+                                </div>
+                                <a href="/admin/kartu/daftar/<%= penduduk.id %>" class="block w-full bg-sky-500 text-white text-center px-3 py-2 rounded-lg text-sm hover:bg-sky-600 transition-colors">
+                                    <i class="fas fa-plus mr-2"></i>Daftarkan Kartu
+                                </a>
+                            </div>
+                        <% }); %>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal untuk Manual Registration -->
+    <div id="manualRegistrationModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 m-4 max-w-md w-full">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Pendaftaran Kartu Manual</h3>
+            <p class="text-gray-600 mb-4">Pilih penduduk yang akan didaftarkan kartunya:</p>
+            <div class="space-y-2 max-h-64 overflow-y-auto mb-4">
+                <% pendudukWithoutCard.forEach(function(penduduk) { %>
+                    <a href="/admin/kartu/daftar/<%= penduduk.id %>" class="block p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                        <div class="flex items-center space-x-3">
+                            <div class="h-8 w-8 rounded-full bg-sky-100 flex items-center justify-center text-sky-600 text-sm font-semibold">
+                                <%= penduduk.nama.split(' ').map(n => n.charAt(0)).join('').substring(0, 2).toUpperCase() %>
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-900"><%= penduduk.nama %></p>
+                                <p class="text-sm text-gray-600"><%= penduduk.nik %></p>
+                            </div>
+                        </div>
+                    </a>
+                <% }); %>
+            </div>
+            <button onclick="closeManualRegistration()" class="w-full bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition-colors">
+                Tutup
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Tab functionality
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.add('hidden'));
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('border-sky-500', 'text-sky-600');
+                btn.classList.add('border-transparent', 'text-gray-500');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName + '-tab').classList.remove('hidden');
+            event.target.classList.remove('border-transparent', 'text-gray-500');
+            event.target.classList.add('border-sky-500', 'text-sky-600');
+        }
+
+        // Modal functions
+        function openManualRegistration() {
+            document.getElementById('manualRegistrationModal').classList.remove('hidden');
+        }
+
+        function closeManualRegistration() {
+            document.getElementById('manualRegistrationModal').classList.add('hidden');
+        }
+
+        // Refresh pending cards
+        async function refreshPendingCards() {
+            try {
+                const response = await fetch('/api/kartu/pending');
+                const data = await response.json();
+                
+                if (data.success && data.count > 0) {
+                    const alert = document.getElementById('pendingCardsAlert');
+                    alert.classList.remove('hidden');
+                    alert.querySelector('p').textContent = `Ada ${data.count} kartu baru yang terdeteksi scanner!`;
+                } else {
+                    alert('Tidak ada kartu baru yang terdeteksi dari scanner.');
+                }
+            } catch (error) {
+                alert('Gagal mengecek kartu pending: ' + error.message);
+            }
+        }
+
+        // Show pending cards
+        function showPendingCards() {
+            window.location.href = '/admin/kartu/pending';
+        }
+
+        // Auto refresh pending cards every 30 seconds
+        setInterval(refreshPendingCards, 30000);
+        
+        // Check on page load
+        refreshPendingCards();
+    </script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link href="/tailwind.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-sky-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white/80 backdrop-blur-md shadow-sm border-b border-sky-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-gradient-to-r from-sky-500 to-sky-600 p-2 rounded-lg">
+                        <i class="fas fa-id-card text-white text-xl"></i>
+                    </div>
+                    <a href="/" class="text-2xl font-bold bg-gradient-to-r from-sky-500 to-sky-600 bg-clip-text text-transparent">
+                        DataDesaKu
+                    </a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="/admin/kartu" class="text-gray-700 hover:text-sky-600 transition-colors duration-200 font-medium">
+                        <i class="fas fa-arrow-left mr-2"></i>Kembali ke Manajemen Kartu
+                    </a>
+                    <span class="text-sm text-gray-600">Hai, <strong><%= user.nama %></strong></span>
+                    <form action="/auth/logout" method="POST" class="inline">
+                        <button type="submit" class="bg-red-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-red-600 transition-colors">
+                            <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-2xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <div class="mx-auto h-16 w-16 bg-gradient-to-r from-sky-500 to-sky-600 rounded-full flex items-center justify-center mb-6">
+                <i class="fas fa-plus text-white text-2xl"></i>
+            </div>
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Daftarkan Kartu Penduduk</h1>
+            <p class="text-gray-600">Daftarkan UID kartu untuk penduduk</p>
+        </div>
+
+        <!-- Flash Messages -->
+        <% if (messages.error && messages.error.length > 0) { %>
+            <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+                <div class="flex items-center">
+                    <i class="fas fa-exclamation-circle text-red-500 mr-3"></i>
+                    <div class="text-red-700">
+                        <% messages.error.forEach(function(error) { %>
+                            <p class="text-sm"><%= error %></p>
+                        <% }); %>
+                    </div>
+                </div>
+            </div>
+        <% } %>
+
+        <!-- Penduduk Info Card -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
+            <div class="flex items-center space-x-4">
+                <div class="h-16 w-16 rounded-full overflow-hidden bg-sky-100">
+                    <% if (penduduk.foto) { %>
+                        <img src="/img/upload/<%= penduduk.foto %>" alt="<%= penduduk.nama %>" class="w-full h-full object-cover">
+                    <% } else { %>
+                        <div class="w-full h-full flex items-center justify-center text-sky-600 font-semibold text-lg">
+                            <%= penduduk.nama.split(' ').map(n => n.charAt(0)).join('').substring(0, 2).toUpperCase() %>
+                        </div>
+                    <% } %>
+                </div>
+                <div class="flex-1">
+                    <h3 class="text-xl font-semibold text-gray-900"><%= penduduk.nama %></h3>
+                    <p class="text-gray-600 font-mono"><%= penduduk.nik %></p>
+                    <div class="mt-2">
+                        <span class="inline-flex px-3 py-1 text-sm font-medium bg-red-100 text-red-800 rounded-full">
+                            <i class="fas fa-user-times mr-2"></i>Belum Berkartu
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Card -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="px-6 py-4 bg-sky-50 border-b border-sky-100">
+                <h2 class="text-lg font-semibold text-gray-900 flex items-center">
+                    <i class="fas fa-id-card text-sky-600 mr-3"></i>
+                    Informasi Kartu
+                </h2>
+            </div>
+
+            <form action="/admin/kartu/daftar/<%= penduduk.id %>" method="POST" class="p-6">
+                <div class="space-y-6">
+                    <!-- UID Kartu Input -->
+                    <div>
+                        <label for="uidKartu" class="block text-sm font-medium text-gray-700 mb-2">
+                            UID Kartu <span class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <input type="text" 
+                                   id="uidKartu" 
+                                   name="uidKartu" 
+                                   required
+                                   placeholder="Contoh: A1B2C3D4E5F6"
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition-colors font-mono text-lg"
+                                   pattern="[A-Fa-f0-9]{8,16}"
+                                   title="UID harus berupa 8-16 karakter hexadecimal (0-9, A-F)"
+                                   maxlength="16">
+                            <div class="absolute inset-y-0 right-0 flex items-center pr-3">
+                                <i class="fas fa-qrcode text-gray-400"></i>
+                            </div>
+                        </div>
+                        <p class="mt-2 text-sm text-gray-600">
+                            <i class="fas fa-info-circle mr-1"></i>
+                            Masukkan UID kartu (8-16 karakter hexadecimal). Contoh: A1B2C3D4
+                        </p>
+                    </div>
+
+                    <!-- Scan Button -->
+                    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                        <div class="flex items-center">
+                            <i class="fas fa-scan text-yellow-600 mr-3"></i>
+                            <div class="flex-1">
+                                <h4 class="font-semibold text-yellow-800">Gunakan Scanner</h4>
+                                <p class="text-sm text-yellow-700">Tempelkan kartu pada scanner untuk mendapatkan UID otomatis</p>
+                            </div>
+                            <button type="button" onclick="scanForUID()" class="bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600 transition-colors text-sm">
+                                <i class="fas fa-search mr-2"></i>Cek Scanner
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Validation Preview -->
+                    <div id="validationPreview" class="hidden">
+                        <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                            <div class="flex items-center">
+                                <i class="fas fa-check-circle text-green-600 mr-3"></i>
+                                <div>
+                                    <h4 class="font-semibold text-green-800">UID Valid</h4>
+                                    <p class="text-sm text-green-700">Format UID kartu sudah benar dan dapat didaftarkan</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-col sm:flex-row gap-3 pt-4">
+                        <button type="submit" 
+                                id="submitButton"
+                                class="flex-1 bg-sky-500 text-white px-6 py-3 rounded-lg hover:bg-sky-600 transition-colors font-semibold">
+                            <i class="fas fa-save mr-2"></i>Daftarkan Kartu
+                        </button>
+                        <a href="/admin/kartu" 
+                           class="flex-1 bg-gray-500 text-white px-6 py-3 rounded-lg hover:bg-gray-600 transition-colors font-semibold text-center">
+                            <i class="fas fa-times mr-2"></i>Batal
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Info Card -->
+        <div class="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <div class="flex items-start">
+                <i class="fas fa-lightbulb text-blue-600 mr-3 mt-1"></i>
+                <div>
+                    <h4 class="font-semibold text-blue-800 mb-2">Tips Pendaftaran Kartu:</h4>
+                    <ul class="text-sm text-blue-700 space-y-1">
+                        <li>• UID kartu harus unik dan belum terdaftar</li>
+                        <li>• Gunakan format hexadecimal (0-9, A-F)</li>
+                        <li>• Panjang UID antara 8-16 karakter</li>
+                        <li>• Gunakan scanner untuk hasil yang lebih akurat</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Validate UID format
+        document.getElementById('uidKartu').addEventListener('input', function(e) {
+            const value = e.target.value.toUpperCase();
+            e.target.value = value;
+            
+            const validationPreview = document.getElementById('validationPreview');
+            const submitButton = document.getElementById('submitButton');
+            
+            if (value.length >= 8 && /^[A-F0-9]+$/.test(value)) {
+                validationPreview.classList.remove('hidden');
+                validationPreview.innerHTML = `
+                    <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                        <div class="flex items-center">
+                            <i class="fas fa-check-circle text-green-600 mr-3"></i>
+                            <div>
+                                <h4 class="font-semibold text-green-800">UID Valid</h4>
+                                <p class="text-sm text-green-700">Format UID kartu sudah benar: ${value}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                submitButton.disabled = false;
+                submitButton.classList.remove('opacity-50', 'cursor-not-allowed');
+            } else if (value.length > 0) {
+                validationPreview.classList.remove('hidden');
+                validationPreview.innerHTML = `
+                    <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+                        <div class="flex items-center">
+                            <i class="fas fa-exclamation-circle text-red-600 mr-3"></i>
+                            <div>
+                                <h4 class="font-semibold text-red-800">UID Tidak Valid</h4>
+                                <p class="text-sm text-red-700">Gunakan 8-16 karakter hexadecimal (0-9, A-F)</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                submitButton.disabled = true;
+                submitButton.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                validationPreview.classList.add('hidden');
+                submitButton.disabled = false;
+                submitButton.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        });
+
+        // Scan for UID from pending cards
+        async function scanForUID() {
+            try {
+                const response = await fetch('/api/kartu/pending');
+                const data = await response.json();
+                
+                if (data.success && data.data.length > 0) {
+                    const latestCard = data.data[0]; // Get the most recent scanned card
+                    document.getElementById('uidKartu').value = latestCard.uid_kartu;
+                    document.getElementById('uidKartu').dispatchEvent(new Event('input'));
+                    
+                    alert(`UID kartu ditemukan dari scanner: ${latestCard.uid_kartu}`);
+                } else {
+                    alert('Tidak ada kartu yang terdeteksi dari scanner. Pastikan perangkat IoT terhubung dan sudah melakukan scan.');
+                }
+            } catch (error) {
+                alert('Gagal mengecek scanner: ' + error.message);
+            }
+        }
+
+        // Auto-focus on UID input
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('uidKartu').focus();
+        });
+    </script>
+</body>
+</html>
