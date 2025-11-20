@@ -96,12 +96,41 @@ router.post('/kartu/scan', async (req, res) => {
 
         // Check if UID already exists
         const existingCard = await prisma.penduduk.findFirst({
-            where: { uidKartu: uid_kartu }
+            where: { uidKartu: uid_kartu },
+            select: {
+                id: true,
+                nama: true,
+                nik: true,
+                foto: true,
+                tempatLahir: true,
+                tanggalLahir: true,
+                jenisKelamin: true,
+                uidKartu: true
+            }
         });
+
+        // Get Socket.IO instance
+        const io = req.app.get('io');
 
         if (existingCard) {
             // Log scan activity
             console.log(`[KARTU SCAN] UID ${uid_kartu} sudah terdaftar untuk ${existingCard.nama}`);
+            
+            // Emit WebSocket event untuk kartu terdaftar
+            io.to('admin-scan').emit('card-scanned', {
+                success: true,
+                status: 'registered',
+                uid_kartu,
+                penduduk: existingCard,
+                scanned_at: new Date().toISOString(),
+                device_id: device_id || 'unknown'
+            });
+
+            io.to('admin-kartu').emit('card-registered-scan', {
+                uid_kartu,
+                penduduk: existingCard,
+                scanned_at: new Date().toISOString()
+            });
             
             return res.json({
                 success: true,
@@ -132,6 +161,22 @@ router.post('/kartu/scan', async (req, res) => {
 
         // Cache with expiration (30 minutes)
         cache.set(`pending_card_${uid_kartu}`, tempData, 1800);
+
+        // Emit WebSocket event untuk kartu belum terdaftar
+        io.to('admin-scan').emit('card-scanned', {
+            success: true,
+            status: 'pending',
+            uid_kartu,
+            penduduk: null,
+            scanned_at: new Date().toISOString(),
+            device_id: device_id || 'unknown'
+        });
+
+        io.to('admin-kartu').emit('card-pending-scan', {
+            uid_kartu,
+            scanned_at: new Date().toISOString(),
+            device_id: device_id || 'unknown'
+        });
 
         res.json({
             success: true,
@@ -248,6 +293,17 @@ router.post('/kartu/assign', async (req, res) => {
         cache.del('all_kartu_data');
 
         console.log(`[KARTU ASSIGN] UID ${uid_kartu} berhasil didaftarkan untuk ${updatedPenduduk.nama}`);
+
+        // Emit WebSocket event untuk update real-time
+        const io = req.app.get('io');
+        io.to('admin-kartu').emit('card-assigned', {
+            uid_kartu,
+            penduduk: {
+                id: updatedPenduduk.id,
+                nama: updatedPenduduk.nama,
+                nik: updatedPenduduk.nik
+            }
+        });
 
         res.json({
             success: true,

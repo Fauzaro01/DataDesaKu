@@ -70,25 +70,6 @@ CREATE TABLE `pengajuan_penduduk` (
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
--- CreateTable
-CREATE TABLE `info_desa` (
-    `id` INTEGER NOT NULL AUTO_INCREMENT,
-    `namaDesa` VARCHAR(191) NOT NULL,
-    `kecamatan` VARCHAR(191) NOT NULL,
-    `kabupaten` VARCHAR(191) NOT NULL,
-    `provinsi` VARCHAR(191) NOT NULL,
-    `kodePos` VARCHAR(191) NOT NULL,
-    `kepalaDesa` VARCHAR(191) NOT NULL,
-    `alamatKantor` TEXT NOT NULL,
-    `noTelepon` VARCHAR(191) NULL,
-    `email` VARCHAR(191) NULL,
-    `website` VARCHAR(191) NULL,
-    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-    `updatedAt` DATETIME(3) NOT NULL,
-
-    PRIMARY KEY (`id`)
-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
 -- AddForeignKey
 ALTER TABLE `penduduk` ADD CONSTRAINT `penduduk_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `users`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 

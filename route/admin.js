@@ -361,4 +361,48 @@ router.post('/kartu/hapus/:pendudukId', ensureAuthenticated, ensureAdmin, async 
     }
 });
 
+// Halaman scan kartu
+router.get('/scan', ensureAuthenticated, ensureAdmin, async (req, res) => {
+    try {
+        res.render('admin/scan', {
+            title: 'Scan Kartu Penduduk - Admin DataDesaKu',
+            user: req.user,
+            messages: req.flash()
+        });
+    } catch (error) {
+        console.error('Error loading scan page:', error);
+        req.flash('error', 'Terjadi kesalahan saat memuat halaman scan');
+        res.redirect('/admin/kartu');
+    }
+});
+
+// Halaman pending kartu
+router.get('/kartu/pending', ensureAuthenticated, ensureAdmin, async (req, res) => {
+    try {
+        // Ambil penduduk yang belum berkartu
+        const pendudukWithoutCard = await prisma.penduduk.findMany({
+            where: { uidKartu: null },
+            select: {
+                id: true,
+                nama: true,
+                nik: true,
+                foto: true,
+                createdAt: true
+            },
+            orderBy: { nama: 'asc' }
+        });
+
+        res.render('admin/kartu/pending', {
+            title: 'Kartu Pending - Admin DataDesaKu',
+            user: req.user,
+            pendudukWithoutCard,
+            messages: req.flash()
+        });
+    } catch (error) {
+        console.error('Error loading pending page:', error);
+        req.flash('error', 'Terjadi kesalahan saat memuat halaman pending');
+        res.redirect('/admin/kartu');
+    }
+});
+
 module.exports = router;

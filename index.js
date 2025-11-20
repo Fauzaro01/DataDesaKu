@@ -6,9 +6,16 @@ const session = require('express-session');
 const flash = require('connect-flash');
 const { passport, ensureUser } = require('./config/passport');
 const { PrismaClient } = require('@prisma/client');
+const http = require('http');
+const { Server } = require('socket.io');
 
 const app = express();
+const server = http.createServer(app);
+const io = new Server(server);
 const prisma = new PrismaClient();
+
+// Make io accessible to routes
+app.set('io', io);
 
 // Middleware setup
 app.use(express.urlencoded({ extended: true }));
@@ -238,7 +245,29 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
+
+// Socket.IO connection handling
+io.on('connection', (socket) => {
+    console.log(`[WebSocket] Client connected: ${socket.id}`);
+    
+    // Join admin rooms
+    socket.on('join-admin-scan', () => {
+        socket.join('admin-scan');
+        console.log(`[WebSocket] Client ${socket.id} joined admin-scan room`);
+    });
+
+    socket.on('join-admin-kartu', () => {
+        socket.join('admin-kartu');
+        console.log(`[WebSocket] Client ${socket.id} joined admin-kartu room`);
+    });
+
+    socket.on('disconnect', () => {
+        console.log(`[WebSocket] Client disconnected: ${socket.id}`);
+    });
+});
+
+server.listen(PORT, () => {
     console.log(`[🚀] DataDesaKu listening at http://localhost:${PORT}`);
     console.log(`[📱] Environment: ${process.env.NODE_ENV || 'development'}`);
+    console.log(`[🔌] WebSocket server ready`);
 });

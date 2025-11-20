@@ -41,26 +41,6 @@ async function main() {
 
         console.log('✅ Demo user created:', user.email);
 
-        // Buat info desa default
-        const infoDesa = await prisma.infoDesa.upsert({
-            where: { id: 1 },
-            update: {},
-            create: {
-                namaDesa: 'Desa Contoh',
-                kecamatan: 'Kecamatan Contoh',
-                kabupaten: 'Kabupaten Contoh',
-                provinsi: 'Provinsi Contoh',
-                kodePos: '12345',
-                kepalaDesa: 'Bapak Kepala Desa',
-                alamatKantor: 'Jl. Kantor Desa No. 1, Desa Contoh',
-                noTelepon: '021-12345678',
-                email: 'info@desacontoh.go.id',
-                website: 'https://desacontoh.go.id'
-            }
-        });
-
-        console.log('✅ Info Desa created:', infoDesa.namaDesa);
-
         console.log('\n🎉 Seeding completed successfully!');
         console.log('\n📋 Demo Accounts:');
         console.log('Admin: admin@datadesaku.com / admin123');

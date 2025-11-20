@@ -130,23 +130,3 @@ model PengajuanPenduduk {
   @@map("pengajuan_penduduk")
 }
 
-// Model untuk informasi desa
-model InfoDesa {
-  id            Int      @id @default(autoincrement())
-  namaDesa      String
-  kecamatan     String
-  kabupaten     String
-  provinsi      String
-  kodePos       String
-  kepalaDesa    String
-  alamatKantor  String   @db.Text
-  noTelepon     String?
-  email         String?
-  website       String?
-  
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-
-  @@map("info_desa")
-}
-
