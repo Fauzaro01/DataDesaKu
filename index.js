@@ -78,6 +78,38 @@ app.get('/dashboard', ensureAuthenticated, (req, res) => {
     });
 });
 
+// Profile user
+app.get('/profile', ensureAuthenticated, async (req, res) => {
+    try {
+        // Ambil data user lengkap dengan relasi penduduk
+        const user = await prisma.user.findUnique({
+            where: { id: req.user.id },
+            include: {
+                penduduk: true, // Include data penduduk jika sudah terverifikasi
+                pengajuanPenduduk: {
+                    orderBy: { createdAt: 'desc' },
+                    take: 1 // Ambil pengajuan terakhir
+                }
+            }
+        });
+
+        if (!user) {
+            req.flash('error', 'User tidak ditemukan');
+            return res.redirect('/dashboard');
+        }
+
+        res.render('profile', {
+            title: 'Profil Saya - DataDesaKu',
+            user: user,
+            messages: req.flash()
+        });
+    } catch (error) {
+        console.error('Error loading profile:', error);
+        req.flash('error', 'Terjadi kesalahan saat memuat profil');
+        res.redirect('/dashboard');
+    }
+});
+
 // Dashboard untuk admin
 app.get('/admin', ensureAdmin, async (req, res) => {
     try {
