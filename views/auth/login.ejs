@@ -6,320 +6,125 @@
     <title><%= title %></title>
     <link href="/tailwind.css" rel="stylesheet">
     <link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <style>
-        /* Custom responsive adjustments */
-        body {
-            overflow-x: hidden;
-        }
-        
-        /* Smooth transitions */
-        .form-input {
-            transition: all 0.3s ease;
-        }
-        
-        .form-input:focus {
-            transform: translateY(-1px);
-        }
-        
-        /* Loading state */
-        .loading {
-            opacity: 0.7;
-            pointer-events: none;
-        }
-        
-        /* Floating label effect */
-        .form-group {
-            position: relative;
-        }
-
-        /* Simple card backgrounds - soft sky blue theme */
-        .simple-card {
-            background: rgba(255, 255, 255, 0.95);
-            border: 1px solid rgba(135, 206, 250, 0.2);
-        }
-        
-        /* Subtle floating animation for decorative elements */
-        .floating-subtle {
-            animation: floating-subtle 8s ease-in-out infinite;
-        }
-        
-        @keyframes floating-subtle {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-10px); }
-        }
-    </style>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
-<body class="bg-gradient-to-br from-sky-50 to-blue-50 min-h-screen">
-    <!-- Navigation Bar -->
-    <nav class="bg-white/95 backdrop-blur-sm shadow-sm border-b border-sky-100">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16">
-                <div class="flex items-center space-x-3">
-                    <img src="/img/favicon.ico" alt="DataDesaKu Logo" class="h-full w-full object-contain">
-                    <a href="/" class="text-xl font-bold text-sky-700">
-                        DataDesaKu
-                    </a>
-                </div>
-                <div class="flex items-center space-x-4">
-                    <a href="/auth/register" class="text-gray-700 hover:text-sky-600 transition-colors duration-200 font-medium">
-                        Daftar
-                    </a>
-                    <a href="/" class="text-gray-700 hover:text-sky-600 transition-colors duration-200 font-medium">
-                        Beranda
-                    </a>
-                </div>
+<body class="bg-slate-50 min-h-screen flex flex-col">
+    <!-- Minimal Nav -->
+    <nav class="bg-white/80 backdrop-blur-md border-b border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between">
+            <a href="/" class="flex items-center space-x-2">
+                <img src="/img/favicon.ico" alt="Logo" class="w-8 h-8 rounded-lg">
+                <span class="font-bold text-slate-800">Data<span class="text-sky-600">DesaKu</span></span>
+            </a>
+            <div class="flex items-center gap-3 text-sm">
+                <a href="/auth/register" class="text-slate-500 hover:text-sky-600 font-medium transition">Daftar</a>
+                <a href="/" class="text-slate-500 hover:text-sky-600 font-medium transition">Beranda</a>
             </div>
         </div>
     </nav>
 
-    <!-- Main Content -->
-    <div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-        <!-- Subtle Decorative Background -->
-        <div class="absolute inset-0 overflow-hidden">
-            <div class="floating-subtle absolute top-20 left-10 w-20 h-20 bg-sky-200 rounded-full opacity-30"></div>
-            <div class="floating-subtle absolute top-40 right-20 w-32 h-32 bg-sky-100 rounded-full opacity-25" style="animation-delay: -3s;"></div>
-            <div class="floating-subtle absolute bottom-20 left-1/4 w-24 h-24 bg-blue-100 rounded-full opacity-35" style="animation-delay: -6s;"></div>
+    <div class="flex-1 flex items-center justify-center py-12 px-4 relative overflow-hidden">
+        <!-- BG Decorations -->
+        <div class="absolute inset-0 -z-10">
+            <div class="absolute top-20 left-10 w-64 h-64 bg-sky-200 rounded-full blur-3xl opacity-20 animate-float"></div>
+            <div class="absolute bottom-10 right-10 w-80 h-80 bg-purple-200 rounded-full blur-3xl opacity-15 animate-float" style="animation-delay:-3s"></div>
         </div>
 
-        <div class="max-w-md w-full space-y-8 relative z-10">
+        <div class="w-full max-w-md animate-fade-in">
             <!-- Header -->
-            <div class="text-center">
-                <div class="mx-auto h-16 w-16 bg-sky-500 rounded-full flex items-center justify-center mb-6 shadow-sm">
-                    <i class="fas fa-sign-in-alt text-white text-2xl"></i>
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-gradient-to-br from-sky-500 to-sky-700 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-xl shadow-sky-200">
+                    <i class="fas fa-right-to-bracket text-white text-xl"></i>
                 </div>
-                <h2 class="text-3xl font-bold text-gray-900 mb-2">Selamat Datang</h2>
-                <p class="text-gray-600">Masuk ke akun DataDesaKu Anda</p>
+                <h1 class="text-2xl font-bold text-slate-900 mb-1">Selamat Datang Kembali</h1>
+                <p class="text-slate-500 text-sm">Masuk ke akun DataDesaKu Anda</p>
             </div>
 
             <!-- Flash Messages -->
             <% if (messages.error && messages.error.length > 0) { %>
-                <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
-                    <div class="flex items-center">
-                        <i class="fas fa-exclamation-circle text-red-500 mr-3"></i>
-                        <div class="text-red-700">
-                            <% messages.error.forEach(function(error) { %>
-                                <p class="text-sm"><%= error %></p>
-                            <% }); %>
-                        </div>
-                    </div>
+                <div class="flash-error mb-5 flex items-start gap-3 animate-slide-up">
+                    <i class="fas fa-circle-exclamation text-red-500 mt-0.5"></i>
+                    <div class="text-sm"><% messages.error.forEach(e => { %><p><%= e %></p><% }) %></div>
                 </div>
             <% } %>
-
             <% if (messages.success && messages.success.length > 0) { %>
-                <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
-                    <div class="flex items-center">
-                        <i class="fas fa-check-circle text-green-500 mr-3"></i>
-                        <div class="text-green-700">
-                            <% messages.success.forEach(function(success) { %>
-                                <p class="text-sm"><%= success %></p>
-                            <% }); %>
-                        </div>
-                    </div>
+                <div class="flash-success mb-5 flex items-start gap-3 animate-slide-up">
+                    <i class="fas fa-circle-check text-emerald-500 mt-0.5"></i>
+                    <div class="text-sm"><% messages.success.forEach(s => { %><p><%= s %></p><% }) %></div>
                 </div>
             <% } %>
 
             <!-- Login Form -->
-            <form id="loginForm" class="mt-8 space-y-6 simple-card p-6 sm:p-8 rounded-2xl shadow-sm" action="/auth/login" method="POST">
-                <div class="space-y-4">
-                    <!-- Email -->
-                    <div class="form-group">
-                        <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
-                            <i class="fas fa-envelope mr-2 text-sky-500"></i>Email
-                        </label>
-                        <input 
-                            id="email" 
-                            name="email" 
-                            type="email" 
-                            required 
-                            autocomplete="email"
-                            class="form-input appearance-none rounded-lg relative block w-full px-4 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent"
-                            placeholder="Masukkan email Anda"
-                        >
-                    </div>
-
-                    <!-- Password -->
-                    <div class="form-group">
-                        <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
-                            <i class="fas fa-lock mr-2 text-sky-500"></i>Password
-                        </label>
-                        <div class="relative">
-                            <input 
-                                id="password" 
-                                name="password" 
-                                type="password" 
-                                required 
-                                autocomplete="current-password"
-                                class="form-input appearance-none rounded-lg relative block w-full px-4 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent pr-10"
-                                placeholder="Masukkan password Anda"
-                            >
-                            <button 
-                                type="button" 
-                                onclick="togglePassword('password')"
-                                class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
-                            >
-                                <i class="fas fa-eye" id="password-eye"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Remember Me & Forgot Password -->
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center">
-                        <input 
-                            id="remember-me" 
-                            name="remember-me" 
-                            type="checkbox" 
-                            class="h-4 w-4 text-sky-600 focus:ring-sky-500 border-gray-300 rounded"
-                        >
-                        <label for="remember-me" class="ml-2 block text-sm text-gray-700">
-                            Ingat saya
-                        </label>
-                    </div>
-
-                    <div class="text-sm">
-                        <a href="/auth/forgot-password" class="font-medium text-sky-600 hover:text-sky-500 transition-colors duration-200">
-                            Lupa password?
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Submit Button -->
+            <form id="loginForm" action="/auth/login" method="POST" class="card p-6 sm:p-8 hover:shadow-none space-y-5">
                 <div>
-                    <button 
-                        type="submit" 
-                        id="submitBtn"
-                        class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-base font-medium rounded-lg text-white bg-sky-500 hover:bg-sky-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sky-500 transition-all duration-200 transform hover:-translate-y-0.5 hover:shadow-lg"
-                    >
-                        <span class="absolute left-0 inset-y-0 flex items-center pl-3">
-                            <i class="fas fa-sign-in-alt text-sky-200 group-hover:text-sky-100" id="submitIcon"></i>
-                        </span>
-                        <span id="submitText">Login</span>
-                    </button>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Email</label>
+                    <div class="relative">
+                        <i class="fas fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                        <input name="email" type="email" required autocomplete="email" class="form-input pl-10" placeholder="nama@email.com">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Password</label>
+                    <div class="relative">
+                        <i class="fas fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                        <input id="password" name="password" type="password" required autocomplete="current-password" class="form-input pl-10 pr-10" placeholder="••••••••">
+                        <button type="button" onclick="togglePw('password')" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                            <i class="fas fa-eye text-sm" id="password-eye"></i>
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Register Link -->
-                <div class="text-center">
-                    <p class="text-sm text-gray-600">
-                        Belum punya akun? 
-                        <a href="/auth/register" class="font-medium text-sky-600 hover:text-sky-500 transition-colors duration-200">
-                            Daftar di sini
-                        </a>
-                    </p>
+                <div class="flex items-center justify-between text-sm">
+                    <label class="flex items-center gap-2 text-slate-600 cursor-pointer">
+                        <input type="checkbox" class="w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500">
+                        <span>Ingat saya</span>
+                    </label>
+                    <a href="/auth/forgot-password" class="text-sky-600 hover:text-sky-700 font-medium transition">Lupa password?</a>
                 </div>
+
+                <button type="submit" id="submitBtn" class="w-full btn-primary py-3 text-sm flex items-center justify-center">
+                    <i class="fas fa-right-to-bracket mr-2" id="submitIcon"></i>
+                    <span id="submitText">Masuk</span>
+                </button>
+
+                <p class="text-center text-sm text-slate-500">Belum punya akun? <a href="/auth/register" class="text-sky-600 font-semibold hover:text-sky-700 transition">Daftar di sini</a></p>
             </form>
 
-            <!-- Demo Account Info -->
-            <div class="bg-amber-50 border border-amber-200 rounded-lg p-4 mt-6 shadow-sm">
-                <div class="flex items-start">
-                    <i class="fas fa-lightbulb text-amber-500 mr-3 mt-1"></i>
-                    <div class="text-amber-700">
-                        <h4 class="font-medium mb-1">Demo Account</h4>
-                        <div class="text-sm space-y-1">
-                            <p><strong>Admin:</strong> admin@datadesaku.com / admin123</p>
-                            <p><strong>User:</strong> user@datadesaku.com / user123</p>
+            <!-- Demo Account -->
+            <div class="mt-5 card p-4 hover:shadow-none bg-amber-50/50 border-amber-200/50">
+                <div class="flex items-start gap-3">
+                    <i class="fas fa-lightbulb text-amber-500 mt-0.5"></i>
+                    <div>
+                        <p class="text-xs font-semibold text-amber-800 mb-1.5">Demo Account</p>
+                        <div class="text-xs text-amber-700 space-y-1">
+                            <p class="cursor-pointer hover:text-amber-900 transition" onclick="fillDemo('admin')"><strong>Admin:</strong> admin@datadesaku.com / admin123</p>
+                            <p class="cursor-pointer hover:text-amber-900 transition" onclick="fillDemo('user')"><strong>User:</strong> user@datadesaku.com / user123</p>
                         </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Security Info -->
-            <div class="bg-sky-50 border border-sky-200 rounded-lg p-4 shadow-sm">
-                <div class="flex items-start">
-                    <i class="fas fa-shield-alt text-sky-500 mr-3 mt-1"></i>
-                    <div class="text-sky-700">
-                        <h4 class="font-medium mb-1">Keamanan Akun</h4>
-                        <ul class="text-sm space-y-1">
-                            <li>• Data Anda diamankan dengan enkripsi tingkat tinggi</li>
-                            <li>• Jangan bagikan password kepada siapapun</li>
-                            <li>• Logout setelah selesai menggunakan sistem</li>
-                        </ul>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- JavaScript -->
     <script>
-        // Toggle password visibility
-        function togglePassword(fieldId) {
-            const field = document.getElementById(fieldId);
-            const eye = document.getElementById(fieldId + '-eye');
-            
-            if (field.type === 'password') {
-                field.type = 'text';
-                eye.classList.remove('fa-eye');
-                eye.classList.add('fa-eye-slash');
-            } else {
-                field.type = 'password';
-                eye.classList.remove('fa-eye-slash');
-                eye.classList.add('fa-eye');
-            }
+        function togglePw(id) {
+            const f = document.getElementById(id);
+            const e = document.getElementById(id + '-eye');
+            f.type = f.type === 'password' ? 'text' : 'password';
+            e.classList.toggle('fa-eye'); e.classList.toggle('fa-eye-slash');
         }
-
-        // Form submission with loading state
-        document.getElementById('loginForm').addEventListener('submit', function(e) {
-            const submitBtn = document.getElementById('submitBtn');
-            const submitText = document.getElementById('submitText');
-            const submitIcon = document.getElementById('submitIcon');
-
-            // Show loading state
-            submitBtn.disabled = true;
-            submitBtn.classList.add('loading');
-            submitText.textContent = 'Memverifikasi...';
-            submitIcon.classList.remove('fa-sign-in-alt');
-            submitIcon.classList.add('fa-spinner', 'fa-spin');
-        });
-
-        // Auto-hide flash messages
-        setTimeout(function() {
-            const alerts = document.querySelectorAll('.bg-red-50, .bg-green-50');
-            alerts.forEach(function(alert) {
-                alert.style.transition = 'opacity 0.5s ease';
-                alert.style.opacity = '0';
-                setTimeout(function() {
-                    alert.style.display = 'none';
-                }, 500);
-            });
-        }, 5000);
-
-        // Demo account quick fill
         function fillDemo(type) {
-            if (type === 'admin') {
-                document.getElementById('email').value = 'admin@datadesaku.com';
-                document.getElementById('password').value = 'admin123';
-            } else if (type === 'user') {
-                document.getElementById('email').value = 'user@datadesaku.com';
-                document.getElementById('password').value = 'user123';
-            }
+            document.querySelector('[name=email]').value = type === 'admin' ? 'admin@datadesaku.com' : 'user@datadesaku.com';
+            document.getElementById('password').value = type === 'admin' ? 'admin123' : 'user123';
         }
-
-        // Add click handlers for demo accounts
-        document.addEventListener('DOMContentLoaded', function() {
-            const demoBox = document.querySelector('.bg-amber-50');
-            if (demoBox) {
-                const adminDemo = demoBox.querySelector('p:first-child');
-                const userDemo = demoBox.querySelector('p:last-child');
-                
-                adminDemo.style.cursor = 'pointer';
-                userDemo.style.cursor = 'pointer';
-                
-                adminDemo.addEventListener('click', () => fillDemo('admin'));
-                userDemo.addEventListener('click', () => fillDemo('user'));
-                
-                adminDemo.title = 'Klik untuk mengisi otomatis';
-                userDemo.title = 'Klik untuk mengisi otomatis';
-            }
+        document.getElementById('loginForm').addEventListener('submit', function() {
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true; btn.style.opacity = '0.7';
+            document.getElementById('submitText').textContent = 'Memverifikasi...';
+            document.getElementById('submitIcon').className = 'fas fa-spinner fa-spin mr-2';
         });
-
-        // Enter key submission
-        document.addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                document.getElementById('loginForm').requestSubmit();
-            }
-        });
+        setTimeout(() => document.querySelectorAll('.flash-error,.flash-success').forEach(el => { el.style.transition='opacity 0.5s'; el.style.opacity='0'; setTimeout(()=>el.remove(),500); }), 5000);
     </script>
 </body>
 </html>

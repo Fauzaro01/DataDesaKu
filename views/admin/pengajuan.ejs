@@ -6,570 +6,173 @@
     <title><%= title %></title>
     <link href="/tailwind.css" rel="stylesheet">
     <link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
-<body class="bg-gradient-to-br from-slate-50 to-blue-50 min-h-screen">
-    <!-- Navigation -->
-    <nav class="bg-white/80 backdrop-blur-md shadow-sm border-b border-blue-100">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16">
-                <div class="flex items-center space-x-3">
-                    <img src="/img/favicon.ico" alt="DataDesaKu Logo" class="h-full w-full object-contain">
-                    <a href="/" class="text-xl font-bold text-sky-700">
-                        DataDesaKu
-                    </a>
-                </div>
-                <div class="flex items-center space-x-4">
-                    <a href="/admin" class="text-gray-700 hover:text-blue-600 transition-colors duration-200 font-medium">
-                        <i class="fas fa-arrow-left mr-2"></i>Dashboard Admin
-                    </a>
-                    <span class="text-sm text-gray-600">Hai, <strong><%= user.nama %></strong></span>
-                    <form action="/auth/logout" method="POST" class="inline">
-                        <button type="submit" class="bg-red-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-red-600 transition-colors">
-                            <i class="fas fa-sign-out-alt mr-2"></i>Logout
-                        </button>
-                    </form>
-                </div>
+<body class="bg-slate-50 min-h-screen">
+    <!-- Admin Nav -->
+    <nav class="fixed top-0 w-full z-50 bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <a href="/admin" class="flex items-center space-x-2">
+                    <img src="/img/favicon.ico" alt="Logo" class="w-9 h-9 rounded-xl">
+                    <span class="text-lg font-bold text-slate-800">Data<span class="text-sky-600">DesaKu</span></span>
+                </a>
+                <span class="badge bg-sky-100 text-sky-700">ADMIN</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="/admin" class="text-xs text-slate-500 hover:text-sky-600 transition hidden sm:inline"><i class="fas fa-home mr-1"></i>Dashboard</a>
+                <form action="/auth/logout" method="POST"><button type="submit" class="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center text-red-500 hover:bg-red-100 transition"><i class="fas fa-right-from-bracket text-xs"></i></button></form>
             </div>
         </div>
     </nav>
 
-    <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+    <div class="pt-24 pb-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 animate-fade-in">
+        <!-- Flash -->
+        <% if (messages && messages.success) { %><div class="flash-success mb-6"><i class="fas fa-circle-check mr-2"></i><%= messages.success %></div><% } %>
+        <% if (messages && messages.error) { %><div class="flash-error mb-6"><i class="fas fa-circle-exclamation mr-2"></i><%= messages.error %></div><% } %>
+
         <!-- Header -->
-        <div class="text-center mb-8">
-            <div class="mx-auto h-16 w-16 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full flex items-center justify-center mb-6">
-                <i class="fas fa-clipboard-check text-white text-2xl"></i>
-            </div>
-            <h1 class="text-3xl font-bold text-gray-900 mb-2">Review Pengajuan Kependudukan</h1>
-            <p class="text-gray-600">Kelola dan review pengajuan kependudukan dari warga</p>
+        <div class="flex items-center gap-2 text-sm text-slate-400 mb-1">
+            <a href="/admin" class="hover:text-sky-600">Dashboard</a>
+            <i class="fas fa-chevron-right text-[10px]"></i>
+            <span class="text-slate-600">Review Pengajuan</span>
         </div>
+        <h1 class="text-2xl font-bold text-slate-900 mb-6">Review Pengajuan Kependudukan</h1>
 
-        <!-- Flash Messages -->
-        <% if (messages.error && messages.error.length > 0) { %>
-            <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
-                <div class="flex items-center">
-                    <i class="fas fa-exclamation-circle text-red-500 mr-3"></i>
-                    <div class="text-red-700">
-                        <% messages.error.forEach(function(error) { %>
-                            <p class="text-sm"><%= error %></p>
-                        <% }); %>
-                    </div>
-                </div>
+        <!-- Stats -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div class="stat-card flex items-center gap-3">
+                <div class="w-10 h-10 bg-amber-100 rounded-xl flex items-center justify-center"><i class="fas fa-clock text-amber-600"></i></div>
+                <div><p class="text-xs text-slate-500">Pending</p><p class="text-xl font-bold text-slate-900"><%= stats.pending %></p></div>
             </div>
-        <% } %>
-
-        <% if (messages.success && messages.success.length > 0) { %>
-            <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
-                <div class="flex items-center">
-                    <i class="fas fa-check-circle text-green-500 mr-3"></i>
-                    <div class="text-green-700">
-                        <% messages.success.forEach(function(success) { %>
-                            <p class="text-sm"><%= success %></p>
-                        <% }); %>
-                    </div>
-                </div>
+            <div class="stat-card flex items-center gap-3">
+                <div class="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center"><i class="fas fa-circle-check text-emerald-600"></i></div>
+                <div><p class="text-xs text-slate-500">Disetujui</p><p class="text-xl font-bold text-slate-900"><%= stats.disetujui %></p></div>
             </div>
-        <% } %>
-
-        <!-- Stats Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-                <div class="flex items-center">
-                    <div class="flex-shrink-0">
-                        <div class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center">
-                            <i class="fas fa-clock text-yellow-600"></i>
-                        </div>
-                    </div>
-                    <div class="ml-4">
-                        <p class="text-sm font-medium text-gray-600">Menunggu Review</p>
-                        <p class="text-2xl font-bold text-gray-900"><%= stats.pending %></p>
-                    </div>
-                </div>
-            </div>
-            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-                <div class="flex items-center">
-                    <div class="flex-shrink-0">
-                        <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
-                            <i class="fas fa-check text-green-600"></i>
-                        </div>
-                    </div>
-                    <div class="ml-4">
-                        <p class="text-sm font-medium text-gray-600">Disetujui</p>
-                        <p class="text-2xl font-bold text-gray-900"><%= stats.disetujui %></p>
-                    </div>
-                </div>
-            </div>
-            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-                <div class="flex items-center">
-                    <div class="flex-shrink-0">
-                        <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
-                            <i class="fas fa-times text-red-600"></i>
-                        </div>
-                    </div>
-                    <div class="ml-4">
-                        <p class="text-sm font-medium text-gray-600">Ditolak</p>
-                        <p class="text-2xl font-bold text-gray-900"><%= stats.ditolak %></p>
-                    </div>
-                </div>
+            <div class="stat-card flex items-center gap-3">
+                <div class="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center"><i class="fas fa-circle-xmark text-red-500"></i></div>
+                <div><p class="text-xs text-slate-500">Ditolak</p><p class="text-xl font-bold text-slate-900"><%= stats.ditolak %></p></div>
             </div>
         </div>
 
-        <!-- Filter & Search Bar -->
-        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-6">
+        <!-- Filters -->
+        <div class="card p-4 mb-6">
             <form method="GET" action="/admin/pengajuan" class="flex flex-col sm:flex-row gap-3">
-                <div class="flex-1">
-                    <div class="relative">
-                        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                        <input type="text" name="search" value="<%= search %>" placeholder="Cari nama, NIK, atau email pengaju..."
-                               class="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
-                    </div>
+                <div class="relative flex-1">
+                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" name="search" value="<%= search %>" placeholder="Cari nama, NIK..." class="form-input pl-10">
                 </div>
-                <select name="status" class="px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-sm min-w-[150px]">
+                <select name="status" class="form-input sm:w-48">
                     <option value="">Semua Status</option>
                     <option value="PENDING" <%= filterStatus === 'PENDING' ? 'selected' : '' %>>Pending</option>
                     <option value="DISETUJUI" <%= filterStatus === 'DISETUJUI' ? 'selected' : '' %>>Disetujui</option>
                     <option value="DITOLAK" <%= filterStatus === 'DITOLAK' ? 'selected' : '' %>>Ditolak</option>
                 </select>
-                <button type="submit" class="bg-blue-600 text-white px-5 py-2.5 rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium">
-                    <i class="fas fa-filter mr-1"></i>Filter
-                </button>
-                <% if (search || filterStatus) { %>
-                    <a href="/admin/pengajuan" class="bg-gray-100 text-gray-700 px-5 py-2.5 rounded-lg hover:bg-gray-200 transition-colors text-sm font-medium text-center">
-                        <i class="fas fa-times mr-1"></i>Reset
-                    </a>
-                <% } %>
+                <button type="submit" class="btn-primary text-sm px-5">Filter</button>
+                <% if (search || filterStatus) { %><a href="/admin/pengajuan" class="btn-secondary text-sm px-5">Reset</a><% } %>
             </form>
         </div>
 
-        <!-- Pengajuan List -->
-        <div class="space-y-6">
-            <% if (pengajuan.length > 0) { %>
-                <!-- Info jumlah -->
-                <p class="text-sm text-gray-500">
-                    Menampilkan <%= pengajuan.length %> dari <%= total %> pengajuan
-                    <% if (search) { %> untuk pencarian "<strong><%= search %></strong>"<% } %>
-                </p>
-
-                <% pengajuan.forEach(function(item) { %>
-                    <div class="pengajuan-card bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden" data-status="<%= item.status.toLowerCase() %>">
-                        <div class="p-6">
-                            <div class="flex items-start justify-between">
-                                <div class="flex items-start space-x-4">
-                                    <div class="flex-shrink-0">
-                                        <% if (item.status === 'PENDING') { %>
-                                            <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
-                                                <i class="fas fa-clock text-yellow-600 text-lg"></i>
-                                            </div>
-                                        <% } else if (item.status === 'DISETUJUI') { %>
-                                            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                                                <i class="fas fa-check text-green-600 text-lg"></i>
-                                            </div>
-                                        <% } else { %>
-                                            <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
-                                                <i class="fas fa-times text-red-600 text-lg"></i>
-                                            </div>
-                                        <% } %>
-                                    </div>
-                                    <div class="flex-1">
-                                        <div class="flex items-center space-x-2 mb-1">
-                                            <h3 class="text-lg font-semibold text-gray-900"><%= item.nama %></h3>
-                                            <% if (item.status === 'PENDING') { %>
-                                                <span class="inline-flex px-2 py-1 text-xs font-medium bg-yellow-100 text-yellow-800 rounded-full">Pending</span>
-                                            <% } else if (item.status === 'DISETUJUI') { %>
-                                                <span class="inline-flex px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full">Disetujui</span>
-                                            <% } else { %>
-                                                <span class="inline-flex px-2 py-1 text-xs font-medium bg-red-100 text-red-800 rounded-full">Ditolak</span>
-                                            <% } %>
-                                        </div>
-                                        <p class="text-sm text-gray-600 mb-2">NIK: <%= item.nik %></p>
-                                        <p class="text-sm text-gray-600 mb-2">
-                                            <i class="fas fa-calendar mr-1"></i>
-                                            Diajukan pada <%= new Date(item.createdAt).toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) %>
-                                        </p>
-                                        <p class="text-sm text-gray-600">
-                                            <i class="fas fa-user mr-1"></i>
-                                            Pengaju: <%= item.user.nama %> (<%= item.user.email %>)
-                                        </p>
-                                    </div>
-                                </div>
-                                <div class="flex-shrink-0">
-                                    <button onclick="toggleDetail('<%= item.id %>')" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
-                                        <span id="toggle-text-<%= item.id %>">Lihat Detail</span>
-                                        <i id="toggle-icon-<%= item.id %>" class="fas fa-chevron-down ml-1"></i>
-                                    </button>
-                                </div>
+        <!-- Pengajuan Cards -->
+        <% if (pengajuan.length > 0) { %>
+        <div class="space-y-4">
+            <% pengajuan.forEach(p => { %>
+            <div class="card p-6 <%= p.status === 'PENDING' ? 'border-l-4 border-l-amber-400' : p.status === 'DISETUJUI' ? 'border-l-4 border-l-emerald-400' : 'border-l-4 border-l-red-400' %>">
+                <div class="flex flex-col lg:flex-row lg:items-start gap-4">
+                    <!-- Info -->
+                    <div class="flex-1">
+                        <div class="flex items-start gap-3 mb-3">
+                            <% if (p.foto) { %>
+                            <img src="/img/upload/<%= p.foto %>" alt="" class="w-12 h-12 rounded-xl object-cover flex-shrink-0">
+                            <% } else { %>
+                            <div class="w-12 h-12 bg-sky-100 rounded-xl flex items-center justify-center text-sky-600 font-bold flex-shrink-0"><%= p.nama.charAt(0) %></div>
+                            <% } %>
+                            <div>
+                                <h3 class="font-bold text-slate-800"><%= p.nama %></h3>
+                                <p class="text-xs text-slate-500 font-mono"><%= p.nik %></p>
                             </div>
-
-                            <!-- Detail Section (Hidden by default) -->
-                            <div id="detail-<%= item.id %>" class="hidden mt-6 pt-6 border-t border-gray-100">
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                                    <div class="space-y-3">
-                                        <div class="flex justify-between py-2 border-b border-gray-100">
-                                            <span class="font-medium text-gray-700">Tempat, Tgl Lahir:</span>
-                                            <span class="text-gray-900"><%= item.tempatLahir %>, <%= new Date(item.tanggalLahir).toLocaleDateString('id-ID') %></span>
-                                        </div>
-                                        <div class="flex justify-between py-2 border-b border-gray-100">
-                                            <span class="font-medium text-gray-700">Jenis Kelamin:</span>
-                                            <span class="text-gray-900"><%= item.jenisKelamin === 'LAKI_LAKI' ? 'Laki-laki' : 'Perempuan' %></span>
-                                        </div>
-                                        <div class="flex justify-between py-2 border-b border-gray-100">
-                                            <span class="font-medium text-gray-700">Agama:</span>
-                                            <span class="text-gray-900"><%= item.agama %></span>
-                                        </div>
-                                        <div class="flex justify-between py-2 border-b border-gray-100">
-                                            <span class="font-medium text-gray-700">Status Perkawinan:</span>
-                                            <span class="text-gray-900">
-                                                <% if (item.statusPerkawinan === 'BELUM_MENIKAH') { %>Belum Menikah<% } %>
-                                                <% if (item.statusPerkawinan === 'MENIKAH') { %>Menikah<% } %>
-                                                <% if (item.statusPerkawinan === 'CERAI_HIDUP') { %>Cerai Hidup<% } %>
-                                                <% if (item.statusPerkawinan === 'CERAI_MATI') { %>Cerai Mati<% } %>
-                                            </span>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="space-y-3">
-                                        <div class="flex justify-between py-2 border-b border-gray-100">
-                                            <span class="font-medium text-gray-700">Pekerjaan:</span>
-                                            <span class="text-gray-900"><%= item.pekerjaan %></span>
-                                        </div>
-                                        <div class="flex justify-between py-2 border-b border-gray-100">
-                                            <span class="font-medium text-gray-700">No. Telepon:</span>
-                                            <span class="text-gray-900"><%= item.noTelepon || '-' %></span>
-                                        </div>
-                                        <div class="flex justify-between py-2 border-b border-gray-100">
-                                            <span class="font-medium text-gray-700">Nama Ayah:</span>
-                                            <span class="text-gray-900"><%= item.namaAyah || '-' %></span>
-                                        </div>
-                                        <div class="flex justify-between py-2 border-b border-gray-100">
-                                            <span class="font-medium text-gray-700">Nama Ibu:</span>
-                                            <span class="text-gray-900"><%= item.namaIbu || '-' %></span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="mb-6">
-                                    <div class="flex justify-between py-2">
-                                        <span class="font-medium text-gray-700">Alamat:</span>
-                                        <span class="text-gray-900 text-right max-w-md"><%= item.alamat %></span>
-                                    </div>
-                                </div>
-
-                                <!-- Action Buttons -->
-                                <% if (item.status === 'PENDING') { %>
-                                    <div class="flex flex-col sm:flex-row gap-4 pt-4 border-t border-gray-100">
-                                        <form action="/admin/pengajuan/<%= item.id %>/approve" method="POST" class="flex-1">
-                                            <button type="submit" onclick="return confirm('Apakah Anda yakin ingin menyetujui pengajuan ini?')" 
-                                                    class="w-full bg-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors duration-200">
-                                                <i class="fas fa-check mr-2"></i>Setujui
-                                            </button>
-                                        </form>
-                                        <form action="/admin/pengajuan/<%= item.id %>/reject" method="POST" class="flex-1">
-                                            <div class="space-y-3">
-                                                <textarea name="catatan" placeholder="Catatan penolakan (opsional)" 
-                                                          class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm resize-none" rows="2"></textarea>
-                                                <button type="submit" onclick="return confirm('Apakah Anda yakin ingin menolak pengajuan ini?')" 
-                                                        class="w-full bg-red-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-red-700 transition-colors duration-200">
-                                                    <i class="fas fa-times mr-2"></i>Tolak
-                                                </button>
-                                            </div>
-                                        </form>
-                                    </div>
-                                <% } else { %>
-                                    <div class="pt-4 border-t border-gray-100">
-                                        <div class="flex items-center text-sm text-gray-600">
-                                            <i class="fas fa-info-circle mr-2"></i>
-                                            <span>
-                                                Pengajuan telah <%= item.status === 'DISETUJUI' ? 'disetujui' : 'ditolak' %>
-                                                <% if (item.approvedAt) { %> pada <%= new Date(item.approvedAt).toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) %><% } %>
-                                                <% if (item.approvedBy) { %> oleh <%= item.approvedBy.nama %><% } %>
-                                            </span>
-                                        </div>
-                                        <% if (item.catatanAdmin) { %>
-                                            <div class="mt-3 p-3 bg-gray-50 rounded-lg">
-                                                <p class="text-sm font-medium text-gray-700">Catatan Admin:</p>
-                                                <p class="text-sm text-gray-600 mt-1"><%= item.catatanAdmin %></p>
-                                            </div>
-                                        <% } %>
-                                    </div>
-                                <% } %>
-                            </div>
+                            <span class="ml-auto badge text-xs <%= p.status === 'PENDING' ? 'bg-amber-100 text-amber-700' : p.status === 'DISETUJUI' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-600' %>">
+                                <%= p.status %>
+                            </span>
                         </div>
-                    </div>
-                <% }); %>
-
-                <!-- Pagination -->
-                <% if (totalPages > 1) { %>
-                    <div class="flex items-center justify-between bg-white rounded-xl shadow-sm border border-gray-100 px-6 py-4">
-                        <p class="text-sm text-gray-600">
-                            Halaman <%= currentPage %> dari <%= totalPages %>
-                        </p>
-                        <div class="flex items-center space-x-2">
-                            <% if (currentPage > 1) { %>
-                                <a href="/admin/pengajuan?page=<%= currentPage - 1 %>&search=<%= search %>&status=<%= filterStatus %>"
-                                   class="px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
-                                    <i class="fas fa-chevron-left"></i>
-                                </a>
-                            <% } %>
-                            <% for (let i = Math.max(1, currentPage - 2); i <= Math.min(totalPages, currentPage + 2); i++) { %>
-                                <a href="/admin/pengajuan?page=<%= i %>&search=<%= search %>&status=<%= filterStatus %>"
-                                   class="px-3 py-2 text-sm border rounded-lg transition-colors <%= i === currentPage ? 'bg-blue-600 text-white border-blue-600' : 'border-gray-300 hover:bg-gray-50' %>">
-                                    <%= i %>
-                                </a>
-                            <% } %>
-                            <% if (currentPage < totalPages) { %>
-                                <a href="/admin/pengajuan?page=<%= currentPage + 1 %>&search=<%= search %>&status=<%= filterStatus %>"
-                                   class="px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
-                                    <i class="fas fa-chevron-right"></i>
-                                </a>
-                            <% } %>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                            <div><span class="text-slate-400">Alamat</span><p class="font-medium text-slate-700 mt-0.5"><%= p.alamat.substring(0, 30) %><%= p.alamat.length > 30 ? '...' : '' %></p></div>
+                            <div><span class="text-slate-400">Jenis Kelamin</span><p class="font-medium text-slate-700 mt-0.5"><%= p.jenisKelamin === 'LAKI_LAKI' ? 'Laki-laki' : 'Perempuan' %></p></div>
+                            <div><span class="text-slate-400">Pekerjaan</span><p class="font-medium text-slate-700 mt-0.5"><%= p.pekerjaan %></p></div>
+                            <div><span class="text-slate-400">Diajukan oleh</span><p class="font-medium text-slate-700 mt-0.5"><%= p.user.nama %></p></div>
                         </div>
-                    </div>
-                <% } %>
+                        <p class="text-[11px] text-slate-400 mt-2"><i class="fas fa-calendar mr-1"></i><%= new Date(p.createdAt).toLocaleDateString('id-ID', {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) %></p>
 
-            <% } else { %>
-                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-8 text-center">
-                    <div class="mx-auto h-16 w-16 bg-gray-100 rounded-full flex items-center justify-center mb-6">
-                        <i class="fas fa-inbox text-gray-400 text-2xl"></i>
-                    </div>
-                    <h3 class="text-xl font-semibold text-gray-900 mb-2">Tidak Ada Pengajuan</h3>
-                    <p class="text-gray-600">
-                        <% if (search || filterStatus) { %>
-                            Tidak ditemukan pengajuan yang sesuai dengan filter.
-                            <a href="/admin/pengajuan" class="text-blue-600 hover:underline">Reset filter</a>
-                        <% } else { %>
-                            Belum ada pengajuan kependudukan dari warga.
+                        <% if (p.catatanAdmin) { %>
+                        <div class="mt-3 p-3 bg-red-50 rounded-lg text-xs text-red-700"><i class="fas fa-note-sticky mr-1"></i>Catatan: <%= p.catatanAdmin %></div>
                         <% } %>
-                    </p>
+                        <% if (p.approvedBy) { %>
+                        <p class="text-[11px] text-slate-400 mt-1"><i class="fas fa-user-check mr-1"></i>Diproses oleh: <%= p.approvedBy.nama %></p>
+                        <% } %>
+                    </div>
+
+                    <!-- Actions -->
+                    <% if (p.status === 'PENDING') { %>
+                    <div class="flex lg:flex-col gap-2 flex-shrink-0">
+                        <form action="/admin/pengajuan/<%= p.id %>/approve" method="POST" onsubmit="return confirm('Setujui pengajuan <%= p.nama %>? Data penduduk baru akan dibuat otomatis.')">
+                            <button type="submit" class="w-full btn-primary text-xs py-2 px-4 !bg-gradient-to-r !from-emerald-500 !to-emerald-600 !shadow-emerald-200"><i class="fas fa-check mr-1"></i>Setujui</button>
+                        </form>
+                        <button onclick="openRejectModal('<%= p.id %>', '<%= p.nama %>')" class="w-full btn-secondary text-xs py-2 px-4 !border-red-200 !text-red-500 hover:!bg-red-50"><i class="fas fa-xmark mr-1"></i>Tolak</button>
+                    </div>
+                    <% } %>
                 </div>
-            <% } %>
+            </div>
+            <% }) %>
+        </div>
+        <% } else { %>
+        <div class="card p-16 text-center">
+            <div class="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-4"><i class="fas fa-file-lines text-slate-300 text-2xl"></i></div>
+            <p class="text-slate-500 font-medium mb-1">Belum ada pengajuan</p>
+            <p class="text-sm text-slate-400"><%= search || filterStatus ? 'Tidak ditemukan hasil untuk filter tersebut' : 'Pengajuan dari penduduk akan muncul di sini' %></p>
+        </div>
+        <% } %>
+
+        <!-- Pagination -->
+        <% if (totalPages > 1) { %>
+        <div class="flex items-center justify-between mt-6">
+            <p class="text-xs text-slate-500">Halaman <strong><%= currentPage %></strong> dari <strong><%= totalPages %></strong> (<%= total %> data)</p>
+            <div class="flex gap-1.5">
+                <% if (currentPage > 1) { %><a href="/admin/pengajuan?page=<%= currentPage - 1 %><%= search ? '&search=' + search : '' %><%= filterStatus ? '&status=' + filterStatus : '' %>" class="btn-secondary text-xs px-3 py-1.5"><i class="fas fa-chevron-left mr-1"></i>Prev</a><% } %>
+                <% if (currentPage < totalPages) { %><a href="/admin/pengajuan?page=<%= currentPage + 1 %><%= search ? '&search=' + search : '' %><%= filterStatus ? '&status=' + filterStatus : '' %>" class="btn-secondary text-xs px-3 py-1.5">Next<i class="fas fa-chevron-right ml-1"></i></a><% } %>
+            </div>
+        </div>
+        <% } %>
+    </div>
+
+    <!-- Reject Modal -->
+    <div id="rejectModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
+            <h3 class="font-bold text-lg text-slate-900 mb-1">Tolak Pengajuan</h3>
+            <p class="text-sm text-slate-500 mb-4">Pengajuan atas nama <strong id="rejectName"></strong></p>
+            <form id="rejectForm" method="POST">
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Catatan (opsional)</label>
+                <textarea name="catatan" rows="3" class="form-input mb-4" placeholder="Alasan penolakan..."></textarea>
+                <div class="flex gap-3 justify-end">
+                    <button type="button" onclick="closeRejectModal()" class="btn-secondary text-sm">Batal</button>
+                    <button type="submit" class="btn-primary text-sm !bg-gradient-to-r !from-red-500 !to-rose-500 !shadow-red-200">Tolak Pengajuan</button>
+                </div>
+            </form>
         </div>
     </div>
 
     <script>
-        function toggleDetail(id) {
-            const detail = document.getElementById(`detail-${id}`);
-            const toggleText = document.getElementById(`toggle-text-${id}`);
-            const toggleIcon = document.getElementById(`toggle-icon-${id}`);
-            
-            if (detail.classList.contains('hidden')) {
-                detail.classList.remove('hidden');
-                toggleText.textContent = 'Sembunyikan Detail';
-                toggleIcon.classList.replace('fa-chevron-down', 'fa-chevron-up');
-            } else {
-                detail.classList.add('hidden');
-                toggleText.textContent = 'Lihat Detail';
-                toggleIcon.classList.replace('fa-chevron-up', 'fa-chevron-down');
-            }
-        }
-    </script>
-</body>
-</html>
-                    <div class="pengajuan-card bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden" data-status="<%= item.status.toLowerCase() %>">
-                        <div class="p-6">
-                            <div class="flex items-start justify-between">
-                                <div class="flex items-start space-x-4">
-                                    <div class="flex-shrink-0">
-                                        <% if (item.status === 'PENDING') { %>
-                                            <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
-                                                <i class="fas fa-clock text-yellow-600 text-lg"></i>
-                                            </div>
-                                        <% } else if (item.status === 'DISETUJUI') { %>
-                                            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                                                <i class="fas fa-check text-green-600 text-lg"></i>
-                                            </div>
-                                        <% } else { %>
-                                            <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
-                                                <i class="fas fa-times text-red-600 text-lg"></i>
-                                            </div>
-                                        <% } %>
-                                    </div>
-                                    <div class="flex-1">
-                                        <div class="flex items-center space-x-2 mb-1">
-                                            <h3 class="text-lg font-semibold text-gray-900"><%= item.nama %></h3>
-                                            <% if (item.status === 'PENDING') { %>
-                                                <span class="inline-flex px-2 py-1 text-xs font-medium bg-yellow-100 text-yellow-800 rounded-full">Pending</span>
-                                            <% } else if (item.status === 'DISETUJUI') { %>
-                                                <span class="inline-flex px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full">Disetujui</span>
-                                            <% } else { %>
-                                                <span class="inline-flex px-2 py-1 text-xs font-medium bg-red-100 text-red-800 rounded-full">Ditolak</span>
-                                            <% } %>
-                                        </div>
-                                        <p class="text-sm text-gray-600 mb-2">NIK: <%= item.nik %></p>
-                                        <p class="text-sm text-gray-600 mb-2">
-                                            <i class="fas fa-calendar mr-1"></i>
-                                            Diajukan pada <%= new Date(item.createdAt).toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) %>
-                                        </p>
-                                        <p class="text-sm text-gray-600">
-                                            <i class="fas fa-user mr-1"></i>
-                                            Pengaju: <%= item.user.nama %> (<%= item.user.email %>)
-                                        </p>
-                                    </div>
-                                </div>
-                                <div class="flex-shrink-0">
-                                    <button onclick="toggleDetail('<%= item.id %>')" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
-                                        <span id="toggle-text-<%= item.id %>">Lihat Detail</span>
-                                        <i id="toggle-icon-<%= item.id %>" class="fas fa-chevron-down ml-1"></i>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Detail Section (Hidden by default) -->
-                            <div id="detail-<%= item.id %>" class="hidden mt-6 pt-6 border-t border-gray-100">
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                                    <div class="space-y-3">
-                                        <div class="flex justify-between py-2 border-b border-gray-100">
-                                            <span class="font-medium text-gray-700">Tempat, Tgl Lahir:</span>
-                                            <span class="text-gray-900"><%= item.tempatLahir %>, <%= new Date(item.tanggalLahir).toLocaleDateString('id-ID') %></span>
-                                        </div>
-                                        <div class="flex justify-between py-2 border-b border-gray-100">
-                                            <span class="font-medium text-gray-700">Jenis Kelamin:</span>
-                                            <span class="text-gray-900"><%= item.jenisKelamin === 'LAKI_LAKI' ? 'Laki-laki' : 'Perempuan' %></span>
-                                        </div>
-                                        <div class="flex justify-between py-2 border-b border-gray-100">
-                                            <span class="font-medium text-gray-700">Agama:</span>
-                                            <span class="text-gray-900"><%= item.agama %></span>
-                                        </div>
-                                        <div class="flex justify-between py-2 border-b border-gray-100">
-                                            <span class="font-medium text-gray-700">Status Perkawinan:</span>
-                                            <span class="text-gray-900">
-                                                <% if (item.statusPerkawinan === 'BELUM_MENIKAH') { %>Belum Menikah<% } %>
-                                                <% if (item.statusPerkawinan === 'MENIKAH') { %>Menikah<% } %>
-                                                <% if (item.statusPerkawinan === 'CERAI_HIDUP') { %>Cerai Hidup<% } %>
-                                                <% if (item.statusPerkawinan === 'CERAI_MATI') { %>Cerai Mati<% } %>
-                                            </span>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="space-y-3">
-                                        <div class="flex justify-between py-2 border-b border-gray-100">
-                                            <span class="font-medium text-gray-700">Pekerjaan:</span>
-                                            <span class="text-gray-900"><%= item.pekerjaan %></span>
-                                        </div>
-                                        <div class="flex justify-between py-2 border-b border-gray-100">
-                                            <span class="font-medium text-gray-700">No. Telepon:</span>
-                                            <span class="text-gray-900"><%= item.noTelepon || '-' %></span>
-                                        </div>
-                                        <div class="flex justify-between py-2 border-b border-gray-100">
-                                            <span class="font-medium text-gray-700">Nama Ayah:</span>
-                                            <span class="text-gray-900"><%= item.namaAyah || '-' %></span>
-                                        </div>
-                                        <div class="flex justify-between py-2 border-b border-gray-100">
-                                            <span class="font-medium text-gray-700">Nama Ibu:</span>
-                                            <span class="text-gray-900"><%= item.namaIbu || '-' %></span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="mb-6">
-                                    <div class="flex justify-between py-2">
-                                        <span class="font-medium text-gray-700">Alamat:</span>
-                                        <span class="text-gray-900 text-right max-w-md"><%= item.alamat %></span>
-                                    </div>
-                                </div>
-
-                                <!-- Action Buttons -->
-                                <% if (item.status === 'PENDING') { %>
-                                    <div class="flex flex-col sm:flex-row gap-4 pt-4 border-t border-gray-100">
-                                        <!-- Approve Form -->
-                                        <form action="/admin/pengajuan/<%= item.id %>/approve" method="POST" class="flex-1">
-                                            <button type="submit" onclick="return confirm('Apakah Anda yakin ingin menyetujui pengajuan ini?')" 
-                                                    class="w-full bg-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors duration-200">
-                                                <i class="fas fa-check mr-2"></i>Setujui
-                                            </button>
-                                        </form>
-
-                                        <!-- Reject Form -->
-                                        <form action="/admin/pengajuan/<%= item.id %>/reject" method="POST" class="flex-1">
-                                            <div class="space-y-3">
-                                                <textarea name="catatan" placeholder="Catatan penolakan (opsional)" 
-                                                          class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm resize-none" 
-                                                          rows="2"></textarea>
-                                                <button type="submit" onclick="return confirm('Apakah Anda yakin ingin menolak pengajuan ini?')" 
-                                                        class="w-full bg-red-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-red-700 transition-colors duration-200">
-                                                    <i class="fas fa-times mr-2"></i>Tolak
-                                                </button>
-                                            </div>
-                                        </form>
-                                    </div>
-                                <% } else { %>
-                                    <div class="pt-4 border-t border-gray-100">
-                                        <div class="flex items-center text-sm text-gray-600">
-                                            <i class="fas fa-info-circle mr-2"></i>
-                                            <span>
-                                                Pengajuan telah <%= item.status === 'DISETUJUI' ? 'disetujui' : 'ditolak' %>
-                                                <% if (item.approvedAt) { %>
-                                                    pada <%= new Date(item.approvedAt).toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) %>
-                                                <% } %>
-                                                <% if (item.approvedBy) { %>
-                                                    oleh <%= item.approvedBy.nama %>
-                                                <% } %>
-                                            </span>
-                                        </div>
-                                        <% if (item.catatanAdmin) { %>
-                                            <div class="mt-3 p-3 bg-gray-50 rounded-lg">
-                                                <p class="text-sm font-medium text-gray-700">Catatan Admin:</p>
-                                                <p class="text-sm text-gray-600 mt-1"><%= item.catatanAdmin %></p>
-                                            </div>
-                                        <% } %>
-                                    </div>
-                                <% } %>
-                            </div>
-                        </div>
-                    </div>
-                <% }); %>
-            <% } else { %>
-                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-8 text-center">
-                    <div class="mx-auto h-16 w-16 bg-gray-100 rounded-full flex items-center justify-center mb-6">
-                        <i class="fas fa-inbox text-gray-400 text-2xl"></i>
-                    </div>
-                    <h3 class="text-xl font-semibold text-gray-900 mb-2">Belum Ada Pengajuan</h3>
-                    <p class="text-gray-600">Belum ada pengajuan kependudukan dari warga</p>
-                </div>
-            <% } %>
-        </div>
-    </div>
-
-    <script>
-        // Tab functionality
-        function showTab(status) {
-            // Update tab appearance
-            document.querySelectorAll('.tab-button').forEach(button => {
-                button.classList.remove('border-blue-500', 'text-blue-600');
-                button.classList.add('border-transparent', 'text-gray-500');
-            });
-            
-            document.getElementById(`tab-${status}`).classList.remove('border-transparent', 'text-gray-500');
-            document.getElementById(`tab-${status}`).classList.add('border-blue-500', 'text-blue-600');
-
-            // Show/hide cards based on status
-            document.querySelectorAll('.pengajuan-card').forEach(card => {
-                if (status === 'semua') {
-                    card.style.display = 'block';
-                } else {
-                    const cardStatus = card.getAttribute('data-status');
-                    card.style.display = cardStatus === status ? 'block' : 'none';
-                }
-            });
-        }
-
-        // Detail toggle functionality
-        function toggleDetail(id) {
-            const detail = document.getElementById(`detail-${id}`);
-            const toggleText = document.getElementById(`toggle-text-${id}`);
-            const toggleIcon = document.getElementById(`toggle-icon-${id}`);
-            
-            if (detail.classList.contains('hidden')) {
-                detail.classList.remove('hidden');
-                toggleText.textContent = 'Sembunyikan Detail';
-                toggleIcon.classList.remove('fa-chevron-down');
-                toggleIcon.classList.add('fa-chevron-up');
-            } else {
-                detail.classList.add('hidden');
-                toggleText.textContent = 'Lihat Detail';
-                toggleIcon.classList.remove('fa-chevron-up');
-                toggleIcon.classList.add('fa-chevron-down');
-            }
-        }
+    function openRejectModal(id,name){
+        document.getElementById('rejectName').textContent=name;
+        document.getElementById('rejectForm').action='/admin/pengajuan/'+id+'/reject';
+        const m=document.getElementById('rejectModal');
+        m.classList.remove('hidden');m.classList.add('flex');
+    }
+    function closeRejectModal(){
+        const m=document.getElementById('rejectModal');
+        m.classList.add('hidden');m.classList.remove('flex');
+    }
+    document.getElementById('rejectModal').addEventListener('click',function(e){if(e.target===this)closeRejectModal()});
     </script>
 </body>
 </html>

@@ -6,176 +6,84 @@
     <title>DataDesaKu - Sistem Pendataan Penduduk Desa</title>
     <link href="/tailwind.css" rel="stylesheet">
     <link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    <style>
-        /* Custom responsive adjustments */
-        @media (max-width: 640px) {
-            .hero-section {
-                padding-top: 3rem;
-                padding-bottom: 3rem;
-            }
-        }
-        
-        /* Smooth scrolling */
-        html {
-            scroll-behavior: smooth;
-        }
-        
-        /* Prevent horizontal scroll on mobile */
-        body {
-            overflow-x: hidden;
-        }
-        
-        /* Mobile menu animation */
-        #mobile-menu {
-            transition: all 0.3s ease-in-out;
-        }
-        
-        /* Ensure buttons are touch-friendly on mobile */
-        @media (max-width: 640px) {
-            button, a {
-                min-height: 44px;
-                min-width: 44px;
-            }
-        }
-
-        /* Simple card backgrounds - soft sky blue theme */
-        .simple-card {
-            background: rgba(255, 255, 255, 0.95);
-            border: 1px solid rgba(135, 206, 250, 0.2);
-        }
-
-        /* Soft gradient accents only for special cases */
-        .gradient-accent { background: linear-gradient(135deg, #87CEEB 0%, #E0F6FF 100%); }
-        .gradient-primary { background: linear-gradient(135deg, #4A90E2 0%, #7BB3F0 100%); }
-
-        /* Soft sky blue color palette */
-        .sky-blue-100 { background-color: #F0F9FF; }
-        .sky-blue-200 { background-color: #E0F2FE; }
-        .sky-blue-300 { background-color: #BAE6FD; }
-        .sky-blue-400 { background-color: #7DD3FC; }
-        .sky-blue-500 { background-color: #38BDF8; }
-        .sky-blue-600 { background-color: #0EA5E9; }
-        .sky-blue-700 { background-color: #0284C7; }
-
-        /* Card hover effect - more subtle */
-        .card-hover {
-            transition: all 0.3s ease;
-        }
-
-        .card-hover:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 12px 25px rgba(14, 165, 233, 0.15);
-        }
-
-        /* Subtle floating animation for decorative elements */
-        .floating-subtle {
-            animation: floating-subtle 8s ease-in-out infinite;
-        }
-
-        @keyframes floating-subtle {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-10px); }
-        }
-    </style>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
-<body class="bg-gradient-to-br from-sky-50 to-blue-50 min-h-screen">
+<body class="bg-slate-50 min-h-screen">
     <!-- Navigation -->
-    <nav class="bg-white/95 backdrop-blur-sm sticky top-0 z-50 shadow-sm border-b border-sky-100">
+    <nav class="fixed top-0 w-full z-50 glass-card border-b border-white/20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
-                <div class="flex items-center space-x-3">
-                    <img src="/img/favicon.ico" alt="DataDesaKu Logo" class="h-full w-full object-contain">
-                    <span class="text-xl font-bold text-sky-700">
-                        DataDesaKu
-                    </span>
-                </div>
-                <div class="hidden md:flex items-center space-x-6">
-                    <a href="/" class="text-gray-700 hover:text-sky-600 transition-colors duration-200 font-medium">Beranda</a>
-                    <a href="/penduduk" class="text-gray-700 hover:text-sky-600 transition-colors duration-200 font-medium">Data Penduduk</a>
+                <a href="/" class="flex items-center space-x-3">
+                    <img src="/img/favicon.ico" alt="Logo" class="w-9 h-9 rounded-xl shadow-lg shadow-sky-200">
+                    <span class="text-lg font-bold text-slate-800">Data<span class="text-sky-600">DesaKu</span></span>
+                </a>
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="/" class="px-4 py-2 rounded-lg text-sm font-medium text-sky-600 bg-sky-50">Beranda</a>
+                    <a href="/penduduk" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-sky-600 hover:bg-sky-50 transition-all">Data Penduduk</a>
+                    <div class="w-px h-6 bg-slate-200 mx-2"></div>
                     <% if (user) { %>
                         <% if (user.role === 'ADMIN') { %>
-                            <a href="/admin" class="bg-red-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-red-600 hover:shadow-md transition-all duration-200">Admin Panel</a>
+                            <a href="/admin" class="btn-primary text-sm px-4 py-2"><i class="fas fa-shield-halved mr-2"></i>Admin Panel</a>
                         <% } else { %>
-                            <a href="/dashboard" class="bg-green-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-green-600 hover:shadow-md transition-all duration-200">Dashboard</a>
+                            <a href="/dashboard" class="btn-primary text-sm px-4 py-2"><i class="fas fa-grid-2 mr-2"></i>Dashboard</a>
                         <% } %>
                     <% } else { %>
-                        <a href="/auth/login" class="bg-sky-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-sky-600 hover:shadow-md transition-all duration-200">Login</a>
+                        <a href="/auth/login" class="btn-secondary text-sm px-4 py-2">Masuk</a>
+                        <a href="/auth/register" class="btn-primary text-sm px-4 py-2">Daftar</a>
                     <% } %>
                 </div>
-                <button id="mobile-menu-button" class="md:hidden p-2 rounded-md text-gray-600 hover:text-sky-600 hover:bg-sky-50 transition-colors duration-200">
-                    <i class="fas fa-bars"></i>
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition">
+                    <i class="fas fa-bars text-lg"></i>
                 </button>
             </div>
-            <!-- Mobile menu -->
-            <div id="mobile-menu" class="hidden md:hidden bg-white/95 border-t border-sky-100">
-                <div class="px-4 py-4 space-y-3">
-                    <a href="/" class="block text-gray-700 hover:text-sky-600 transition-colors duration-200 font-medium py-2">Beranda</a>
-                    <a href="/penduduk" class="block text-gray-700 hover:text-sky-600 transition-colors duration-200 font-medium py-2">Data Penduduk</a>
-                    <% if (user) { %>
-                        <% if (user.role === 'ADMIN') { %>
-                            <a href="/admin" class="block bg-red-500 text-white px-4 py-3 rounded-lg font-medium text-center hover:bg-red-600 hover:shadow-md transition-all duration-200">Admin Panel</a>
-                        <% } else { %>
-                            <a href="/dashboard" class="block bg-green-500 text-white px-4 py-3 rounded-lg font-medium text-center hover:bg-green-600 hover:shadow-md transition-all duration-200">Dashboard</a>
-                        <% } %>
-                    <% } else { %>
-                        <a href="/auth/login" class="block bg-sky-500 text-white px-4 py-3 rounded-lg font-medium text-center hover:bg-sky-600 hover:shadow-md transition-all duration-200">Login</a>
-                    <% } %>
-                </div>
+            <div id="mobile-menu" class="hidden md:hidden pb-4 space-y-1">
+                <a href="/" class="block px-4 py-2.5 rounded-lg text-sm font-medium text-sky-600 bg-sky-50">Beranda</a>
+                <a href="/penduduk" class="block px-4 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">Data Penduduk</a>
+                <% if (user) { %>
+                    <a href="<%= user.role === 'ADMIN' ? '/admin' : '/dashboard' %>" class="block px-4 py-2.5 rounded-lg text-sm font-medium text-white bg-sky-600 text-center"><%= user.role === 'ADMIN' ? 'Admin Panel' : 'Dashboard' %></a>
+                <% } else { %>
+                    <a href="/auth/login" class="block px-4 py-2.5 rounded-lg text-sm font-medium text-sky-600 border border-sky-200 text-center">Masuk</a>
+                    <a href="/auth/register" class="block px-4 py-2.5 rounded-lg text-sm font-medium text-white bg-sky-600 text-center">Daftar</a>
+                <% } %>
             </div>
         </div>
     </nav>
 
     <!-- Hero Section -->
-    <section class="hero-section relative py-12 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
-        <!-- Subtle Decorative Background -->
-        <div class="absolute inset-0 overflow-hidden">
-            <div class="floating-subtle absolute top-10 left-10 w-20 h-20 bg-sky-200 rounded-full opacity-30"></div>
-            <div class="floating-subtle absolute top-1/4 right-20 w-32 h-32 bg-sky-100 rounded-full opacity-25" style="animation-delay: -3s;"></div>
-            <div class="floating-subtle absolute bottom-20 left-1/4 w-24 h-24 bg-blue-100 rounded-full opacity-35" style="animation-delay: -6s;"></div>
+    <section class="relative pt-32 pb-20 sm:pt-40 sm:pb-28 overflow-hidden">
+        <!-- Background decorations -->
+        <div class="absolute inset-0 -z-10">
+            <div class="absolute top-20 left-10 w-72 h-72 bg-sky-200 rounded-full blur-3xl opacity-30 animate-float"></div>
+            <div class="absolute bottom-10 right-10 w-96 h-96 bg-purple-200 rounded-full blur-3xl opacity-20 animate-float" style="animation-delay:-3s"></div>
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-sky-100 rounded-full blur-3xl opacity-20"></div>
         </div>
 
-        <div class="max-w-7xl mx-auto relative">
-            <div class="text-center" data-aos="fade-up">
-                <div class="mb-8">
-                    <div class="inline-flex items-center px-4 py-2 bg-sky-100 text-sky-700 rounded-full text-sm font-medium mb-6">
-                        <i class="fas fa-home mr-2"></i>
-                        Sistem Pendataan Desa Digital
-                    </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="text-center max-w-4xl mx-auto animate-fade-in">
+                <div class="inline-flex items-center px-4 py-1.5 bg-sky-50 border border-sky-100 text-sky-700 rounded-full text-sm font-medium mb-8">
+                    <span class="w-2 h-2 bg-sky-500 rounded-full mr-2 animate-pulse"></span>
+                    Sistem Pendataan Desa Digital
                 </div>
-                <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6 leading-tight">
-                    Kelola Data Penduduk
-                    <span class="text-sky-600">
-                        Desa Modern
-                    </span>
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 mb-6 leading-tight tracking-tight">
+                    Kelola Data Penduduk<br>
+                    <span class="bg-gradient-to-r from-sky-600 to-purple-600 bg-clip-text text-transparent">Desa Modern</span>
                 </h1>
-                <p class="text-lg sm:text-xl text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed px-4 sm:px-0">
-                    Platform digital terpadu untuk mengelola data penduduk desa dengan mudah, cepat, dan akurat. 
-                    Modernisasi administrasi desa untuk pelayanan yang lebih baik.
+                <p class="text-lg sm:text-xl text-slate-500 mb-10 max-w-2xl mx-auto leading-relaxed">
+                    Platform digital terpadu untuk mengelola data penduduk desa dengan mudah, cepat, dan akurat. Modernisasi administrasi desa dimulai dari sini.
                 </p>
-                <div class="flex flex-col sm:flex-row gap-4 justify-center px-4 sm:px-0" data-aos="fade-up" data-aos-delay="200">
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
                     <% if (user) { %>
-                        <% if (user.role === 'ADMIN') { %>
-                            <a href="/admin" class="bg-red-500 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-semibold text-base sm:text-lg hover:bg-red-600 hover:shadow-lg transform hover:-translate-y-1 transition-all duration-200 flex items-center justify-center">
-                                <i class="fas fa-shield-alt mr-2"></i>
-                                Panel Admin
-                            </a>
-                        <% } else { %>
-                            <a href="/dashboard" class="bg-green-500 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-semibold text-base sm:text-lg hover:bg-green-600 hover:shadow-lg transform hover:-translate-y-1 transition-all duration-200 flex items-center justify-center">
-                                <i class="fas fa-user mr-2"></i>
-                                Dashboard Saya
-                            </a>
-                        <% } %>
+                        <a href="<%= user.role === 'ADMIN' ? '/admin' : '/dashboard' %>" class="btn-primary text-base px-8 py-3.5 flex items-center justify-center">
+                            <i class="fas fa-arrow-right mr-2"></i><%= user.role === 'ADMIN' ? 'Panel Admin' : 'Dashboard Saya' %>
+                        </a>
                     <% } else { %>
-                        <a href="/auth/login" class="bg-sky-500 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-semibold text-base sm:text-lg hover:bg-sky-600 hover:shadow-lg transform hover:-translate-y-1 transition-all duration-200 flex items-center justify-center">
-                            <i class="fas fa-sign-in-alt mr-2"></i>
-                            Masuk Sistem
+                        <a href="/auth/register" class="btn-primary text-base px-8 py-3.5 flex items-center justify-center">
+                            Mulai Sekarang<i class="fas fa-arrow-right ml-2"></i>
                         </a>
                     <% } %>
-                    <a href="/penduduk" class="bg-white text-gray-700 px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-semibold text-base sm:text-lg border border-sky-200 hover:bg-sky-50 hover:border-sky-300 hover:shadow-md transition-all duration-200 flex items-center justify-center">
-                        <i class="fas fa-users mr-2"></i>
-                        Lihat Data Penduduk
+                    <a href="/penduduk" class="btn-secondary text-base px-8 py-3.5 flex items-center justify-center">
+                        <i class="fas fa-users mr-2"></i>Lihat Data Penduduk
                     </a>
                 </div>
             </div>
@@ -183,141 +91,104 @@
     </section>
 
     <!-- Features Section -->
-    <section class="py-20 px-4 sm:px-6 lg:px-8 bg-white">
-        <div class="max-w-7xl mx-auto">
+    <section class="py-20 sm:py-28 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-16">
-                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                    Fitur Unggulan
-                </h2>
-                <p class="text-xl text-gray-600 max-w-2xl mx-auto">
-                    Solusi lengkap untuk pengelolaan data penduduk desa yang efisien dan modern
-                </p>
+                <p class="text-sky-600 font-semibold text-sm mb-3 tracking-wide uppercase">Fitur Unggulan</p>
+                <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 mb-4">Semua yang Anda Butuhkan</h2>
+                <p class="text-slate-500 max-w-xl mx-auto">Solusi lengkap untuk pengelolaan data penduduk desa yang efisien dan modern</p>
             </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-                <!-- Feature 1 -->
-                <div class="simple-card p-6 sm:p-8 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 group card-hover" data-aos="fade-up" data-aos-delay="100">
-                    <div class="bg-sky-500 w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center mb-4 sm:mb-6 group-hover:scale-110 transition-transform duration-200">
-                        <i class="fas fa-database text-white text-lg sm:text-xl"></i>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="card p-7 group">
+                    <div class="w-12 h-12 bg-sky-100 rounded-xl flex items-center justify-center mb-5 group-hover:bg-sky-500 group-hover:shadow-lg group-hover:shadow-sky-200 transition-all duration-300">
+                        <i class="fas fa-database text-sky-600 group-hover:text-white transition-colors"></i>
                     </div>
-                    <h3 class="text-lg sm:text-xl font-bold text-gray-900 mb-2 sm:mb-3">Data Terintegrasi</h3>
-                    <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
-                        Kelola semua data penduduk dalam satu sistem yang terintegrasi dengan keamanan tinggi.
-                    </p>
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">Data Terintegrasi</h3>
+                    <p class="text-slate-500 text-sm leading-relaxed">Kelola semua data penduduk dalam satu sistem yang terintegrasi dengan keamanan tinggi dan backup otomatis.</p>
                 </div>
-
-                <!-- Feature 2 -->
-                <div class="simple-card p-6 sm:p-8 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 group card-hover" data-aos="fade-up" data-aos-delay="200">
-                    <div class="bg-blue-500 w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center mb-4 sm:mb-6 group-hover:scale-110 transition-transform duration-200">
-                        <i class="fas fa-chart-bar text-white text-lg sm:text-xl"></i>
+                <div class="card p-7 group">
+                    <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mb-5 group-hover:bg-purple-500 group-hover:shadow-lg group-hover:shadow-purple-200 transition-all duration-300">
+                        <i class="fas fa-chart-line text-purple-600 group-hover:text-white transition-colors"></i>
                     </div>
-                    <h3 class="text-lg sm:text-xl font-bold text-gray-900 mb-2 sm:mb-3">Laporan Otomatis</h3>
-                    <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
-                        Generate laporan statistik penduduk secara otomatis dengan visualisasi data yang menarik.
-                    </p>
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">Statistik Realtime</h3>
+                    <p class="text-slate-500 text-sm leading-relaxed">Pantau statistik penduduk secara realtime dengan dashboard interaktif dan visualisasi data.</p>
                 </div>
-
-                <!-- Feature 3 -->
-                <div class="simple-card p-6 sm:p-8 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 group card-hover" data-aos="fade-up" data-aos-delay="300">
-                    <div class="bg-sky-600 w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center mb-4 sm:mb-6 group-hover:scale-110 transition-transform duration-200">
-                        <i class="fas fa-mobile-alt text-white text-lg sm:text-xl"></i>
+                <div class="card p-7 group">
+                    <div class="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center mb-5 group-hover:bg-emerald-500 group-hover:shadow-lg group-hover:shadow-emerald-200 transition-all duration-300">
+                        <i class="fas fa-id-card text-emerald-600 group-hover:text-white transition-colors"></i>
                     </div>
-                    <h3 class="text-lg sm:text-xl font-bold text-gray-900 mb-2 sm:mb-3">Akses Mobile</h3>
-                    <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
-                        Interface responsif yang dapat diakses dari berbagai perangkat kapan saja, dimana saja.
-                    </p>
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">Kartu Digital RFID</h3>
+                    <p class="text-slate-500 text-sm leading-relaxed">Identifikasi penduduk dengan kartu RFID yang terhubung langsung ke sistem scanner IoT.</p>
                 </div>
-
-                <!-- Feature 4 -->
-                <div class="simple-card p-6 sm:p-8 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 group card-hover" data-aos="fade-up" data-aos-delay="400">
-                    <div class="bg-blue-600 w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center mb-4 sm:mb-6 group-hover:scale-110 transition-transform duration-200">
-                        <i class="fas fa-shield-alt text-white text-lg sm:text-xl"></i>
+                <div class="card p-7 group">
+                    <div class="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center mb-5 group-hover:bg-amber-500 group-hover:shadow-lg group-hover:shadow-amber-200 transition-all duration-300">
+                        <i class="fas fa-file-circle-check text-amber-600 group-hover:text-white transition-colors"></i>
                     </div>
-                    <h3 class="text-lg sm:text-xl font-bold text-gray-900 mb-2 sm:mb-3">Keamanan Tinggi</h3>
-                    <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
-                        Sistem keamanan berlapis untuk melindungi data sensitif penduduk desa.
-                    </p>
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">Pengajuan Online</h3>
+                    <p class="text-slate-500 text-sm leading-relaxed">Warga dapat mengajukan pendaftaran kependudukan secara online yang langsung direview admin.</p>
                 </div>
-
-                <!-- Feature 5 -->
-                <div class="simple-card p-6 sm:p-8 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 group card-hover" data-aos="fade-up" data-aos-delay="500">
-                    <div class="bg-sky-400 w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center mb-4 sm:mb-6 group-hover:scale-110 transition-transform duration-200">
-                        <i class="fas fa-search text-white text-lg sm:text-xl"></i>
+                <div class="card p-7 group">
+                    <div class="w-12 h-12 bg-rose-100 rounded-xl flex items-center justify-center mb-5 group-hover:bg-rose-500 group-hover:shadow-lg group-hover:shadow-rose-200 transition-all duration-300">
+                        <i class="fas fa-shield-halved text-rose-600 group-hover:text-white transition-colors"></i>
                     </div>
-                    <h3 class="text-lg sm:text-xl font-bold text-gray-900 mb-2 sm:mb-3">Pencarian Cerdas</h3>
-                    <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
-                        Temukan data penduduk dengan cepat menggunakan fitur pencarian yang canggih.
-                    </p>
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">Keamanan Berlapis</h3>
+                    <p class="text-slate-500 text-sm leading-relaxed">Data dilindungi enkripsi tingkat tinggi dengan kontrol akses berbasis role untuk keamanan maksimal.</p>
                 </div>
-
-                <!-- Feature 6 -->
-                <div class="simple-card p-6 sm:p-8 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 group card-hover" data-aos="fade-up" data-aos-delay="600">
-                    <div class="bg-blue-400 w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center mb-4 sm:mb-6 group-hover:scale-110 transition-transform duration-200">
-                        <i class="fas fa-users-cog text-white text-lg sm:text-xl"></i>
+                <div class="card p-7 group">
+                    <div class="w-12 h-12 bg-sky-100 rounded-xl flex items-center justify-center mb-5 group-hover:bg-sky-500 group-hover:shadow-lg group-hover:shadow-sky-200 transition-all duration-300">
+                        <i class="fas fa-mobile-screen text-sky-600 group-hover:text-white transition-colors"></i>
                     </div>
-                    <h3 class="text-lg sm:text-xl font-bold text-gray-900 mb-2 sm:mb-3">Multi User</h3>
-                    <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
-                        Sistem multi-user dengan role dan permission yang dapat disesuaikan kebutuhan.
-                    </p>
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">Responsif & Modern</h3>
+                    <p class="text-slate-500 text-sm leading-relaxed">Interface responsif yang nyaman diakses dari berbagai perangkat kapan saja, dimana saja.</p>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- Stats Section -->
-    <section class="py-20 px-4 sm:px-6 lg:px-8 bg-sky-50">
-        <div class="max-w-7xl mx-auto">
-            <div class="gradient-accent rounded-2xl sm:rounded-3xl p-6 sm:p-8 lg:p-12 text-gray-800 shadow-lg" data-aos="fade-up">
-                <div class="text-center mb-8 sm:mb-12">
-                    <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 sm:mb-4 text-gray-900">
-                        Dipercaya Oleh Desa di Seluruh Indonesia
-                    </h2>
-                    <p class="text-gray-700 text-base sm:text-lg">
-                        Platform yang telah membantu digitalisasi administrasi desa
-                    </p>
+    <section class="py-20 bg-gradient-to-br from-sky-600 to-purple-700 relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10">
+            <div class="absolute top-0 left-0 w-64 h-64 bg-white rounded-full blur-3xl"></div>
+            <div class="absolute bottom-0 right-0 w-96 h-96 bg-white rounded-full blur-3xl"></div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="text-center mb-14">
+                <h2 class="text-3xl sm:text-4xl font-bold text-white mb-3">Dipercaya Desa di Seluruh Indonesia</h2>
+                <p class="text-sky-200 text-lg">Platform yang membantu digitalisasi administrasi desa</p>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                <div class="text-center">
+                    <div class="text-4xl sm:text-5xl font-extrabold text-white mb-2">250+</div>
+                    <div class="text-sky-200 text-sm font-medium">Desa Terdaftar</div>
                 </div>
-                
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 lg:gap-8">
-                    <div class="text-center" data-aos="fade-up" data-aos-delay="100">
-                        <div class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-1 sm:mb-2 text-sky-700">250+</div>
-                        <div class="text-gray-700 text-sm sm:text-base">Desa Terdaftar</div>
-                    </div>
-                    <div class="text-center" data-aos="fade-up" data-aos-delay="200">
-                        <div class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-1 sm:mb-2 text-sky-700">50K+</div>
-                        <div class="text-gray-700 text-sm sm:text-base">Data Penduduk</div>
-                    </div>
-                    <div class="text-center" data-aos="fade-up" data-aos-delay="300">
-                        <div class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-1 sm:mb-2 text-sky-700">99%</div>
-                        <div class="text-gray-700 text-sm sm:text-base">Akurasi Data</div>
-                    </div>
-                    <div class="text-center" data-aos="fade-up" data-aos-delay="400">
-                        <div class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-1 sm:mb-2 text-sky-700">24/7</div>
-                        <div class="text-gray-700 text-sm sm:text-base">Support</div>
-                    </div>
+                <div class="text-center">
+                    <div class="text-4xl sm:text-5xl font-extrabold text-white mb-2">50K+</div>
+                    <div class="text-sky-200 text-sm font-medium">Data Penduduk</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl sm:text-5xl font-extrabold text-white mb-2">99%</div>
+                    <div class="text-sky-200 text-sm font-medium">Akurasi Data</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl sm:text-5xl font-extrabold text-white mb-2">24/7</div>
+                    <div class="text-sky-200 text-sm font-medium">Dukungan Teknis</div>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- CTA Section -->
-    <section class="py-20 px-4 sm:px-6 lg:px-8 bg-white">
-        <div class="max-w-4xl mx-auto text-center px-4 sm:px-0" data-aos="fade-up">
-            <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4 sm:mb-6">
-                Siap Modernisasi Desa Anda?
-            </h2>
-            <p class="text-lg sm:text-xl text-gray-600 mb-6 sm:mb-8 leading-relaxed">
-                Bergabunglah dengan ratusan desa lainnya yang telah merasakan kemudahan 
-                pengelolaan data penduduk dengan DataDesaKu
-            </p>
-            <div class="flex flex-col sm:flex-row gap-4 justify-center" data-aos="fade-up" data-aos-delay="200">
-                <a href="/penduduk" class="bg-sky-500 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-semibold text-base sm:text-lg hover:bg-sky-600 hover:shadow-lg transform hover:-translate-y-1 transition-all duration-200 flex items-center justify-center">
-                    <i class="fas fa-users mr-2"></i>
-                    Lihat Data Penduduk
+    <section class="py-20 bg-white">
+        <div class="max-w-3xl mx-auto px-4 text-center">
+            <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 mb-5">Siap Modernisasi Desa Anda?</h2>
+            <p class="text-lg text-slate-500 mb-10 leading-relaxed">Bergabung dengan ratusan desa yang telah merasakan kemudahan pengelolaan data penduduk digital.</p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="/penduduk" class="btn-primary text-base px-8 py-3.5 flex items-center justify-center">
+                    <i class="fas fa-users mr-2"></i>Lihat Data Penduduk
                 </a>
                 <% if (!user) { %>
-                    <a href="/auth/login" class="bg-white text-gray-700 px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-semibold text-base sm:text-lg border border-sky-200 hover:bg-sky-50 hover:border-sky-300 hover:shadow-md transition-all duration-200 flex items-center justify-center">
-                        <i class="fas fa-sign-in-alt mr-2"></i>
-                        Masuk ke Sistem
+                    <a href="/auth/login" class="btn-secondary text-base px-8 py-3.5 flex items-center justify-center">
+                        <i class="fas fa-right-to-bracket mr-2"></i>Masuk ke Sistem
                     </a>
                 <% } %>
             </div>
@@ -325,118 +196,49 @@
     </section>
 
     <!-- Footer -->
-    <footer class="bg-gray-900 text-white py-12 px-4 sm:px-6 lg:px-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-0">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
-                <div class="sm:col-span-2 lg:col-span-2">
+    <footer class="bg-slate-900 text-white pt-16 pb-8 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+                <div class="sm:col-span-2">
                     <div class="flex items-center space-x-3 mb-4">
-                        <div class="bg-sky-500 p-2 rounded-lg">
-                            <i class="fas fa-users text-white text-lg sm:text-xl"></i>
-                        </div>
-                        <span class="text-xl sm:text-2xl font-bold">DataDesaKu</span>
+                        <img src="/img/favicon.ico" alt="Logo" class="w-10 h-10 rounded-xl">
+                        <span class="text-xl font-bold">DataDesaKu</span>
                     </div>
-                    <p class="text-gray-400 mb-6 max-w-md text-sm sm:text-base leading-relaxed">
-                        Platform digital terpadu untuk modernisasi sistem pendataan penduduk desa 
-                        dengan teknologi terdepan dan keamanan tinggi.
-                    </p>
-                    <div class="flex space-x-4">
-                        <a href="#" class="text-gray-400 hover:text-sky-400 transition-colors">
-                            <i class="fab fa-facebook-f text-lg sm:text-xl"></i>
-                        </a>
-                        <a href="#" class="text-gray-400 hover:text-sky-400 transition-colors">
-                            <i class="fab fa-twitter text-lg sm:text-xl"></i>
-                        </a>
-                        <a href="#" class="text-gray-400 hover:text-sky-400 transition-colors">
-                            <i class="fab fa-instagram text-lg sm:text-xl"></i>
-                        </a>
-                        <a href="#" class="text-gray-400 hover:text-sky-400 transition-colors">
-                            <i class="fab fa-linkedin-in text-lg sm:text-xl"></i>
-                        </a>
+                    <p class="text-slate-400 mb-6 max-w-sm text-sm leading-relaxed">Platform digital terpadu untuk modernisasi pendataan penduduk desa dengan teknologi terdepan.</p>
+                    <div class="flex space-x-3">
+                        <a href="#" class="w-9 h-9 bg-slate-800 rounded-lg flex items-center justify-center text-slate-400 hover:bg-sky-600 hover:text-white transition-all"><i class="fab fa-facebook-f text-sm"></i></a>
+                        <a href="#" class="w-9 h-9 bg-slate-800 rounded-lg flex items-center justify-center text-slate-400 hover:bg-sky-600 hover:text-white transition-all"><i class="fab fa-twitter text-sm"></i></a>
+                        <a href="#" class="w-9 h-9 bg-slate-800 rounded-lg flex items-center justify-center text-slate-400 hover:bg-sky-600 hover:text-white transition-all"><i class="fab fa-instagram text-sm"></i></a>
+                        <a href="#" class="w-9 h-9 bg-slate-800 rounded-lg flex items-center justify-center text-slate-400 hover:bg-sky-600 hover:text-white transition-all"><i class="fab fa-github text-sm"></i></a>
                     </div>
                 </div>
-                
                 <div>
-                    <h3 class="font-semibold text-base sm:text-lg mb-3 sm:mb-4">Menu</h3>
-                    <ul class="space-y-2 text-gray-400 text-sm sm:text-base">
-                        <li><a href="#" class="hover:text-white transition-colors">Beranda</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors">Data Penduduk</a></li>
+                    <h3 class="font-semibold text-sm uppercase tracking-wider text-slate-300 mb-4">Navigasi</h3>
+                    <ul class="space-y-2.5 text-sm text-slate-400">
+                        <li><a href="/" class="hover:text-white transition-colors">Beranda</a></li>
+                        <li><a href="/penduduk" class="hover:text-white transition-colors">Data Penduduk</a></li>
                         <li><a href="/auth/login" class="hover:text-white transition-colors">Login</a></li>
+                        <li><a href="/auth/register" class="hover:text-white transition-colors">Registrasi</a></li>
                     </ul>
                 </div>
-                
                 <div>
-                    <h3 class="font-semibold text-base sm:text-lg mb-3 sm:mb-4">Kontak</h3>
-                    <ul class="space-y-2 text-gray-400 text-sm sm:text-base">
-                        <li class="flex items-start">
-                            <i class="fas fa-envelope mr-2 mt-1 flex-shrink-0"></i>
-                            <span class="break-all">info@datadesaku.com</span>
-                        </li>
-                        <li class="flex items-center">
-                            <i class="fas fa-phone mr-2 flex-shrink-0"></i>
-                            <span>+62 123 456 789</span>
-                        </li>
-                        <li class="flex items-start">
-                            <i class="fas fa-map-marker-alt mr-2 mt-1 flex-shrink-0"></i>
-                            <span>Jakarta, Indonesia</span>
-                        </li>
+                    <h3 class="font-semibold text-sm uppercase tracking-wider text-slate-300 mb-4">Kontak</h3>
+                    <ul class="space-y-2.5 text-sm text-slate-400">
+                        <li class="flex items-center"><i class="fas fa-envelope w-5 text-slate-500"></i>info@datadesaku.com</li>
+                        <li class="flex items-center"><i class="fas fa-phone w-5 text-slate-500"></i>+62 123 456 789</li>
+                        <li class="flex items-center"><i class="fas fa-location-dot w-5 text-slate-500"></i>Jakarta, Indonesia</li>
                     </ul>
                 </div>
             </div>
-            
-            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
-                <p>&copy; 2025 DataDesaKu. Seluruh hak cipta dilindungi.</p>
+            <div class="border-t border-slate-800 pt-8 text-center text-sm text-slate-500">
+                <p>&copy; 2026 DataDesaKu. Seluruh hak cipta dilindungi.</p>
             </div>
         </div>
     </footer>
 
-    <!-- Mobile Menu Script -->
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script>
-        // Initialize AOS
-        AOS.init({
-            duration: 800,
-            once: true,
-            offset: 100
-        });
-
-        document.addEventListener('DOMContentLoaded', function() {
-            const mobileMenuButton = document.getElementById('mobile-menu-button');
-            const mobileMenu = document.getElementById('mobile-menu');
-            const menuIcon = mobileMenuButton.querySelector('i');
-            
-            if (mobileMenuButton && mobileMenu) {
-                mobileMenuButton.addEventListener('click', function() {
-                    // Toggle mobile menu visibility
-                    mobileMenu.classList.toggle('hidden');
-                    
-                    // Toggle icon between bars and times
-                    if (mobileMenu.classList.contains('hidden')) {
-                        menuIcon.classList.remove('fa-times');
-                        menuIcon.classList.add('fa-bars');
-                    } else {
-                        menuIcon.classList.remove('fa-bars');
-                        menuIcon.classList.add('fa-times');
-                    }
-                });
-                
-                // Close mobile menu when clicking outside
-                document.addEventListener('click', function(event) {
-                    if (!mobileMenuButton.contains(event.target) && !mobileMenu.contains(event.target)) {
-                        mobileMenu.classList.add('hidden');
-                        menuIcon.classList.remove('fa-times');
-                        menuIcon.classList.add('fa-bars');
-                    }
-                });
-                
-                // Close mobile menu when window is resized to desktop view
-                window.addEventListener('resize', function() {
-                    if (window.innerWidth >= 768) { // md breakpoint
-                        mobileMenu.classList.add('hidden');
-                        menuIcon.classList.remove('fa-times');
-                        menuIcon.classList.add('fa-bars');
-                    }
-                });
-            }
+        document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
         });
     </script>
 </body>
