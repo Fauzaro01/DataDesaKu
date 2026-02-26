@@ -1,169 +1,236 @@
 <!DOCTYPE html>
 <html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title><%= title %></title>
-    <link href="/tailwind.css" rel="stylesheet">
-    <link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-</head>
-<body class="bg-gradient-to-br from-slate-50 to-blue-50 min-h-screen">
+    <link href="/tailwind.css" rel="stylesheet" />
+    <link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon" />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-gradient-to-br from-slate-50 to-blue-50 min-h-screen">
     <!-- Navigation -->
-    <nav class="bg-white/80 backdrop-blur-md shadow-sm border-b border-blue-100">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16">
-                <div class="flex items-center space-x-3">
-                    <div class="bg-gradient-to-r from-blue-600 to-indigo-600 p-2 rounded-lg">
-                        <i class="fas fa-users text-white text-xl"></i>
-                    </div>
-                    <span class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-                        DataDesaKu
-                    </span>
-                    <span class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs font-medium">ADMIN</span>
-                </div>
-                <div class="flex items-center space-x-4">
-                    <span class="text-sm text-gray-600">Selamat datang, <strong><%= user.nama %></strong></span>
-                    <form action="/auth/logout" method="POST" class="inline">
-                        <button type="submit" class="bg-red-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-red-600 transition-colors">
-                            <i class="fas fa-sign-out-alt mr-2"></i>Logout
-                        </button>
-                    </form>
-                </div>
+    <nav
+      class="bg-white/80 backdrop-blur-md shadow-sm border-b border-blue-100"
+    >
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+          <div class="flex items-center space-x-3">
+            <div
+              class="bg-gradient-to-r from-blue-600 to-indigo-600 p-2 rounded-lg"
+            >
+              <i class="fas fa-users text-white text-xl"></i>
             </div>
+            <span
+              class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent"
+            >
+              DataDesaKu
+            </span>
+            <span
+              class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs font-medium"
+              >ADMIN</span
+            >
+          </div>
+          <div class="flex items-center space-x-4">
+            <span class="text-sm text-gray-600"
+              >Selamat datang, <strong><%= user.nama %></strong></span
+            >
+            <form action="/auth/logout" method="POST" class="inline">
+              <button
+                type="submit"
+                class="bg-red-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-red-600 transition-colors"
+              >
+                <i class="fas fa-sign-out-alt mr-2"></i>Logout
+              </button>
+            </form>
+          </div>
         </div>
+      </div>
     </nav>
 
     <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-        <div class="text-center mb-8">
-            <h1 class="text-3xl font-bold text-gray-900 mb-2">Dashboard Admin</h1>
-            <p class="text-gray-600">Kelola data penduduk dan pengajuan kependudukan</p>
+      <div class="text-center mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">Dashboard Admin</h1>
+        <p class="text-gray-600">
+          Kelola data penduduk dan pengajuan kependudukan
+        </p>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+          <div class="flex items-center">
+            <div class="bg-blue-100 p-3 rounded-lg">
+              <i class="fas fa-users text-blue-600 text-xl"></i>
+            </div>
+            <div class="ml-4">
+              <p class="text-sm text-gray-600">Total Penduduk</p>
+              <p class="text-2xl font-bold text-gray-900">
+                <%= stats.totalPenduduk %>
+              </p>
+            </div>
+          </div>
         </div>
 
-        <!-- Stats Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                <div class="flex items-center">
-                    <div class="bg-blue-100 p-3 rounded-lg">
-                        <i class="fas fa-users text-blue-600 text-xl"></i>
-                    </div>
-                    <div class="ml-4">
-                        <p class="text-sm text-gray-600">Total Penduduk</p>
-                        <p class="text-2xl font-bold text-gray-900"><%= stats.totalPenduduk %></p>
-                    </div>
-                </div>
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+          <div class="flex items-center">
+            <div class="bg-yellow-100 p-3 rounded-lg">
+              <i class="fas fa-clock text-yellow-600 text-xl"></i>
             </div>
-
-            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                <div class="flex items-center">
-                    <div class="bg-yellow-100 p-3 rounded-lg">
-                        <i class="fas fa-clock text-yellow-600 text-xl"></i>
-                    </div>
-                    <div class="ml-4">
-                        <p class="text-sm text-gray-600">Pengajuan Pending</p>
-                        <p class="text-2xl font-bold text-gray-900"><%= stats.pengajuanPending %></p>
-                    </div>
-                </div>
+            <div class="ml-4">
+              <p class="text-sm text-gray-600">Pengajuan Pending</p>
+              <p class="text-2xl font-bold text-gray-900">
+                <%= stats.pengajuanPending %>
+              </p>
             </div>
-
-            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                <div class="flex items-center">
-                    <div class="bg-green-100 p-3 rounded-lg">
-                        <i class="fas fa-check text-green-600 text-xl"></i>
-                    </div>
-                    <div class="ml-4">
-                        <p class="text-sm text-gray-600">Pengajuan Disetujui</p>
-                        <p class="text-2xl font-bold text-gray-900"><%= stats.pengajuanDisetujui %></p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                <div class="flex items-center">
-                    <div class="bg-purple-100 p-3 rounded-lg">
-                        <i class="fas fa-id-card text-purple-600 text-xl"></i>
-                    </div>
-                    <div class="ml-4">
-                        <p class="text-sm text-gray-600">Kartu Diterbitkan</p>
-                        <p class="text-2xl font-bold text-gray-900"><%= stats.pendudukDenganKartu %></p>
-                    </div>
-                </div>
-            </div>
+          </div>
         </div>
 
-        <!-- Action Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- Kelola Penduduk -->
-            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                <div class="flex items-center mb-4">
-                    <div class="bg-blue-100 p-3 rounded-lg">
-                        <i class="fas fa-users text-blue-600 text-xl"></i>
-                    </div>
-                    <div class="ml-4">
-                        <h3 class="font-semibold text-gray-900">Kelola Penduduk</h3>
-                        <p class="text-sm text-gray-600">Tambah & kelola data penduduk</p>
-                    </div>
-                </div>
-                <div class="space-y-2">
-                    <a href="/admin/penduduk" class="block w-full text-center bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors">
-                        Data Penduduk
-                    </a>
-                    <a href="/admin/penduduk/tambah" class="block w-full text-center bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition-colors">
-                        Tambah Penduduk
-                    </a>
-                </div>
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+          <div class="flex items-center">
+            <div class="bg-green-100 p-3 rounded-lg">
+              <i class="fas fa-check text-green-600 text-xl"></i>
             </div>
-
-            <!-- Review Pengajuan -->
-            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                <div class="flex items-center mb-4">
-                    <div class="bg-yellow-100 p-3 rounded-lg">
-                        <i class="fas fa-file-alt text-yellow-600 text-xl"></i>
-                    </div>
-                    <div class="ml-4">
-                        <h3 class="font-semibold text-gray-900">Review Pengajuan</h3>
-                        <p class="text-sm text-gray-600">Setujui/tolak pengajuan penduduk</p>
-                    </div>
-                </div>
-                <a href="/admin/pengajuan" class="block w-full text-center bg-yellow-600 text-white py-2 rounded-lg hover:bg-yellow-700 transition-colors">
-                    Lihat Pengajuan
-                </a>
+            <div class="ml-4">
+              <p class="text-sm text-gray-600">Pengajuan Disetujui</p>
+              <p class="text-2xl font-bold text-gray-900">
+                <%= stats.pengajuanDisetujui %>
+              </p>
             </div>
+          </div>
+        </div>
 
-            <!-- Kartu Identitas -->
-            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                <div class="flex items-center mb-4">
-                    <div class="bg-purple-100 p-3 rounded-lg">
-                        <i class="fas fa-id-card text-purple-600 text-xl"></i>
-                    </div>
-                    <div class="ml-4">
-                        <h3 class="font-semibold text-gray-900">Kartu Identitas</h3>
-                        <p class="text-sm text-gray-600">Kelola kartu identitas desa</p>
-                    </div>
-                </div>
-                <a href="/admin/kartu" class="block w-full text-center bg-purple-600 text-white py-2 rounded-lg hover:bg-purple-700 transition-colors">
-                    Kelola Kartu
-                </a>
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+          <div class="flex items-center">
+            <div class="bg-purple-100 p-3 rounded-lg">
+              <i class="fas fa-id-card text-purple-600 text-xl"></i>
             </div>
-
-            <!-- Laporan -->
-            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                <div class="flex items-center mb-4">
-                    <div class="bg-green-100 p-3 rounded-lg">
-                        <i class="fas fa-chart-bar text-green-600 text-xl"></i>
-                    </div>
-                    <div class="ml-4">
-                        <h3 class="font-semibold text-gray-900">Card Scanner Display</h3>
-                        <p class="text-sm text-gray-600">Menampilkan data penduduk yang melakukan scan pada alat scan</p>
-                    </div>
-                </div>
-                <a href="/admin/scan" class="block w-full text-center bg-green-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition-colors">
-                    Indentifikasi Penduduk
-                </a>
+            <div class="ml-4">
+              <p class="text-sm text-gray-600">Kartu Diterbitkan</p>
+              <p class="text-2xl font-bold text-gray-900">
+                <%= stats.pendudukDenganKartu %>
+              </p>
             </div>
+          </div>
+        </div>
+      </div>
 
-            <!-- Pengaturan -->
-            <!-- <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+      <!-- Action Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Kelola Penduduk -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+          <div class="flex items-center mb-4">
+            <div class="bg-blue-100 p-3 rounded-lg">
+              <i class="fas fa-users text-blue-600 text-xl"></i>
+            </div>
+            <div class="ml-4">
+              <h3 class="font-semibold text-gray-900">Kelola Penduduk</h3>
+              <p class="text-sm text-gray-600">Tambah & kelola data penduduk</p>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <a
+              href="/admin/penduduk"
+              class="block w-full text-center bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors"
+            >
+              Data Penduduk
+            </a>
+            <a
+              href="/admin/penduduk/tambah"
+              class="block w-full text-center bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition-colors"
+            >
+              Tambah Penduduk
+            </a>
+          </div>
+        </div>
+
+        <!-- Review Pengajuan -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+          <div class="flex items-center mb-4">
+            <div class="bg-yellow-100 p-3 rounded-lg">
+              <i class="fas fa-file-alt text-yellow-600 text-xl"></i>
+            </div>
+            <div class="ml-4">
+              <h3 class="font-semibold text-gray-900">Review Pengajuan</h3>
+              <p class="text-sm text-gray-600">
+                Setujui/tolak pengajuan penduduk
+              </p>
+            </div>
+          </div>
+          <a
+            href="/admin/pengajuan"
+            class="block w-full text-center bg-yellow-600 text-white py-2 rounded-lg hover:bg-yellow-700 transition-colors"
+          >
+            Lihat Pengajuan
+          </a>
+        </div>
+
+        <!-- Kartu Identitas -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+          <div class="flex items-center mb-4">
+            <div class="bg-purple-100 p-3 rounded-lg">
+              <i class="fas fa-id-card text-purple-600 text-xl"></i>
+            </div>
+            <div class="ml-4">
+              <h3 class="font-semibold text-gray-900">Kartu Identitas</h3>
+              <p class="text-sm text-gray-600">Kelola kartu identitas desa</p>
+            </div>
+          </div>
+          <a
+            href="/admin/kartu"
+            class="block w-full text-center bg-purple-600 text-white py-2 rounded-lg hover:bg-purple-700 transition-colors"
+          >
+            Kelola Kartu
+          </a>
+        </div>
+
+        <!-- Card Scanner Display -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+          <div class="flex items-center mb-4">
+            <div class="bg-green-100 p-3 rounded-lg">
+              <i class="fas fa-chart-bar text-green-600 text-xl"></i>
+            </div>
+            <div class="ml-4">
+              <h3 class="font-semibold text-gray-900">Card Scanner Display</h3>
+              <p class="text-sm text-gray-600">
+                Menampilkan data penduduk yang melakukan scan pada alat scan
+              </p>
+            </div>
+          </div>
+          <a
+            href="/admin/scan"
+            class="block w-full text-center bg-green-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition-colors"
+          >
+            Indentifikasi Penduduk
+          </a>
+        </div>
+
+        <!-- Info Desa -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+          <div class="flex items-center mb-4">
+            <div class="bg-teal-100 p-3 rounded-lg">
+              <i class="fas fa-map-marker-alt text-teal-600 text-xl"></i>
+            </div>
+            <div class="ml-4">
+              <h3 class="font-semibold text-gray-900">Info Desa</h3>
+              <p class="text-sm text-gray-600">
+                Kelola profil & informasi desa
+              </p>
+            </div>
+          </div>
+          <a
+            href="/admin/info-desa"
+            class="block w-full text-center bg-teal-600 text-white py-2 rounded-lg hover:bg-teal-700 transition-colors"
+          >
+            Kelola Info Desa
+          </a>
+        </div>
+
+        <!-- Pengaturan -->
+        <!-- <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
                 <div class="flex items-center mb-4">
                     <div class="bg-gray-100 p-3 rounded-lg">
                         <i class="fas fa-cog text-gray-600 text-xl"></i>
@@ -179,7 +246,7 @@
             </div>
 
             <!-- User Management -->
-            <!-- <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+        <!-- <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
                 <div class="flex items-center mb-4">
                     <div class="bg-red-100 p-3 rounded-lg">
                         <i class="fas fa-user-shield text-red-600 text-xl"></i>
@@ -193,8 +260,7 @@
                     Kelola User
                 </a>
             </div> -->
-        </div>
-
+      </div>
     </div>
-</body>
+  </body>
 </html>

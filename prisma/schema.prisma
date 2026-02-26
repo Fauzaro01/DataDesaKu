@@ -130,3 +130,38 @@ model PengajuanPenduduk {
   @@map("pengajuan_penduduk")
 }
 
+model InfoDesa {
+  id            Int      @id @default(autoincrement())
+  namaDesa      String
+  kecamatan     String
+  kabupaten     String
+  provinsi      String
+  kodePos       String?
+  kepalaDesa    String
+  alamatKantor  String   @db.Text
+  noTelepon     String?
+  email         String?
+  website       String?
+  deskripsi     String?  @db.Text
+  luasWilayah   String?
+  jumlahDusun   Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("info_desa")
+}
+
+model ActivityLog {
+  id         Int      @id @default(autoincrement())
+  userId     Int?
+  action     String   // CREATE, UPDATE, DELETE, APPROVE, REJECT, LOGIN, LOGOUT
+  tableName  String
+  recordId   String?
+  oldValues  String?  @db.Text // JSON string
+  newValues  String?  @db.Text // JSON string
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@map("activity_logs")
+}
