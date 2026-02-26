@@ -8,6 +8,7 @@ dan project ini mengikuti [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 ## [1.0.0] - 2026-02-26
 
 ### Added
+
 - ✨ **Sistem Autentikasi Lengkap**
   - Login dan register dengan enkripsi password bcryptjs
   - Passport.js authentication strategy
@@ -105,15 +106,19 @@ dan project ini mengikuti [Semantic Versioning](https://semver.org/spec/v2.0.0.h
   - Environment variable support
 
 ### Fixed
+
 - N/A (Initial release)
 
 ### Changed
+
 - N/A (Initial release)
 
 ### Removed
+
 - N/A (Initial release)
 
 ### Security
+
 - Implementasi bcryptjs untuk password hashing
 - Session secret configuration
 - Rate limiting middleware
@@ -122,6 +127,7 @@ dan project ini mengikuti [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 - Role-based authorization
 
 ### Performance
+
 - Database query optimization dengan Prisma
 - In-memory caching dengan node-cache
 - Minified CSS production build
@@ -131,6 +137,7 @@ dan project ini mengikuti [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 ## [Unreleased]
 
 ### Planned Features
+
 - 📊 Advanced analytics & reporting
 - 🔔 Email notification system
 - 📱 Mobile app (React Native)
@@ -153,25 +160,32 @@ dan project ini mengikuti [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 ## [VERSION] - YYYY-MM-DD
 
 ### Added
+
 - Deskripsi fitur baru
 
 ### Changed
+
 - Deskripsi perubahan existing feature
 
 ### Deprecated
+
 - Deskripsi feature yang akan dihapus
 
 ### Removed
+
 - Deskripsi feature yang sudah dihapus
 
 ### Fixed
+
 - Deskripsi bug fix
 
 ### Security
+
 - Deskripsi security improvement
 ```
 
 ### Kategori:
+
 - **Added** - Fitur baru
 - **Changed** - Perubahan fitur existing
 - **Deprecated** - Fitur yang akan dihapus di versi mendatang
@@ -189,8 +203,10 @@ dan project ini mengikuti [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 4. Referensi issue number jika ada: `(fixes #123)`
 
 Contoh:
+
 ```markdown
 ### Added
+
 - Support untuk export PDF laporan penduduk (fixes #42)
 ```
 
