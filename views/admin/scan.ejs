@@ -1,166 +1,302 @@
 <!DOCTYPE html>
 <html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title><%= title %></title>
-    <link href="/tailwind.css" rel="stylesheet">
-    <link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-</head>
-<body class="bg-gradient-to-br from-slate-900 to-sky-950 min-h-screen">
+    <link href="/tailwind.css" rel="stylesheet" />
+    <link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon" />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-gradient-to-br from-slate-900 to-sky-950 min-h-screen">
     <!-- Scanner Nav -->
-    <nav class="fixed top-0 w-full z-50 bg-slate-900/80 backdrop-blur-lg border-b border-slate-700/50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <a href="/admin" class="flex items-center space-x-2">
-                    <img src="/img/favicon.ico" alt="Logo" class="w-9 h-9 rounded-xl">
-                    <span class="text-lg font-bold text-white">Data<span class="text-sky-400">DesaKu</span></span>
-                </a>
-                <span class="badge bg-sky-500/20 text-sky-300 border border-sky-500/30">SCANNER</span>
-            </div>
-            <div class="flex items-center gap-3">
-                <div id="connStatus" class="flex items-center gap-1.5 text-xs">
-                    <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
-                    <span class="text-slate-400">Disconnected</span>
-                </div>
-                <a href="/admin" class="text-xs text-slate-400 hover:text-white transition"><i class="fas fa-arrow-left mr-1"></i>Dashboard</a>
-            </div>
+    <nav
+      class="fixed top-0 w-full z-50 bg-slate-900/80 backdrop-blur-lg border-b border-slate-700/50"
+    >
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between"
+      >
+        <div class="flex items-center space-x-3">
+          <a href="/admin" class="flex items-center space-x-2">
+            <img src="/img/favicon.ico" alt="Logo" class="w-9 h-9 rounded-xl" />
+            <span class="text-lg font-bold text-white"
+              >Data<span class="text-sky-400">DesaKu</span></span
+            >
+          </a>
+          <span
+            class="badge bg-sky-500/20 text-sky-300 border border-sky-500/30"
+            >SCANNER</span
+          >
         </div>
+        <div class="flex items-center gap-3">
+          <div id="connStatus" class="flex items-center gap-1.5 text-xs">
+            <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+            <span class="text-slate-400">Disconnected</span>
+          </div>
+          <a
+            href="/admin"
+            class="text-xs text-slate-400 hover:text-white transition"
+            ><i class="fas fa-arrow-left mr-1"></i>Dashboard</a
+          >
+        </div>
+      </div>
     </nav>
 
     <div class="pt-24 pb-12 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <!-- Scanner Area -->
-        <div class="text-center mb-8">
-            <h1 class="text-3xl font-bold text-white mb-2">Identifikasi Penduduk</h1>
-            <p class="text-slate-400 text-sm">Tempelkan kartu RFID pada scanner untuk menampilkan data penduduk</p>
-        </div>
+      <!-- Scanner Area -->
+      <div class="text-center mb-8">
+        <h1 class="text-3xl font-bold text-white mb-2">
+          Identifikasi Penduduk
+        </h1>
+        <p class="text-slate-400 text-sm">
+          Tempelkan kartu RFID pada scanner untuk menampilkan data penduduk
+        </p>
+      </div>
 
-        <!-- Waiting State -->
-        <div id="waitingState" class="text-center py-20">
-            <div class="w-28 h-28 mx-auto mb-6 bg-sky-500/10 rounded-3xl flex items-center justify-center border-2 border-dashed border-sky-500/30 animate-pulse-soft">
-                <i class="fas fa-id-card text-sky-400 text-4xl"></i>
+      <!-- Waiting State -->
+      <div id="waitingState" class="text-center py-20">
+        <div
+          class="w-28 h-28 mx-auto mb-6 bg-sky-500/10 rounded-3xl flex items-center justify-center border-2 border-dashed border-sky-500/30 animate-pulse-soft"
+        >
+          <i class="fas fa-id-card text-sky-400 text-4xl"></i>
+        </div>
+        <p class="text-slate-300 text-lg font-medium mb-1">
+          Menunggu Scan Kartu...
+        </p>
+        <p class="text-slate-500 text-sm">
+          Tempelkan kartu identitas pada perangkat scanner
+        </p>
+      </div>
+
+      <!-- Loading State -->
+      <div id="loadingState" class="text-center py-20 hidden">
+        <div
+          class="w-16 h-16 mx-auto mb-4 border-4 border-sky-500/30 border-t-sky-500 rounded-full animate-spin"
+        ></div>
+        <p class="text-slate-300">Memuat data...</p>
+      </div>
+
+      <!-- Error State -->
+      <div id="errorState" class="hidden">
+        <div
+          class="bg-red-500/10 border border-red-500/20 rounded-2xl p-8 text-center"
+        >
+          <div
+            class="w-16 h-16 mx-auto mb-4 bg-red-500/20 rounded-2xl flex items-center justify-center"
+          >
+            <i class="fas fa-circle-exclamation text-red-400 text-2xl"></i>
+          </div>
+          <p class="text-red-300 font-semibold text-lg mb-1">
+            Kartu Tidak Dikenal
+          </p>
+          <p id="errorMsg" class="text-red-400/70 text-sm">
+            UID kartu tidak ditemukan dalam database
+          </p>
+        </div>
+      </div>
+
+      <!-- Result State -->
+      <div id="resultState" class="hidden">
+        <div
+          class="bg-slate-800/50 backdrop-blur-lg border border-slate-700/50 rounded-2xl overflow-hidden shadow-2xl"
+        >
+          <!-- Header with photo -->
+          <div class="bg-gradient-to-r from-sky-600 to-sky-700 p-8">
+            <div
+              class="flex flex-col md:flex-row items-center gap-6 text-center md:text-left"
+            >
+              <div
+                id="resultPhoto"
+                class="w-28 h-28 rounded-2xl bg-white/20 flex items-center justify-center overflow-hidden border-4 border-white/30 shadow-xl"
+              ></div>
+              <div>
+                <h2
+                  id="resultNama"
+                  class="text-3xl font-bold text-white mb-1"
+                ></h2>
+                <p id="resultNik" class="text-sky-200 font-mono text-sm"></p>
+                <div
+                  class="flex flex-wrap gap-2 mt-3 justify-center md:justify-start"
+                >
+                  <span
+                    id="resultGender"
+                    class="badge bg-white/20 text-white text-xs border border-white/20"
+                  ></span>
+                  <span
+                    id="resultJob"
+                    class="badge bg-white/20 text-white text-xs border border-white/20"
+                  ></span>
+                </div>
+              </div>
             </div>
-            <p class="text-slate-300 text-lg font-medium mb-1">Menunggu Scan Kartu...</p>
-            <p class="text-slate-500 text-sm">Tempelkan kartu identitas pada perangkat scanner</p>
-        </div>
-
-        <!-- Loading State -->
-        <div id="loadingState" class="text-center py-20 hidden">
-            <div class="w-16 h-16 mx-auto mb-4 border-4 border-sky-500/30 border-t-sky-500 rounded-full animate-spin"></div>
-            <p class="text-slate-300">Memuat data...</p>
-        </div>
-
-        <!-- Error State -->
-        <div id="errorState" class="hidden">
-            <div class="bg-red-500/10 border border-red-500/20 rounded-2xl p-8 text-center">
-                <div class="w-16 h-16 mx-auto mb-4 bg-red-500/20 rounded-2xl flex items-center justify-center">
-                    <i class="fas fa-circle-exclamation text-red-400 text-2xl"></i>
-                </div>
-                <p class="text-red-300 font-semibold text-lg mb-1">Kartu Tidak Dikenal</p>
-                <p id="errorMsg" class="text-red-400/70 text-sm">UID kartu tidak ditemukan dalam database</p>
+          </div>
+          <!-- Detail Grid -->
+          <div class="p-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-4">
+              <h3
+                class="text-sm font-bold text-slate-300 flex items-center gap-2"
+              >
+                <i class="fas fa-user text-sky-400"></i>Data Pribadi
+              </h3>
+              <div>
+                <span class="text-xs text-slate-500"
+                  >Tempat, Tanggal Lahir</span
+                >
+                <p
+                  id="resultTTL"
+                  class="text-sm text-slate-200 font-medium mt-0.5"
+                ></p>
+              </div>
+              <div>
+                <span class="text-xs text-slate-500">Agama</span>
+                <p
+                  id="resultAgama"
+                  class="text-sm text-slate-200 font-medium mt-0.5"
+                ></p>
+              </div>
+              <div>
+                <span class="text-xs text-slate-500">Status Perkawinan</span>
+                <p
+                  id="resultStatus"
+                  class="text-sm text-slate-200 font-medium mt-0.5"
+                ></p>
+              </div>
             </div>
-        </div>
-
-        <!-- Result State -->
-        <div id="resultState" class="hidden">
-            <div class="bg-slate-800/50 backdrop-blur-lg border border-slate-700/50 rounded-2xl overflow-hidden shadow-2xl">
-                <!-- Header with photo -->
-                <div class="bg-gradient-to-r from-sky-600 to-sky-700 p-8">
-                    <div class="flex flex-col md:flex-row items-center gap-6 text-center md:text-left">
-                        <div id="resultPhoto" class="w-28 h-28 rounded-2xl bg-white/20 flex items-center justify-center overflow-hidden border-4 border-white/30 shadow-xl"></div>
-                        <div>
-                            <h2 id="resultNama" class="text-3xl font-bold text-white mb-1"></h2>
-                            <p id="resultNik" class="text-sky-200 font-mono text-sm"></p>
-                            <div class="flex flex-wrap gap-2 mt-3 justify-center md:justify-start">
-                                <span id="resultGender" class="badge bg-white/20 text-white text-xs border border-white/20"></span>
-                                <span id="resultJob" class="badge bg-white/20 text-white text-xs border border-white/20"></span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <!-- Detail Grid -->
-                <div class="p-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="space-y-4">
-                        <h3 class="text-sm font-bold text-slate-300 flex items-center gap-2"><i class="fas fa-user text-sky-400"></i>Data Pribadi</h3>
-                        <div><span class="text-xs text-slate-500">Tempat, Tanggal Lahir</span><p id="resultTTL" class="text-sm text-slate-200 font-medium mt-0.5"></p></div>
-                        <div><span class="text-xs text-slate-500">Agama</span><p id="resultAgama" class="text-sm text-slate-200 font-medium mt-0.5"></p></div>
-                        <div><span class="text-xs text-slate-500">Status Perkawinan</span><p id="resultStatus" class="text-sm text-slate-200 font-medium mt-0.5"></p></div>
-                    </div>
-                    <div class="space-y-4">
-                        <h3 class="text-sm font-bold text-slate-300 flex items-center gap-2"><i class="fas fa-location-dot text-sky-400"></i>Kontak & Keluarga</h3>
-                        <div><span class="text-xs text-slate-500">Alamat</span><p id="resultAlamat" class="text-sm text-slate-200 font-medium mt-0.5"></p></div>
-                        <div><span class="text-xs text-slate-500">No. Telepon</span><p id="resultTelp" class="text-sm text-slate-200 font-medium mt-0.5"></p></div>
-                        <div><span class="text-xs text-slate-500">Orang Tua</span><p id="resultOrtu" class="text-sm text-slate-200 font-medium mt-0.5"></p></div>
-                    </div>
-                </div>
-                <div class="px-8 pb-6">
-                    <div class="flex items-center justify-between p-3 bg-slate-700/30 rounded-xl text-xs">
-                        <span class="text-slate-400"><i class="fas fa-microchip mr-1"></i>UID: <span id="resultUid" class="font-mono text-sky-300"></span></span>
-                        <span id="resultTime" class="text-slate-500"></span>
-                    </div>
-                </div>
+            <div class="space-y-4">
+              <h3
+                class="text-sm font-bold text-slate-300 flex items-center gap-2"
+              >
+                <i class="fas fa-location-dot text-sky-400"></i>Kontak &
+                Keluarga
+              </h3>
+              <div>
+                <span class="text-xs text-slate-500">Alamat</span>
+                <p
+                  id="resultAlamat"
+                  class="text-sm text-slate-200 font-medium mt-0.5"
+                ></p>
+              </div>
+              <div>
+                <span class="text-xs text-slate-500">No. Telepon</span>
+                <p
+                  id="resultTelp"
+                  class="text-sm text-slate-200 font-medium mt-0.5"
+                ></p>
+              </div>
+              <div>
+                <span class="text-xs text-slate-500">Orang Tua</span>
+                <p
+                  id="resultOrtu"
+                  class="text-sm text-slate-200 font-medium mt-0.5"
+                ></p>
+              </div>
             </div>
+          </div>
+          <div class="px-8 pb-6">
+            <div
+              class="flex items-center justify-between p-3 bg-slate-700/30 rounded-xl text-xs"
+            >
+              <span class="text-slate-400"
+                ><i class="fas fa-microchip mr-1"></i>UID:
+                <span id="resultUid" class="font-mono text-sky-300"></span
+              ></span>
+              <span id="resultTime" class="text-slate-500"></span>
+            </div>
+          </div>
         </div>
+      </div>
     </div>
 
     <script src="/socket.io/socket.io.js"></script>
     <script>
-    const socket = io();
-    const states = ['waitingState','loadingState','errorState','resultState'];
+      const socket = io();
+      const states = [
+        "waitingState",
+        "loadingState",
+        "errorState",
+        "resultState",
+      ];
 
-    function showState(name) {
-        states.forEach(s => document.getElementById(s).classList.toggle('hidden', s !== name));
-    }
+      function showState(name) {
+        states.forEach((s) =>
+          document.getElementById(s).classList.toggle("hidden", s !== name),
+        );
+      }
 
-    socket.on('connect', () => {
-        document.getElementById('connStatus').innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span class="text-emerald-400">Connected</span>';
-    });
+      socket.on("connect", () => {
+        document.getElementById("connStatus").innerHTML =
+          '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span class="text-emerald-400">Connected</span>';
+      });
 
-    socket.on('disconnect', () => {
-        document.getElementById('connStatus').innerHTML = '<span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span><span class="text-slate-400">Disconnected</span>';
-    });
+      socket.on("disconnect", () => {
+        document.getElementById("connStatus").innerHTML =
+          '<span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span><span class="text-slate-400">Disconnected</span>';
+      });
 
-    socket.on('card-scanned', (data) => {
-        showState('loadingState');
+      socket.on("card-scanned", (data) => {
+        showState("loadingState");
         // Small delay for visual feedback
         setTimeout(() => {
-            if (data.penduduk) {
-                const p = data.penduduk;
-                document.getElementById('resultNama').textContent = p.nama;
-                document.getElementById('resultNik').textContent = 'NIK: ' + p.nik;
-                document.getElementById('resultGender').textContent = p.jenisKelamin === 'LAKI_LAKI' ? 'Laki-laki' : 'Perempuan';
-                document.getElementById('resultJob').textContent = p.pekerjaan;
+          if (data.penduduk) {
+            const p = data.penduduk;
+            document.getElementById("resultNama").textContent = p.nama;
+            document.getElementById("resultNik").textContent = "NIK: " + p.nik;
+            document.getElementById("resultGender").textContent =
+              p.jenisKelamin === "LAKI_LAKI" ? "Laki-laki" : "Perempuan";
+            document.getElementById("resultJob").textContent = p.pekerjaan;
 
-                const foto = document.getElementById('resultPhoto');
-                if (p.foto) {
-                    foto.innerHTML = '<img src="/img/upload/' + p.foto + '" class="w-full h-full object-cover" alt="">';
-                } else {
-                    foto.innerHTML = '<span class="text-white text-4xl font-bold">' + p.nama.charAt(0) + '</span>';
-                }
-
-                const tgl = new Date(p.tanggalLahir).toLocaleDateString('id-ID', {day:'numeric',month:'long',year:'numeric'});
-                document.getElementById('resultTTL').textContent = p.tempatLahir + ', ' + tgl;
-                document.getElementById('resultAgama').textContent = p.agama;
-                document.getElementById('resultStatus').textContent = p.statusPerkawinan;
-                document.getElementById('resultAlamat').textContent = p.alamat;
-                document.getElementById('resultTelp').textContent = p.noTelepon || '-';
-                const ortu = [];
-                if (p.namaAyah) ortu.push('Ayah: ' + p.namaAyah);
-                if (p.namaIbu) ortu.push('Ibu: ' + p.namaIbu);
-                document.getElementById('resultOrtu').textContent = ortu.length ? ortu.join(' · ') : '-';
-                document.getElementById('resultUid').textContent = data.uid;
-                document.getElementById('resultTime').textContent = 'Scan: ' + new Date().toLocaleTimeString('id-ID');
-
-                showState('resultState');
+            const foto = document.getElementById("resultPhoto");
+            if (p.foto) {
+              foto.innerHTML =
+                '<img src="/img/upload/' +
+                p.foto +
+                '" class="w-full h-full object-cover" alt="">';
             } else {
-                document.getElementById('errorMsg').textContent = 'UID "' + data.uid + '" tidak ditemukan dalam database';
-                showState('errorState');
-                setTimeout(() => showState('waitingState'), 5000);
+              foto.innerHTML =
+                '<span class="text-white text-4xl font-bold">' +
+                p.nama.charAt(0) +
+                "</span>";
             }
+
+            const tgl = new Date(p.tanggalLahir).toLocaleDateString("id-ID", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            });
+            document.getElementById("resultTTL").textContent =
+              p.tempatLahir + ", " + tgl;
+            document.getElementById("resultAgama").textContent = p.agama;
+            document.getElementById("resultStatus").textContent =
+              p.statusPerkawinan;
+            document.getElementById("resultAlamat").textContent = p.alamat;
+            document.getElementById("resultTelp").textContent =
+              p.noTelepon || "-";
+            const ortu = [];
+            if (p.namaAyah) ortu.push("Ayah: " + p.namaAyah);
+            if (p.namaIbu) ortu.push("Ibu: " + p.namaIbu);
+            document.getElementById("resultOrtu").textContent = ortu.length
+              ? ortu.join(" · ")
+              : "-";
+            document.getElementById("resultUid").textContent = data.uid;
+            document.getElementById("resultTime").textContent =
+              "Scan: " + new Date().toLocaleTimeString("id-ID");
+
+            showState("resultState");
+          } else {
+            document.getElementById("errorMsg").textContent =
+              'UID "' + data.uid + '" tidak ditemukan dalam database';
+            showState("errorState");
+            setTimeout(() => showState("waitingState"), 5000);
+          }
         }, 500);
-    });
+      });
     </script>
-</body>
+  </body>
 </html>
