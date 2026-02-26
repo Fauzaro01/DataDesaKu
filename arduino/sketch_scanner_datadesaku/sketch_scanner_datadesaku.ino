@@ -4,7 +4,7 @@
 #include <MFRC522.h>
 
 // WiFi credentials
-const char* ssid = "fauzaro01.web.app";
+const char* ssid = "fauzaro01.web.appaaa";
 const char* password = "fauzan475@+";
 
 
@@ -20,7 +20,7 @@ MFRC522 mfrc522(SS_PIN, RST_PIN);
 #define BUZZER_PIN D2
 
 // Server endpoint
-const char* serverUrl = "http://192.168.31.76:3000/api/kartu/scan";
+const char* serverUrl = "http://10.214.241.245:3000/api/kartu/scan";
 
 void setup() {
   Serial.begin(9600);
