@@ -1,28 +1,12 @@
 const express = require("express");
 const router = express.Router();
-const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
 const prisma = require("../lib/prisma");
 const { ensureAuthenticated, ensureAdmin } = require("../config/passport");
 const { logActivity } = require("../lib/activityLog");
-
-// Konfigurasi multer untuk upload foto penduduk
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, "public/img/upload/"),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname);
-    cb(null, `penduduk_${Date.now()}_${req.params.id || "new"}${ext}`);
-  },
-});
-const uploadFoto = multer({
-  storage,
-  fileFilter: (req, file, cb) => {
-    if (file.mimetype.startsWith("image/")) cb(null, true);
-    else cb(new Error("File harus berupa gambar"), false);
-  },
-  limits: { fileSize: 2 * 1024 * 1024 }, // 2MB
-});
+const { uploadPendudukFoto, UPLOAD_DIR } = require("../lib/upload");
+const { isValidNIK, isValidUIDKartu, validatePendudukFields } = require("../lib/validators");
 
 // Halaman daftar penduduk
 router.get("/", ensureAuthenticated, ensureAdmin, async (req, res) => {
@@ -127,7 +111,7 @@ router.post("/tambah", ensureAuthenticated, ensureAdmin, async (req, res) => {
     }
 
     // Validasi NIK
-    if (!/^\d{16}$/.test(nik)) {
+    if (!isValidNIK(nik)) {
       req.flash("error", "NIK harus 16 digit angka");
       return res.redirect("/admin/penduduk/tambah");
     }
@@ -227,7 +211,7 @@ router.post(
   "/:id/edit",
   ensureAuthenticated,
   ensureAdmin,
-  uploadFoto.single("foto"),
+  uploadPendudukFoto.single("foto"),
   async (req, res) => {
     try {
       const { id } = req.params;
@@ -274,7 +258,7 @@ router.post(
       }
 
       // Validasi NIK
-      if (!/^\d{16}$/.test(nik)) {
+      if (!isValidNIK(nik)) {
         req.flash("error", "NIK harus 16 digit angka");
         return res.redirect(`/admin/penduduk/${id}/edit`);
       }

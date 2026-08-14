@@ -1,40 +1,10 @@
 const express = require("express");
-const multer = require("multer");
-const path = require("path");
 const prisma = require("../lib/prisma");
 const { ensureAuthenticated, ensureAdmin } = require("../config/passport");
+const { uploadPengajuanFoto } = require("../lib/upload");
+const { isValidNIK, validatePendudukFields } = require("../lib/validators");
 
 const router = express.Router();
-
-// Konfigurasi multer untuk upload foto
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, "public/img/upload/");
-  },
-  filename: function (req, file, cb) {
-    // Generate filename: timestamp_userID_original
-    const timestamp = Date.now();
-    const ext = path.extname(file.originalname);
-    cb(null, `foto_${timestamp}_${req.user.id}${ext}`);
-  },
-});
-
-const fileFilter = (req, file, cb) => {
-  // Accept image files only
-  if (file.mimetype.startsWith("image/")) {
-    cb(null, true);
-  } else {
-    cb(new Error("File harus berupa gambar (JPG, JPEG, PNG)"), false);
-  }
-};
-
-const upload = multer({
-  storage: storage,
-  fileFilter: fileFilter,
-  limits: {
-    fileSize: 2 * 1024 * 1024, // 2MB limit
-  },
-});
 
 // Halaman form pengajuan kependudukan (GET)
 router.get("/", ensureAuthenticated, async (req, res) => {
@@ -88,7 +58,7 @@ router.get("/", ensureAuthenticated, async (req, res) => {
 router.post(
   "/",
   ensureAuthenticated,
-  upload.single("foto"),
+  uploadPengajuanFoto.single("foto"),
   async (req, res) => {
     try {
       const {
@@ -108,30 +78,15 @@ router.post(
       } = req.body;
 
       // Validasi input
-      if (
-        !nik ||
-        !nama ||
-        !alamat ||
-        !tanggalLahir ||
-        !jenisKelamin ||
-        !agama ||
-        !statusPerkawinan ||
-        !pekerjaan ||
-        !tempatLahir
-      ) {
-        req.flash("error", "Semua field wajib harus diisi");
+      const validation = validatePendudukFields({ nik, nama, alamat, tanggalLahir, jenisKelamin, agama, statusPerkawinan, pekerjaan, tempatLahir });
+      if (!validation.valid) {
+        req.flash("error", validation.message);
         return res.redirect("/pengajuan");
       }
 
       // Validasi foto
       if (!req.file) {
         req.flash("error", "Foto profil wajib diupload");
-        return res.redirect("/pengajuan");
-      }
-
-      // Validasi NIK
-      if (!/^\d{16}$/.test(nik)) {
-        req.flash("error", "NIK harus 16 digit angka");
         return res.redirect("/pengajuan");
       }
 

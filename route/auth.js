@@ -125,13 +125,13 @@ router.post("/logout", ensureAuthenticated, (req, res) => {
   });
 });
 
-// Route untuk halaman lupa password (opsional)
-router.get("/forgot-password", ensureGuest, (req, res) => {
-  res.render("auth/forgot-password", {
-    title: "Lupa Password - DataDesaKu",
-    messages: req.flash(),
-  });
-});
+// Route untuk halaman lupa password - TODO: implement forgot-password flow
+// router.get("/forgot-password", ensureGuest, (req, res) => {
+//   res.render("auth/forgot-password", {
+//     title: "Lupa Password - DataDesaKu",
+//     messages: req.flash(),
+//   });
+// });
 
 // Edit Profil (POST) - ganti nama & email
 router.post("/profile/edit", ensureAuthenticated, async (req, res) => {

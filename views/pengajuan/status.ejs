@@ -19,7 +19,7 @@
             </a>
             <div class="flex items-center gap-4">
                 <a href="/dashboard" class="text-sm text-sky-600 hover:text-sky-700 font-medium"><i class="fas fa-arrow-left mr-1"></i>Dashboard</a>
-                <form action="/auth/logout" method="POST"><button type="submit" class="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center text-red-500 hover:bg-red-100 transition"><i class="fas fa-right-from-bracket text-xs"></i></button></form>
+                <form action="/auth/logout" method="POST"><%- include('../partials/csrf') %><button type="submit" class="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center text-red-500 hover:bg-red-100 transition"><i class="fas fa-right-from-bracket text-xs"></i></button></form>
             </div>
         </div>
     </nav>
@@ -124,6 +124,7 @@
         <div class="flex gap-3">
             <a href="/pengajuan/form" class="btn-primary text-sm flex-1 text-center"><i class="fas fa-redo mr-2"></i>Ajukan Kembali</a>
             <form action="/pengajuan/delete" method="POST" class="flex-1" onsubmit="return confirm('Hapus pengajuan ini?')">
+                <%- include('../partials/csrf') %>
                 <button type="submit" class="w-full btn-secondary text-sm !border-red-200 !text-red-500 hover:!bg-red-50"><i class="fas fa-trash mr-2"></i>Hapus Pengajuan</button>
             </form>
         </div>
