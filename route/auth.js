@@ -1,5 +1,6 @@
 ﻿const express = require("express");
 const bcrypt = require("bcryptjs");
+const crypto = require("crypto");
 const prisma = require("../lib/prisma");
 const {
   passport,
@@ -125,13 +126,148 @@ router.post("/logout", ensureAuthenticated, (req, res) => {
   });
 });
 
-// Route untuk halaman lupa password - TODO: implement forgot-password flow
-// router.get("/forgot-password", ensureGuest, (req, res) => {
-//   res.render("auth/forgot-password", {
-//     title: "Lupa Password - DataDesaKu",
-//     messages: req.flash(),
-//   });
-// });
+// Route untuk halaman lupa password (opsional)
+router.get("/forgot-password", ensureGuest, (req, res) => {
+  res.render("auth/forgot-password", {
+    title: "Lupa Password - DataDesaKu",
+    messages: req.flash(),
+  });
+});
+
+// Proses Lupa Password (POST)
+router.post("/forgot-password", authLimiter, ensureGuest, async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      req.flash("error", "Email wajib diisi");
+      return res.redirect("/auth/forgot-password");
+    }
+
+    // Find user by email
+    const user = await prisma.user.findUnique({
+      where: { email: email.toLowerCase() },
+    });
+
+    // Always show success message to prevent email enumeration
+    if (!user) {
+      req.flash("success", "Jika email terdaftar, link reset password akan dikirim");
+      return res.redirect("/auth/forgot-password");
+    }
+
+    // Generate reset token
+    const resetToken = crypto.randomBytes(32).toString("hex");
+    const resetTokenExpiry = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+
+    // Save token to user
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        resetToken,
+        resetTokenExpiry,
+      },
+    });
+
+    // Development: show token in flash message
+    if (process.env.NODE_ENV !== "production") {
+      const resetUrl = `${req.protocol}://${req.get("host")}/auth/reset-password/${resetToken}`;
+      req.flash("success", `Link reset password: <a href="${resetUrl}" class="underline">${resetUrl}</a>`);
+    } else {
+      // Production: would send email
+      console.log(`[RESET] Reset token for ${email}: ${resetToken}`);
+      req.flash("success", "Jika email terdaftar, link reset password akan dikirim");
+    }
+
+    res.redirect("/auth/forgot-password");
+  } catch (error) {
+    console.error("Forgot password error:", error);
+    req.flash("error", "Terjadi kesalahan. Silakan coba lagi");
+    res.redirect("/auth/forgot-password");
+  }
+});
+
+// Halaman Reset Password (GET)
+router.get("/reset-password/:token", ensureGuest, async (req, res) => {
+  try {
+    const { token } = req.params;
+
+    const user = await prisma.user.findFirst({
+      where: {
+        resetToken: token,
+        resetTokenExpiry: { gte: new Date() },
+      },
+    });
+
+    if (!user) {
+      req.flash("error", "Token reset password tidak valid atau sudah kadaluarsa");
+      return res.redirect("/auth/forgot-password");
+    }
+
+    res.render("auth/reset-password", {
+      title: "Reset Password - DataDesaKu",
+      token,
+      messages: req.flash(),
+    });
+  } catch (error) {
+    console.error("Reset password GET error:", error);
+    req.flash("error", "Terjadi kesalahan");
+    res.redirect("/auth/forgot-password");
+  }
+});
+
+// Proses Reset Password (POST)
+router.post("/reset-password/:token", authLimiter, ensureGuest, async (req, res) => {
+  try {
+    const { token } = req.params;
+    const { password, confirmPassword } = req.body;
+
+    if (!password || !confirmPassword) {
+      req.flash("error", "Semua field wajib diisi");
+      return res.redirect(`/auth/reset-password/${token}`);
+    }
+
+    if (password.length < 6) {
+      req.flash("error", "Password minimal 6 karakter");
+      return res.redirect(`/auth/reset-password/${token}`);
+    }
+
+    if (password !== confirmPassword) {
+      req.flash("error", "Konfirmasi password tidak cocok");
+      return res.redirect(`/auth/reset-password/${token}`);
+    }
+
+    // Verify token
+    const user = await prisma.user.findFirst({
+      where: {
+        resetToken: token,
+        resetTokenExpiry: { gte: new Date() },
+      },
+    });
+
+    if (!user) {
+      req.flash("error", "Token reset password tidak valid atau sudah kadaluarsa");
+      return res.redirect("/auth/forgot-password");
+    }
+
+    // Update password
+    const hashedPassword = await bcrypt.hash(password, 12);
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        password: hashedPassword,
+        resetToken: null,
+        resetTokenExpiry: null,
+      },
+    });
+
+    req.flash("success", "Password berhasil diubah! Silakan login");
+    res.redirect("/auth/login");
+  } catch (error) {
+    console.error("Reset password POST error:", error);
+    req.flash("error", "Terjadi kesalahan saat mereset password");
+    res.redirect(`/auth/reset-password/${req.params.token}`);
+  }
+});
 
 // Edit Profil (POST) - ganti nama & email
 router.post("/profile/edit", ensureAuthenticated, async (req, res) => {

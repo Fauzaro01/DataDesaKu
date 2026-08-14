@@ -54,6 +54,8 @@ model User {
   role      UserRole @default(USER)
   isActive  Boolean  @default(true)
   lastLogin DateTime?
+  resetToken       String?
+  resetTokenExpiry DateTime?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -93,10 +95,6 @@ model Penduduk {
   userId           Int?             @unique
   user             User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
 
-  @@index([nama])
-  @@index([agama])
-  @@index([pekerjaan])
-  @@index([createdAt])
   @@map("penduduk")
 }
 
@@ -131,10 +129,6 @@ model PengajuanPenduduk {
   approvedById     Int?
   approvedBy       User?            @relation("AdminApproval", fields: [approvedById], references: [id], onDelete: SetNull)
 
-  @@index([userId])
-  @@index([status])
-  @@index([status, createdAt])
-  @@index([createdAt])
   @@map("pengajuan_penduduk")
 }
 
@@ -171,9 +165,5 @@ model ActivityLog {
   userAgent  String?
   createdAt  DateTime @default(now())
 
-  @@index([userId])
-  @@index([tableName])
-  @@index([action])
-  @@index([createdAt])
   @@map("activity_logs")
 }

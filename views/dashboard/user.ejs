@@ -20,7 +20,7 @@
             <div class="flex items-center gap-4">
                 <span class="hidden sm:inline text-sm text-slate-500">Halo, <strong class="text-slate-700"><%= user.nama %></strong></span>
                 <a href="/profile" class="w-8 h-8 bg-sky-100 rounded-lg flex items-center justify-center text-sky-600 hover:bg-sky-200 transition"><i class="fas fa-user text-xs"></i></a>
-                <form action="/auth/logout" method="POST"><%- include('../partials/csrf') %><button type="submit" class="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center text-red-500 hover:bg-red-100 transition"><i class="fas fa-right-from-bracket text-xs"></i></button></form>
+                <form action="/auth/logout" method="POST"><button type="submit" class="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center text-red-500 hover:bg-red-100 transition"><i class="fas fa-right-from-bracket text-xs"></i></button></form>
             </div>
         </div>
     </nav>
@@ -37,7 +37,7 @@
                     <h1 class="text-2xl font-bold mb-1">Selamat Datang, <%= user.nama %>!</h1>
                     <p class="text-sky-200 text-sm">Kelola pengajuan kependudukan Anda dari dashboard ini.</p>
                 </div>
-                <a href="/pengajuan" class="inline-flex items-center gap-2 bg-white text-sky-600 px-5 py-2.5 rounded-xl text-sm font-semibold shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5">
+                <a href="/pengajuan/form" class="inline-flex items-center gap-2 bg-white text-sky-600 px-5 py-2.5 rounded-xl text-sm font-semibold shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5">
                     <i class="fas fa-plus"></i> Buat Pengajuan
                 </a>
             </div>
@@ -45,7 +45,7 @@
 
         <!-- Quick Links -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
-            <a href="/pengajuan" class="card p-6 hover:border-sky-200 group">
+            <a href="/pengajuan/form" class="card p-6 hover:border-sky-200 group">
                 <div class="w-11 h-11 bg-sky-100 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                     <i class="fas fa-file-circle-plus text-sky-600"></i>
                 </div>

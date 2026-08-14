@@ -1,12 +1,43 @@
 const express = require("express");
 const router = express.Router();
+const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
+const crypto = require("crypto");
 const prisma = require("../lib/prisma");
 const { ensureAuthenticated, ensureAdmin } = require("../config/passport");
 const { logActivity } = require("../lib/activityLog");
-const { uploadPendudukFoto, UPLOAD_DIR } = require("../lib/upload");
-const { isValidNIK, isValidUIDKartu, validatePendudukFields } = require("../lib/validators");
+
+// Allowed extensions
+const allowedExts = [".jpg", ".jpeg", ".png", ".webp"];
+const allowedMimes = ["image/jpeg", "image/png", "image/webp"];
+
+// Konfigurasi multer untuk upload foto penduduk
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, "public/img/upload/"),
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (!allowedExts.includes(ext)) {
+      return cb(new Error("Ekstensi file tidak diizinkan. Gunakan JPG, JPEG, PNG, atau WEBP"), false);
+    }
+    if (file.originalname.length > 255) {
+      return cb(new Error("Nama file terlalu panjang (maks 255 karakter)"), false);
+    }
+    cb(null, `penduduk_${crypto.randomUUID()}${ext}`);
+  },
+});
+const uploadFoto = multer({
+  storage,
+  fileFilter: (req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (!allowedMimes.includes(file.mimetype) || !allowedExts.includes(ext)) {
+      cb(new Error("File harus berupa gambar (JPG, JPEG, PNG, atau WEBP)"), false);
+    } else {
+      cb(null, true);
+    }
+  },
+  limits: { fileSize: 2 * 1024 * 1024 }, // 2MB
+});
 
 // Halaman daftar penduduk
 router.get("/", ensureAuthenticated, ensureAdmin, async (req, res) => {
@@ -111,7 +142,7 @@ router.post("/tambah", ensureAuthenticated, ensureAdmin, async (req, res) => {
     }
 
     // Validasi NIK
-    if (!isValidNIK(nik)) {
+    if (!/^\d{16}$/.test(nik)) {
       req.flash("error", "NIK harus 16 digit angka");
       return res.redirect("/admin/penduduk/tambah");
     }
@@ -211,7 +242,7 @@ router.post(
   "/:id/edit",
   ensureAuthenticated,
   ensureAdmin,
-  uploadPendudukFoto.single("foto"),
+  uploadFoto.single("foto"),
   async (req, res) => {
     try {
       const { id } = req.params;
@@ -258,7 +289,7 @@ router.post(
       }
 
       // Validasi NIK
-      if (!isValidNIK(nik)) {
+      if (!/^\d{16}$/.test(nik)) {
         req.flash("error", "NIK harus 16 digit angka");
         return res.redirect(`/admin/penduduk/${id}/edit`);
       }

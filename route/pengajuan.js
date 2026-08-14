@@ -1,10 +1,50 @@
 const express = require("express");
+const multer = require("multer");
+const path = require("path");
+const crypto = require("crypto");
 const prisma = require("../lib/prisma");
 const { ensureAuthenticated, ensureAdmin } = require("../config/passport");
-const { uploadPengajuanFoto } = require("../lib/upload");
-const { isValidNIK, validatePendudukFields } = require("../lib/validators");
 
 const router = express.Router();
+
+// Allowed extensions and MIME types
+const allowedExts = [".jpg", ".jpeg", ".png", ".webp"];
+const allowedMimes = ["image/jpeg", "image/png", "image/webp"];
+
+// Konfigurasi multer untuk upload foto
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, "public/img/upload/");
+  },
+  filename: function (req, file, cb) {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (!allowedExts.includes(ext)) {
+      return cb(new Error("Ekstensi file tidak diizinkan. Gunakan JPG, JPEG, PNG, atau WEBP"), false);
+    }
+    if (file.originalname.length > 255) {
+      return cb(new Error("Nama file terlalu panjang (maks 255 karakter)"), false);
+    }
+    cb(null, `foto_${crypto.randomUUID()}${ext}`);
+  },
+});
+
+const fileFilter = (req, file, cb) => {
+  const ext = path.extname(file.originalname).toLowerCase();
+  // Check both MIME type AND extension
+  if (allowedMimes.includes(file.mimetype) && allowedExts.includes(ext)) {
+    cb(null, true);
+  } else {
+    cb(new Error("File harus berupa gambar (JPG, JPEG, PNG, atau WEBP)"), false);
+  }
+};
+
+const upload = multer({
+  storage: storage,
+  fileFilter: fileFilter,
+  limits: {
+    fileSize: 2 * 1024 * 1024, // 2MB limit
+  },
+});
 
 // Halaman form pengajuan kependudukan (GET)
 router.get("/", ensureAuthenticated, async (req, res) => {
@@ -58,7 +98,7 @@ router.get("/", ensureAuthenticated, async (req, res) => {
 router.post(
   "/",
   ensureAuthenticated,
-  uploadPengajuanFoto.single("foto"),
+  upload.single("foto"),
   async (req, res) => {
     try {
       const {
@@ -78,15 +118,30 @@ router.post(
       } = req.body;
 
       // Validasi input
-      const validation = validatePendudukFields({ nik, nama, alamat, tanggalLahir, jenisKelamin, agama, statusPerkawinan, pekerjaan, tempatLahir });
-      if (!validation.valid) {
-        req.flash("error", validation.message);
+      if (
+        !nik ||
+        !nama ||
+        !alamat ||
+        !tanggalLahir ||
+        !jenisKelamin ||
+        !agama ||
+        !statusPerkawinan ||
+        !pekerjaan ||
+        !tempatLahir
+      ) {
+        req.flash("error", "Semua field wajib harus diisi");
         return res.redirect("/pengajuan");
       }
 
       // Validasi foto
       if (!req.file) {
         req.flash("error", "Foto profil wajib diupload");
+        return res.redirect("/pengajuan");
+      }
+
+      // Validasi NIK
+      if (!/^\d{16}$/.test(nik)) {
+        req.flash("error", "NIK harus 16 digit angka");
         return res.redirect("/pengajuan");
       }
 

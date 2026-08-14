@@ -1,3 +1,6 @@
+# Arduino config (contains secrets)
+arduino/config.h
+
 # Dependencies
 node_modules/
 npm-debug.log*

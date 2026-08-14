@@ -4,26 +4,11 @@ const logger = require("morgan");
 const path = require("path");
 const session = require("express-session");
 const flash = require("connect-flash");
-const helmet = require("helmet");
-const cookieParser = require("cookie-parser");
 const { passport, ensureUser } = require("./config/passport");
 const prisma = require("./lib/prisma");
 const http = require("http");
 const { Server } = require("socket.io");
-
-// ============================================
-// Config Validation - Fail fast in production
-// ============================================
-if (process.env.NODE_ENV === "production") {
-  const requiredEnv = ["DATABASE_URL", "SESSION_SECRET", "IOT_API_KEY"];
-  const missing = requiredEnv.filter((key) => !process.env[key]);
-  if (missing.length > 0) {
-    console.error(
-      `[FATAL] Missing required environment variables: ${missing.join(", ")}`,
-    );
-    process.exit(1);
-  }
-}
+const { cookieParser, generateToken, doubleCsrfProtection } = require("./middleware/csrfProtection");
 
 const app = express();
 const server = http.createServer(app);
@@ -32,30 +17,17 @@ const io = new Server(server);
 // Make io accessible to routes
 app.set("io", io);
 
-// ============================================
-// Security Middleware
-// ============================================
-app.use(
-  helmet({
-    contentSecurityPolicy: false, // Disable CSP for now (EJS inline scripts)
-    crossOriginEmbedderPolicy: false, // Allow CDN resources
-  }),
-);
-app.use(cookieParser());
-
 // Middleware setup
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
+app.use(cookieParser());
+app.use(doubleCsrfProtection);
 app.use(express.static(path.join(__dirname, "public")));
-app.use(logger(process.env.NODE_ENV === "production" ? "combined" : "dev"));
+app.use(logger("dev"));
 app.set("view engine", "ejs");
 
 // Session configuration
 if (!process.env.SESSION_SECRET) {
-  if (process.env.NODE_ENV === "production") {
-    console.error("[FATAL] SESSION_SECRET must be set in production");
-    process.exit(1);
-  }
   console.warn(
     "[WARNING] SESSION_SECRET tidak diset di .env! Menggunakan default (tidak aman untuk production).",
   );
@@ -64,13 +36,12 @@ app.use(
   session({
     secret:
       process.env.SESSION_SECRET ||
-      "datadesaku-dev-secret-key-not-for-production",
+      "datadesaku-secret-key-change-in-production",
     resave: false,
     saveUninitialized: false,
     cookie: {
       secure: process.env.NODE_ENV === "production", // true jika HTTPS di production
       httpOnly: true, // Cegah akses dari JavaScript client
-      sameSite: "lax", // Proteksi CSRF
       maxAge: 24 * 60 * 60 * 1000, // 24 jam
     },
   }),
@@ -83,35 +54,7 @@ app.use(passport.session());
 // Flash messages
 app.use(flash());
 
-// CSRF Protection
-const { doubleCsrf } = require("csrf-csrf");
-const {
-  generateToken, // Creates a CSRF token
-  validateRequest, // Returns a boolean for the request
-  doubleCsrfProtection, // This is the middleware
-} = doubleCsrf({
-  getSecret: () => process.env.SESSION_SECRET || "datadesaku-csrf-secret",
-  cookieName: "x-csrf-token",
-  cookieOptions: {
-    sameSite: "lax",
-    path: "/",
-    secure: process.env.NODE_ENV === "production",
-    httpOnly: true,
-  },
-  size: 64,
-  ignoredMethods: ["GET", "HEAD", "OPTIONS"],
-});
-
-// Apply CSRF protection to all non-API routes
-app.use((req, res, next) => {
-  // Skip CSRF for API routes (they use API key auth)
-  if (req.path.startsWith("/api/")) {
-    return next();
-  }
-  doubleCsrfProtection(req, res, next);
-});
-
-// Global variables for templates (including CSRF token)
+// Global variables for templates
 app.use((req, res, next) => {
   res.locals.user = req.user || null;
   res.locals.messages = req.flash();
@@ -373,30 +316,4 @@ server.listen(PORT, () => {
   console.log(`[🚀] DataDesaKu listening at http://localhost:${PORT}`);
   console.log(`[📱] Environment: ${process.env.NODE_ENV || "development"}`);
   console.log(`[🔌] WebSocket server ready`);
-});
-
-// ============================================
-// Graceful Shutdown
-// ============================================
-const gracefulShutdown = (signal) => {
-  console.log(`\n[${signal}] Graceful shutdown initiated...`);
-  io.close();
-  server.close(() => {
-    console.log("[✓] HTTP server closed");
-    prisma.$disconnect().then(() => {
-      console.log("[✓] Database connection closed");
-      process.exit(0);
-    });
-  });
-  // Force shutdown after 10s
-  setTimeout(() => {
-    console.error("[!] Forced shutdown after timeout");
-    process.exit(1);
-  }, 10000);
-};
-
-process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
-process.on("SIGINT", () => gracefulShutdown("SIGINT"));
-process.on("unhandledRejection", (reason, promise) => {
-  console.error("[ERROR] Unhandled Rejection at:", promise, "reason:", reason);
 });

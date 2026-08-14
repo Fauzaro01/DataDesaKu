@@ -2,11 +2,7 @@
 #include <ESP8266HTTPClient.h>
 #include <SPI.h>
 #include <MFRC522.h>
-
-// WiFi credentials
-const char* ssid = "fauzaro01.web.appaaa";
-const char* password = "fauzan475@+";
-
+#include "config.h"
 
 WiFiClient client;
 HTTPClient http;
@@ -19,9 +15,6 @@ MFRC522 mfrc522(SS_PIN, RST_PIN);
 // Buzzer
 #define BUZZER_PIN D2
 
-// Server endpoint
-const char* serverUrl = "http://10.214.241.245:3000/api/kartu/scan";
-
 void setup() {
   Serial.begin(9600);
   SPI.begin();
@@ -31,7 +24,7 @@ void setup() {
   delay(300);
 
   // Connect WiFi
-  WiFi.begin(ssid, password);
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   Serial.print("Connecting to WiFi");
   while (WiFi.status() != WL_CONNECTED) {
     delay(500);
@@ -58,7 +51,7 @@ void loop() {
   if (WiFi.status() == WL_CONNECTED) {
     WiFiClient client;
     HTTPClient http;
-    http.begin(client, serverUrl);
+    http.begin(client, SERVER_URL);
     http.addHeader("Content-Type", "application/x-www-form-urlencoded");
 
     String postData = "uid_kartu=" + uidStr;
