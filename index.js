@@ -70,12 +70,14 @@ const adminRoutes = require("./route/admin");
 const pendudukRoutes = require("./route/penduduk");
 const apiRoutes = require("./route/api");
 const infoDesaRoutes = require("./route/infoDesa");
+const exportRoutes = require("./route/export");
 
 app.use("/auth", authRoutes);
 app.use("/api", apiRoutes);
 app.use("/admin", adminRoutes);
 app.use("/admin/penduduk", pendudukRoutes);
 app.use("/admin/info-desa", infoDesaRoutes);
+app.use("/admin/export", exportRoutes);
 app.use("/pengajuan", pengajuanRoutes);
 
 // Protected routes
@@ -84,7 +86,7 @@ const { ensureAuthenticated, ensureAdmin } = require("./config/passport");
 // Home page
 app.get("/", async (req, res) => {
   try {
-    const totalPenduduk = await prisma.penduduk.count();
+    const totalPenduduk = await prisma.penduduk.count({ where: { deletedAt: null } });
     const infoDesa = await prisma.infoDesa.findFirst();
     res.render("index", {
       totalPenduduk,
@@ -158,7 +160,7 @@ app.get("/profile", ensureAuthenticated, async (req, res) => {
 app.get("/admin", ensureAdmin, async (req, res) => {
   try {
     // Ambil statistik dari database
-    const totalPenduduk = await prisma.penduduk.count();
+    const totalPenduduk = await prisma.penduduk.count({ where: { deletedAt: null } });
     const pengajuanPending = await prisma.pengajuanPenduduk.count({
       where: { status: "PENDING" },
     });
@@ -166,7 +168,7 @@ app.get("/admin", ensureAdmin, async (req, res) => {
       where: { status: "DISETUJUI" },
     });
     const pendudukDenganKartu = await prisma.penduduk.count({
-      where: { uidKartu: { not: null } },
+      where: { uidKartu: { not: null }, deletedAt: null },
     });
 
     res.render("dashboard/admin", {
@@ -201,7 +203,7 @@ app.get("/penduduk", async (req, res) => {
     const offset = (page - 1) * limit;
 
     // Build query conditions
-    const where = {};
+    const where = { deletedAt: null };
 
     // Search query
     if (search) {
