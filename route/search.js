@@ -240,7 +240,7 @@ router.get('/search/facets', userLimiter, async (req, res, next) => {
   } catch (error) {
     next(error);
   }
-}
+});
 
 // Reindex endpoint (admin only)
 router.post('/search/reindex', async (req, res, next) => {
