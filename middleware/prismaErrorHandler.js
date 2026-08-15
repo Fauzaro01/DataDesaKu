@@ -25,7 +25,7 @@ const handlePrismaError = (err) => {
 };
 
 const isPrismaError = (err) => {
-  return err.code && typeof err.code === 'string' && err.code.startsWith('P');
+  return !!(err && err.code && typeof err.code === 'string' && err.code.startsWith('P'));
 };
 
 module.exports = { handlePrismaError, isPrismaError };
