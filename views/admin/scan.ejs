@@ -24,6 +24,9 @@
           >
         </div>
         <div class="flex items-center gap-3">
+          <button id="dark-mode-toggle" type="button" class="w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700 transition flex items-center justify-center" title="Toggle dark mode">
+            <i class="fas fa-moon text-sm"></i>
+          </button>
           <div id="connStatus" class="flex items-center gap-1.5 text-xs">
             <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
             <span class="text-slate-400">Disconnected</span>
@@ -202,6 +205,7 @@
       </div>
     </div>
 
+    <script src="/js/dark-mode.js"></script>
     <script src="/js/toast.js"></script>
     <script src="/socket.io/socket.io.js"></script>
     <script>

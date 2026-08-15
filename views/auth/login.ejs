@@ -12,6 +12,9 @@
                 <span class="font-bold text-slate-800">Data<span class="text-sky-600">DesaKu</span></span>
             </a>
             <div class="flex items-center gap-3 text-sm">
+                <button id="dark-mode-toggle" type="button" class="w-8 h-8 rounded-lg text-slate-600 hover:text-sky-600 hover:bg-sky-50 transition flex items-center justify-center" title="Toggle dark mode">
+                    <i class="fas fa-moon text-sm"></i>
+                </button>
                 <a href="/auth/register" class="text-slate-500 hover:text-sky-600 font-medium transition">Daftar</a>
                 <a href="/" class="text-slate-500 hover:text-sky-600 font-medium transition">Beranda</a>
             </div>
@@ -91,6 +94,7 @@
         </div>
     </div>
 
+    <script src="/js/dark-mode.js"></script>
     <script src="/js/toast.js"></script>
     <script>
         function togglePw(id) {

@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Dark mode support */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ===== DataDesaKu Design System ===== */
 /* Base Color: Sky Blue (Soft Light Blue) */
 
@@ -16,6 +19,10 @@
       system-ui,
       -apple-system,
       sans-serif;
+  }
+  body.dark {
+    background-color: #0f172a;
+    color: #e2e8f0;
   }
   ::selection {
     background-color: #38bdf8;
@@ -177,6 +184,70 @@
   .toast-info {
     border-left: 4px solid #0ea5e9;
     background: #f0f9ff;
+  }
+  /* Dark mode variants */
+  .dark .card {
+    background: #1e293b;
+    border-color: #334155;
+  }
+  .dark .glass-card {
+    background: rgba(30, 41, 59, 0.8);
+    border-color: rgba(51, 65, 85, 0.6);
+  }
+  .dark .form-input {
+    background: #1e293b;
+    border-color: #475569;
+    color: #e2e8f0;
+  }
+  .dark .form-input:focus {
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.1);
+  }
+  .dark .stat-card {
+    background: #1e293b;
+    border-color: #334155;
+  }
+  .dark .badge {
+    opacity: 0.9;
+  }
+  .dark .btn-secondary {
+    background: #1e293b;
+    color: #38bdf8;
+    border-color: #334155;
+  }
+  .dark .btn-secondary:hover {
+    background: #334155;
+  }
+  .dark .sidebar-link {
+    color: #94a3b8;
+  }
+  .dark .sidebar-link:hover,
+  .dark .sidebar-link.active {
+    background: #334155;
+    color: #38bdf8;
+  }
+  .dark .flash-success {
+    background: #064e3b;
+    border-color: #065f46;
+    color: #a7f3d0;
+  }
+  .dark .flash-error {
+    background: #7f1d1d;
+    border-color: #991b1b;
+    color: #fecaca;
+  }
+  .dark .toast {
+    background: #1e293b;
+    border-color: #334155;
+    color: #e2e8f0;
+  }
+  .dark .toast-success {
+    border-left-color: #10b981;
+    background: #064e3b;
+  }
+  .dark .toast-error {
+    border-left-color: #ef4444;
+    background: #7f1d1d;
   }
 }
 

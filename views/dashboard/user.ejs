@@ -12,6 +12,9 @@
                 <span class="text-lg font-bold text-slate-800">Data<span class="text-sky-600">DesaKu</span></span>
             </a>
             <div class="flex items-center gap-4">
+                <button id="dark-mode-toggle" type="button" class="w-8 h-8 rounded-lg text-slate-600 hover:text-sky-600 hover:bg-sky-50 transition flex items-center justify-center" title="Toggle dark mode">
+                    <i class="fas fa-moon text-sm"></i>
+                </button>
                 <span class="hidden sm:inline text-sm text-slate-500">Halo, <strong class="text-slate-700"><%= user.nama %></strong></span>
                 <a href="/profile" class="w-8 h-8 bg-sky-100 rounded-lg flex items-center justify-center text-sky-600 hover:bg-sky-200 transition"><i class="fas fa-user text-xs"></i></a>
                 <form action="/auth/logout" method="POST"><button type="submit" class="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center text-red-500 hover:bg-red-100 transition"><i class="fas fa-right-from-bracket text-xs"></i></button></form>
@@ -73,6 +76,7 @@
             </div>
         </div>
     </div>
+    <script src="/js/dark-mode.js"></script>
     <script src="/js/toast.js"></script>
 </body>
 </html>

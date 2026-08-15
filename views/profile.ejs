@@ -12,6 +12,9 @@
                 <span class="text-lg font-bold text-slate-800">Data<span class="text-sky-600">DesaKu</span></span>
             </a>
             <div class="flex items-center gap-4">
+                <button id="dark-mode-toggle" type="button" class="w-8 h-8 rounded-lg text-slate-600 hover:text-sky-600 hover:bg-sky-50 transition flex items-center justify-center" title="Toggle dark mode">
+                    <i class="fas fa-moon text-sm"></i>
+                </button>
                 <a href="<%= user.role === 'ADMIN' ? '/admin' : '/dashboard' %>" class="text-sm text-sky-600 hover:text-sky-700 font-medium"><i class="fas fa-arrow-left mr-1"></i>Dashboard</a>
                 <form action="/auth/logout" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center text-red-500 hover:bg-red-100 transition"><i class="fas fa-right-from-bracket text-xs"></i></button></form>
             </div>
@@ -81,6 +84,7 @@
         </div>
     </div>
 
+    <script src="/js/dark-mode.js"></script>
     <script src="/js/toast.js"></script>
     <script>
     function togglePw(btn){const i=btn.previousElementSibling||btn.parentElement.querySelector('input');if(i.type==='password'){i.type='text';btn.innerHTML='<i class="fas fa-eye-slash text-sm"></i>'}else{i.type='password';btn.innerHTML='<i class="fas fa-eye text-sm"></i>'}}
