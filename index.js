@@ -79,11 +79,13 @@ const exportRoutes = require('./route/export');
 const swaggerRoutes = require('./route/swagger');
 const dashboardRoutes = require('./route/dashboard');
 const searchRoutes = require('./route/search');
+const auditRoutes = require('./route/audit');
 
 app.use('/auth', authRoutes);
 app.use('/api-docs', swaggerRoutes);
 app.use('/api', apiRoutes);
 app.use('/api/search', searchRoutes);
+app.use('/api/audit', auditRoutes);
 app.use('/admin', adminRoutes);
 app.use('/admin/penduduk', pendudukRoutes);
 app.use('/admin/info-desa', infoDesaRoutes);
