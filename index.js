@@ -77,6 +77,7 @@ const apiRoutes = require('./route/api');
 const infoDesaRoutes = require('./route/infoDesa');
 const exportRoutes = require('./route/export');
 const swaggerRoutes = require('./route/swagger');
+const dashboardRoutes = require('./route/dashboard');
 
 app.use('/auth', authRoutes);
 app.use('/api-docs', swaggerRoutes);
@@ -86,6 +87,7 @@ app.use('/admin/penduduk', pendudukRoutes);
 app.use('/admin/info-desa', infoDesaRoutes);
 app.use('/admin/export', exportRoutes);
 app.use('/pengajuan', pengajuanRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 
 // Protected routes
 const { ensureAuthenticated, ensureAdmin } = require('./config/passport');
@@ -383,6 +385,11 @@ io.on('connection', (socket) => {
   socket.on('join-admin-kartu', () => {
     socket.join('admin-kartu');
     console.log(`[WebSocket] Client ${socket.id} joined admin-kartu room`);
+  });
+
+  socket.on('join-admin-dashboard', () => {
+    socket.join('admin-dashboard');
+    console.log(`[WebSocket] Client ${socket.id} joined admin-dashboard room`);
   });
 
   socket.on('disconnect', () => {

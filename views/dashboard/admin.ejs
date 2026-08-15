@@ -2,6 +2,7 @@
 <html lang="id">
 <head>
     <%- include('../partials/_head') %>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body class="bg-slate-50 min-h-screen">
     <!-- Admin Nav -->
@@ -40,7 +41,7 @@
                 </div>
                 <div>
                     <p class="text-xs text-slate-500 font-medium">Total Penduduk</p>
-                    <p class="text-2xl font-bold text-slate-900"><%= stats.totalPenduduk %></p>
+                    <p class="text-2xl font-bold text-slate-900" id="stat-total-penduduk"><%= stats.totalPenduduk %></p>
                 </div>
             </div>
             <div class="stat-card flex items-center gap-4">
@@ -49,7 +50,7 @@
                 </div>
                 <div>
                     <p class="text-xs text-slate-500 font-medium">Pengajuan Pending</p>
-                    <p class="text-2xl font-bold text-slate-900"><%= stats.pengajuanPending %></p>
+                    <p class="text-2xl font-bold text-slate-900" id="stat-pengajuan-pending"><%= stats.pengajuanPending %></p>
                 </div>
             </div>
             <div class="stat-card flex items-center gap-4">
@@ -58,7 +59,7 @@
                 </div>
                 <div>
                     <p class="text-xs text-slate-500 font-medium">Disetujui</p>
-                    <p class="text-2xl font-bold text-slate-900"><%= stats.pengajuanDisetujui %></p>
+                    <p class="text-2xl font-bold text-slate-900" id="stat-pengajuan-disetujui"><%= stats.pengajuanDisetujui %></p>
                 </div>
             </div>
             <div class="stat-card flex items-center gap-4">
@@ -67,7 +68,70 @@
                 </div>
                 <div>
                     <p class="text-xs text-slate-500 font-medium">Kartu Diterbitkan</p>
-                    <p class="text-2xl font-bold text-slate-900"><%= stats.pendudukDenganKartu %></p>
+                    <p class="text-2xl font-bold text-slate-900" id="stat-penduduk-dengan-kartu"><%= stats.pendudukDenganKartu %></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- Gender Chart -->
+            <div class="card p-6">
+                <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i class="fas fa-venus-mars text-sky-600"></i> Distribusi Jenis Kelamin
+                </h3>
+                <div class="h-64">
+                    <canvas id="genderChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Agama Chart -->
+            <div class="card p-6">
+                <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i class="fas fa-pray text-emerald-600"></i> Distribusi Agama
+                </h3>
+                <div class="h-64">
+                    <canvas id="agamaChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Pekerjaan Chart -->
+            <div class="card p-6 lg:col-span-2">
+                <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i class="fas fa-briefcase text-amber-600"></i> Top 10 Pekerjaan
+                </h3>
+                <div class="h-64">
+                    <canvas id="pekerjaanChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Pengajuan Trend -->
+            <div class="card p-6 lg:col-span-2">
+                <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i class="fas fa-chart-line text-purple-600"></i> Tren Pengajuan (30 Hari)
+                </h3>
+                <div class="h-64">
+                    <canvas id="pengajuanTrendChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Kartu by Agama -->
+            <div class="card p-6">
+                <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i class="fas fa-id-card text-pink-600"></i> Kartu per Agama
+                </h3>
+                <div class="h-64">
+                    <canvas id="kartuByAgamaChart"></canvas>
+                </div>
+            </div>
+
+            <!-- User Registration Trend -->
+            <div class="card p-6">
+                <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i class="fas fa-user-plus text-indigo-600"></i> Registrasi User (30 Hari)
+                </h3>
+                <div class="h-64">
+                    <canvas id="userTrendChart"></canvas>
                 </div>
             </div>
         </div>
@@ -118,7 +182,256 @@
             </div>
         </div>
     </div>
+
     <script src="/js/dark-mode.js"></script>
     <script src="/js/toast.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+    // Initialize charts
+    const chartColors = {
+        sky: '#0ea5e9',
+        emerald: '#10b981',
+        amber: '#f59e0b',
+        purple: '#8b5cf6',
+        pink: '#ec4899',
+        indigo: '#6366f1',
+        red: '#ef4444',
+        orange: '#f97316',
+    };
+
+    function getChartOptions() {
+        return {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 16,
+                        usePointStyle: true,
+                        font: { size: 11 },
+                    },
+                },
+            },
+        };
+    }
+
+    // Gender Chart
+    const genderCtx = document.getElementById('genderChart').getContext('2d');
+    const genderChart = new Chart(genderCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Laki-laki', 'Perempuan'],
+            datasets: [{
+                data: [
+                    <%= (stats.recentActivity?.penduduk?.filter(p => p.jenisKelamin === 'LAKI_LAKI')?.length || 0) %>,
+                    <%= (stats.recentActivity?.penduduk?.filter(p => p.jenisKelamin === 'PEREMPUAN')?.length || 0) %>
+                ],
+                backgroundColor: [chartColors.sky, chartColors.pink],
+                borderWidth: 2,
+                borderColor: '#fff',
+            }],
+        },
+        options: getChartOptions(),
+    });
+
+    // Agama Chart
+    const agamaCtx = document.getElementById('agamaChart').getContext('2d');
+    const agamaChart = new Chart(agamaCtx, {
+        type: 'pie',
+        data: {
+            labels: [
+                <% ['ISLAM', 'KRISTEN', 'KATOLIK', 'HINDU', 'BUDDHA', 'KONGHUCU'].forEach(a => { %>
+                '<%= a %>',
+                <% }) %>
+            ],
+            datasets: [{
+                data: [
+                    <% ['ISLAM', 'KRISTEN', 'KATOLIK', 'HINDU', 'BUDDHA', 'KONGHUCU'].forEach(a => { %>
+                    <%= (stats.recentActivity?.pengajuan?.filter(p => p.agama === a)?.length || 0) %>,
+                    <% }) %>
+                ],
+                backgroundColor: [
+                    chartColors.sky,
+                    chartColors.emerald,
+                    chartColors.amber,
+                    chartColors.purple,
+                    chartColors.pink,
+                    chartColors.indigo,
+                ],
+                borderWidth: 2,
+                borderColor: '#fff',
+            }],
+        },
+        options: getChartOptions(),
+    });
+
+    // Pekerjaan Chart
+    const pekerjaanCtx = document.getElementById('pekerjaanChart').getContext('2d');
+    const pekerjaanChart = new Chart(pekerjaanCtx, {
+        type: 'bar',
+        data: {
+            labels: [
+                <% const topJobs = Object.entries(stats.recentActivity?.pengajuan?.reduce((acc, p) => { acc[p.pekerjaan] = (acc[p.pekerjaan] || 0) + 1; return acc; }, {})).sort((a,b) => b[1]-a[1]).slice(0,10).map(j => j[0]); %>
+                <% topJobs.forEach(job => { %>
+                '<%= job %>',
+                <% }) %>
+            ],
+            datasets: [{
+                label: 'Jumlah Penduduk',
+                data: [
+                    <% topJobs.forEach(job => { %>
+                    <%= stats.recentActivity?.pengajuan?.filter(p => p.pekerjaan === job)?.length || 0 %>,
+                    <% }) %>
+                ],
+                backgroundColor: chartColors.sky,
+                borderRadius: 6,
+            }],
+        },
+        options: {
+            ...getChartOptions(),
+            indexAxis: 'y',
+        },
+    });
+
+    // Pengajuan Trend Chart
+    const pengajuanTrendCtx = document.getElementById('pengajuanTrendChart').getContext('2d');
+    const pengajuanTrendChart = new Chart(pengajuanTrendCtx, {
+        type: 'line',
+        data: {
+            labels: [
+                <% const trendData = await (async () => { const svc = require('../../../lib/services/dashboardService'); return await svc.getPengajuanTrend(30); })(); %>
+                <% trendData.forEach(d => { %>
+                '<%= d.date %>',
+                <% }) %>
+            ],
+            datasets: [
+                {
+                    label: 'Pending',
+                    data: [<% trendData.forEach(d => { %><%= d.PENDING %>,<% }) %>],
+                    borderColor: chartColors.amber,
+                    backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                    fill: true,
+                    tension: 0.3,
+                },
+                {
+                    label: 'Disetujui',
+                    data: [<% trendData.forEach(d => { %><%= d.DISETUJUI %>,<% }) %>],
+                    borderColor: chartColors.emerald,
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    fill: true,
+                    tension: 0.3,
+                },
+                {
+                    label: 'Ditolak',
+                    data: [<% trendData.forEach(d => { %><%= d.DITOLAK %>,<% }) %>],
+                    borderColor: chartColors.red,
+                    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                    fill: true,
+                    tension: 0.3,
+                },
+            ],
+        },
+        options: {
+            ...getChartOptions(),
+            scales: {
+                y: { beginAtZero: true },
+            },
+        },
+    });
+
+    // Kartu by Agama Chart
+    const kartuByAgamaCtx = document.getElementById('kartuByAgamaChart').getContext('2d');
+    const kartuByAgamaChart = new Chart(kartuByAgamaCtx, {
+        type: 'bar',
+        data: {
+            labels: [
+                <% const kartuAgama = await (async () => { const svc = require('../../../lib/services/dashboardService'); return await svc.getKartuByAgama(); })(); %>
+                <% Object.keys(kartuAgama).forEach(a => { %>
+                '<%= a %>',
+                <% }) %>
+            ],
+            datasets: [
+                {
+                    label: 'Berkartu',
+                    data: [<% Object.values(kartuAgama).forEach(v => { %><%= v.withCard %>,<% }) %>],
+                    backgroundColor: chartColors.emerald,
+                },
+                {
+                    label: 'Belum Kartu',
+                    data: [<% Object.values(kartuAgama).forEach(v => { %><%= v.withoutCard %>,<% }) %>],
+                    backgroundColor: chartColors.amber,
+                },
+            ],
+        },
+        options: {
+            ...getChartOptions(),
+            indexAxis: 'y',
+        },
+    });
+
+    // User Trend Chart
+    const userTrendCtx = document.getElementById('userTrendChart').getContext('2d');
+    const userTrendChart = new Chart(userTrendCtx, {
+        type: 'line',
+        data: {
+            labels: [
+                <% const userTrend = await (async () => { const svc = require('../../../lib/services/dashboardService'); return await svc.getUserRegistrationTrend(30); })(); %>
+                <% userTrend.forEach(d => { %>
+                '<%= d.date %>',
+                <% }) %>
+            ],
+            datasets: [
+                {
+                    label: 'Admin',
+                    data: [<% userTrend.forEach(d => { %><%= d.ADMIN %>,<% }) %>],
+                    borderColor: chartColors.purple,
+                    backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                    fill: true,
+                    tension: 0.3,
+                },
+                {
+                    label: 'User',
+                    data: [<% userTrend.forEach(d => { %><%= d.USER %>,<% }) %>],
+                    borderColor: chartColors.sky,
+                    backgroundColor: 'rgba(14, 165, 233, 0.1)',
+                    fill: true,
+                    tension: 0.3,
+                },
+            ],
+        },
+        options: {
+            ...getChartOptions(),
+            scales: {
+                y: { beginAtZero: true },
+            },
+        },
+    });
+
+    // WebSocket for real-time updates
+    const socket = io();
+    socket.emit('join-admin-dashboard');
+
+    socket.on('stats-update', (data) => {
+        // Update stat cards
+        document.getElementById('stat-total-penduduk').textContent = data.totalPenduduk;
+        document.getElementById('stat-pengajuan-pending').textContent = data.pengajuan.pending;
+        document.getElementById('stat-pengajuan-disetujui').textContent = data.pengajuan.disetujui;
+        document.getElementById('stat-penduduk-dengan-kartu').textContent = data.kartu.withCard;
+
+        // Show toast
+        if (window.showToast) {
+            window.showToast('Dashboard diperbarui secara real-time', 'info', 2000);
+        }
+    });
+
+    socket.on('connect', () => {
+        socket.emit('join-admin-dashboard');
+    });
+
+    socket.on('disconnect', () => {
+        console.log('WebSocket disconnected');
+    });
+    </script>
 </body>
 </html>
