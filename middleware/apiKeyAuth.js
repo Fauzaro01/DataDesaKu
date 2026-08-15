@@ -8,10 +8,11 @@ const apiKeyAuth = (req, res, next) => {
   const apiKey = req.headers["x-api-key"] || req.query.api_key;
 
   if (!process.env.IOT_API_KEY) {
-    // Jika API key belum dikonfigurasi, log warning dan lanjutkan (mode development)
-    console.warn(
-      "[WARNING] IOT_API_KEY tidak dikonfigurasi di .env. API endpoint tidak terproteksi!",
-    );
+    // Jika API key belum dikonfigurasi, tolak di production, warning di development
+    if (process.env.NODE_ENV === 'production') {
+      return res.status(503).json({ success: false, message: 'API not configured', code: 'NOT_CONFIGURED' });
+    }
+    console.warn("[WARNING] IOT_API_KEY tidak dikonfigurasi di .env. API endpoint tidak terproteksi!");
     return next();
   }
 

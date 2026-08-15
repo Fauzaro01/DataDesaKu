@@ -52,6 +52,7 @@ router.get("/login", ensureGuest, (req, res) => {
   res.render("auth/login", {
     title: "Login - DataDesaKu",
     messages: req.flash(),
+    showDemo: process.env.NODE_ENV !== 'production',
   });
 });
 

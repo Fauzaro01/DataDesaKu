@@ -45,6 +45,7 @@ app.use(
     cookie: {
       secure: process.env.NODE_ENV === "production", // true jika HTTPS di production
       httpOnly: true, // Cegah akses dari JavaScript client
+      sameSite: 'lax', // Cegah CSRF via cross-site request
       maxAge: 24 * 60 * 60 * 1000, // 24 jam
     },
   }),

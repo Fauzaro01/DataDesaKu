@@ -79,6 +79,7 @@
             </form>
 
             <!-- Demo Account -->
+            <% if (typeof showDemo !== 'undefined' && showDemo) { %>
             <div class="mt-5 card p-4 hover:shadow-none bg-amber-50/50 border-amber-200/50">
                 <div class="flex items-start gap-3">
                     <i class="fas fa-lightbulb text-amber-500 mt-0.5"></i>
@@ -91,6 +92,7 @@
                     </div>
                 </div>
             </div>
+            <% } %>
         </div>
     </div>
 
