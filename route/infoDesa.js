@@ -3,6 +3,8 @@ const router = express.Router();
 const prisma = require("../lib/prisma");
 const { ensureAuthenticated, ensureAdmin } = require("../config/passport");
 const { logActivity } = require("../lib/activityLog");
+const { ValidationError } = require("../lib/errors");
+const { isPrismaError, handlePrismaError } = require("../middleware/prismaErrorHandler");
 
 // GET /admin/info-desa - Halaman kelola info desa
 router.get("/", ensureAuthenticated, ensureAdmin, async (req, res) => {
@@ -51,8 +53,7 @@ router.post("/", ensureAuthenticated, ensureAdmin, async (req, res) => {
       !kepalaDesa ||
       !alamatKantor
     ) {
-      req.flash("error", "Field yang bertanda * wajib diisi");
-      return res.redirect("/admin/info-desa");
+      throw new ValidationError("Field yang bertanda * wajib diisi");
     }
 
     const existing = await prisma.infoDesa.findFirst();
@@ -123,7 +124,14 @@ router.post("/", ensureAuthenticated, ensureAdmin, async (req, res) => {
     res.redirect("/admin/info-desa");
   } catch (error) {
     console.error("Error saving info desa:", error);
-    req.flash("error", "Terjadi kesalahan saat menyimpan info desa");
+    if (isPrismaError(error)) {
+      const appError = handlePrismaError(error);
+      req.flash("error", appError.message);
+    } else if (error.isOperational) {
+      req.flash("error", error.message);
+    } else {
+      req.flash("error", "Terjadi kesalahan saat menyimpan info desa");
+    }
     res.redirect("/admin/info-desa");
   }
 });

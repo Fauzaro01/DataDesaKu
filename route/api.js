@@ -3,6 +3,7 @@ const NodeCache = require("node-cache");
 const prisma = require("../lib/prisma");
 const { apiKeyAuth } = require("../middleware/apiKeyAuth");
 const { apiLimiter, iotScanLimiter } = require("../middleware/rateLimiter");
+const { ValidationError, NotFoundError } = require("../lib/errors");
 const router = express.Router();
 const cache = new NodeCache({ stdTTL: 300 });
 
@@ -10,7 +11,7 @@ const cache = new NodeCache({ stdTTL: 300 });
 router.use(apiLimiter);
 
 // GET /api/kartu - Mendapatkan semua data kartu
-router.get("/kartu", async (req, res) => {
+router.get("/kartu", async (req, res, next) => {
   try {
     // Check cache first
     const cacheKey = "all_kartu_data";
@@ -64,37 +65,24 @@ router.get("/kartu", async (req, res) => {
       source: "database",
     });
   } catch (error) {
-    console.error("Error fetching kartu data:", error);
-    res.status(500).json({
-      success: false,
-      message: "Gagal mengambil data kartu",
-      error: error.message,
-    });
+    next(error);
   }
 });
 
 // POST /api/kartu/scan - Endpoint untuk scan kartu dari IoT device
 // Dilindungi API Key agar hanya device terdaftar yang bisa mengakses
-router.post("/kartu/scan", iotScanLimiter, apiKeyAuth, async (req, res) => {
+router.post("/kartu/scan", iotScanLimiter, apiKeyAuth, async (req, res, next) => {
   try {
     const { uid_kartu, device_id, timestamp } = req.body;
 
     // Validasi input
     if (!uid_kartu) {
-      return res.status(400).json({
-        success: false,
-        message: "UID kartu diperlukan",
-        code: "MISSING_UID",
-      });
+      throw new ValidationError("UID kartu diperlukan", "MISSING_UID");
     }
 
     // Validasi format UID (contoh: harus 8-16 karakter alphanumeric)
     if (!/^[A-Fa-f0-9]{8,16}$/i.test(uid_kartu)) {
-      return res.status(400).json({
-        success: false,
-        message: "Format UID kartu tidak valid",
-        code: "INVALID_UID_FORMAT",
-      });
+      throw new ValidationError("Format UID kartu tidak valid", "INVALID_UID_FORMAT");
     }
 
     // Check if UID already exists
@@ -196,18 +184,12 @@ router.post("/kartu/scan", iotScanLimiter, apiKeyAuth, async (req, res) => {
       code: "PENDING_REGISTRATION",
     });
   } catch (error) {
-    console.error("Error processing card scan:", error);
-    res.status(500).json({
-      success: false,
-      message: "Gagal memproses scan kartu",
-      error: error.message,
-      code: "SCAN_ERROR",
-    });
+    next(error);
   }
 });
 
 // GET /api/kartu/pending - Mendapatkan kartu yang belum didaftarkan
-router.get("/kartu/pending", async (req, res) => {
+router.get("/kartu/pending", async (req, res, next) => {
   try {
     const cacheKeys = cache.keys();
     const pendingCards = [];
@@ -232,26 +214,18 @@ router.get("/kartu/pending", async (req, res) => {
       count: pendingCards.length,
     });
   } catch (error) {
-    console.error("Error fetching pending cards:", error);
-    res.status(500).json({
-      success: false,
-      message: "Gagal mengambil data kartu pending",
-      error: error.message,
-    });
+    next(error);
   }
 });
 
 // POST /api/kartu/assign - Mendaftarkan UID kartu ke penduduk
-router.post("/kartu/assign", apiKeyAuth, async (req, res) => {
+router.post("/kartu/assign", apiKeyAuth, async (req, res, next) => {
   try {
     const { uid_kartu, penduduk_id } = req.body;
 
     // Validasi input
     if (!uid_kartu || !penduduk_id) {
-      return res.status(400).json({
-        success: false,
-        message: "UID kartu dan ID penduduk diperlukan",
-      });
+      throw new ValidationError("UID kartu dan ID penduduk diperlukan");
     }
 
     // Check if UID already assigned
@@ -260,11 +234,7 @@ router.post("/kartu/assign", apiKeyAuth, async (req, res) => {
     });
 
     if (existingCard) {
-      return res.status(400).json({
-        success: false,
-        message: "UID kartu sudah terdaftar",
-        data: { assignedTo: existingCard.nama },
-      });
+      throw new ValidationError("UID kartu sudah terdaftar");
     }
 
     // Check if penduduk exists and doesn't have card
@@ -273,18 +243,11 @@ router.post("/kartu/assign", apiKeyAuth, async (req, res) => {
     });
 
     if (!penduduk) {
-      return res.status(404).json({
-        success: false,
-        message: "Penduduk tidak ditemukan",
-      });
+      throw new NotFoundError("Penduduk tidak ditemukan");
     }
 
     if (penduduk.uidKartu) {
-      return res.status(400).json({
-        success: false,
-        message: "Penduduk sudah memiliki kartu",
-        data: { currentCard: penduduk.uidKartu },
-      });
+      throw new ValidationError("Penduduk sudah memiliki kartu");
     }
 
     // Assign card to penduduk
@@ -327,17 +290,12 @@ router.post("/kartu/assign", apiKeyAuth, async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Error assigning card:", error);
-    res.status(500).json({
-      success: false,
-      message: "Gagal mendaftarkan kartu",
-      error: error.message,
-    });
+    next(error);
   }
 });
 
 // DELETE /api/kartu/unassign/:pendudukId - Hapus kartu dari penduduk
-router.delete("/kartu/unassign/:pendudukId", apiKeyAuth, async (req, res) => {
+router.delete("/kartu/unassign/:pendudukId", apiKeyAuth, async (req, res, next) => {
   try {
     const { pendudukId } = req.params;
 
@@ -346,17 +304,11 @@ router.delete("/kartu/unassign/:pendudukId", apiKeyAuth, async (req, res) => {
     });
 
     if (!penduduk) {
-      return res.status(404).json({
-        success: false,
-        message: "Penduduk tidak ditemukan",
-      });
+      throw new NotFoundError("Penduduk tidak ditemukan");
     }
 
     if (!penduduk.uidKartu) {
-      return res.status(400).json({
-        success: false,
-        message: "Penduduk tidak memiliki kartu",
-      });
+      throw new ValidationError("Penduduk tidak memiliki kartu");
     }
 
     const updatedPenduduk = await prisma.penduduk.update({
@@ -380,17 +332,12 @@ router.delete("/kartu/unassign/:pendudukId", apiKeyAuth, async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Error unassigning card:", error);
-    res.status(500).json({
-      success: false,
-      message: "Gagal menghapus kartu",
-      error: error.message,
-    });
+    next(error);
   }
 });
 
 // GET /api/kartu/stats - Statistik kartu
-router.get("/kartu/stats", async (req, res) => {
+router.get("/kartu/stats", async (req, res, next) => {
   try {
     const cacheKey = "kartu_stats";
     const cachedStats = cache.get(cacheKey);
@@ -431,12 +378,7 @@ router.get("/kartu/stats", async (req, res) => {
       source: "database",
     });
   } catch (error) {
-    console.error("Error fetching kartu stats:", error);
-    res.status(500).json({
-      success: false,
-      message: "Gagal mengambil statistik kartu",
-      error: error.message,
-    });
+    next(error);
   }
 });
 

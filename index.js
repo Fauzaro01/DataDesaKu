@@ -9,6 +9,7 @@ const prisma = require("./lib/prisma");
 const http = require("http");
 const { Server } = require("socket.io");
 const { cookieParser, generateToken, doubleCsrfProtection } = require("./middleware/csrfProtection");
+const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
 const server = http.createServer(app);
@@ -275,20 +276,15 @@ app.get("/penduduk", async (req, res) => {
 });
 
 // 404 Handler
-app.use((req, res) => {
-  res.status(404).render("error/404", {
-    title: "404 - Halaman Tidak Ditemukan",
-  });
+app.use((req, res, next) => {
+  if (req.accepts('json') && !req.accepts('html')) {
+    return res.status(404).json({ success: false, message: 'Endpoint tidak ditemukan', code: 'NOT_FOUND' });
+  }
+  res.status(404).render('error/404', { title: '404 - Halaman Tidak Ditemukan' });
 });
 
-// Error Handler
-app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(500).render("error/500", {
-    title: "500 - Server Error",
-    error: process.env.NODE_ENV === "production" ? {} : err,
-  });
-});
+// Centralized Error Handler
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 3000;
 

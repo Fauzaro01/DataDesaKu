@@ -7,6 +7,9 @@ const crypto = require("crypto");
 const prisma = require("../lib/prisma");
 const { ensureAuthenticated, ensureAdmin } = require("../config/passport");
 const { logActivity } = require("../lib/activityLog");
+const { pendudukValidation, handleValidationErrors } = require("../middleware/validators");
+const { NotFoundError, ValidationError } = require("../lib/errors");
+const { isPrismaError, handlePrismaError } = require("../middleware/prismaErrorHandler");
 
 // Allowed extensions
 const allowedExts = [".jpg", ".jpeg", ".png", ".webp"];
@@ -107,7 +110,7 @@ router.get("/tambah", ensureAuthenticated, ensureAdmin, (req, res) => {
 });
 
 // Proses tambah penduduk
-router.post("/tambah", ensureAuthenticated, ensureAdmin, async (req, res) => {
+router.post("/tambah", ensureAuthenticated, ensureAdmin, pendudukValidation, handleValidationErrors("/admin/penduduk/tambah"), async (req, res) => {
   try {
     const {
       nik,
@@ -124,28 +127,6 @@ router.post("/tambah", ensureAuthenticated, ensureAdmin, async (req, res) => {
       namaIbu,
       uidKartu,
     } = req.body;
-
-    // Validasi input wajib
-    if (
-      !nik ||
-      !nama ||
-      !alamat ||
-      !tanggalLahir ||
-      !jenisKelamin ||
-      !agama ||
-      !statusPerkawinan ||
-      !pekerjaan ||
-      !tempatLahir
-    ) {
-      req.flash("error", "Semua field wajib harus diisi");
-      return res.redirect("/admin/penduduk/tambah");
-    }
-
-    // Validasi NIK
-    if (!/^\d{16}$/.test(nik)) {
-      req.flash("error", "NIK harus 16 digit angka");
-      return res.redirect("/admin/penduduk/tambah");
-    }
 
     // Cek duplikasi NIK
     const existingNIK = await prisma.penduduk.findUnique({
@@ -201,8 +182,9 @@ router.post("/tambah", ensureAuthenticated, ensureAdmin, async (req, res) => {
     res.redirect("/admin/penduduk");
   } catch (error) {
     console.error("Error creating penduduk:", error);
-    if (error.code === "P2002") {
-      req.flash("error", "Data sudah ada (NIK atau UID Kartu duplikat)");
+    if (isPrismaError(error)) {
+      const appError = handlePrismaError(error);
+      req.flash("error", appError.message);
     } else {
       req.flash("error", "Terjadi kesalahan saat menambahkan data");
     }
@@ -242,6 +224,8 @@ router.post(
   "/:id/edit",
   ensureAuthenticated,
   ensureAdmin,
+  pendudukValidation,
+  handleValidationErrors(),
   uploadFoto.single("foto"),
   async (req, res) => {
     try {
@@ -270,28 +254,6 @@ router.post(
       if (!existingPenduduk) {
         req.flash("error", "Data penduduk tidak ditemukan");
         return res.redirect("/admin/penduduk");
-      }
-
-      // Validasi input wajib
-      if (
-        !nik ||
-        !nama ||
-        !alamat ||
-        !tanggalLahir ||
-        !jenisKelamin ||
-        !agama ||
-        !statusPerkawinan ||
-        !pekerjaan ||
-        !tempatLahir
-      ) {
-        req.flash("error", "Semua field wajib harus diisi");
-        return res.redirect(`/admin/penduduk/${id}/edit`);
-      }
-
-      // Validasi NIK
-      if (!/^\d{16}$/.test(nik)) {
-        req.flash("error", "NIK harus 16 digit angka");
-        return res.redirect(`/admin/penduduk/${id}/edit`);
       }
 
       // Cek duplikasi NIK (kecuali NIK sendiri)
@@ -370,8 +332,9 @@ router.post(
       res.redirect("/admin/penduduk");
     } catch (error) {
       console.error("Error updating penduduk:", error);
-      if (error.code === "P2002") {
-        req.flash("error", "Data sudah ada (NIK atau UID Kartu duplikat)");
+      if (isPrismaError(error)) {
+        const appError = handlePrismaError(error);
+        req.flash("error", appError.message);
       } else {
         req.flash("error", "Terjadi kesalahan saat memperbarui data");
       }
