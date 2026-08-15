@@ -1,54 +1,29 @@
-const rateLimit = require("express-rate-limit");
+const {
+  createAuthLimiter,
+  createApiLimiter,
+  createIoTLimiter,
+  createUserLimiter,
+  createApiKeyLimiter,
+} = require('./redisRateLimiter');
 
-// Limiter untuk halaman login & register — cegah brute force
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 menit
-  max: 20,
-  message: {
-    status: 429,
-    message:
-      "Terlalu banyak percobaan login. Silakan coba lagi setelah 15 menit.",
-  },
-  standardHeaders: true,
-  legacyHeaders: false,
-  handler: (req, res, next, options) => {
-    // Jika request JSON (API), kirim JSON response
-    if (req.accepts("json") && !req.accepts("html")) {
-      return res.status(429).json(options.message);
-    }
-    // Jika request HTML (form), redirect dengan flash message
-    req.flash(
-      "error",
-      "Terlalu banyak percobaan. Silakan coba lagi setelah 15 menit.",
-    );
-    res.redirect("back");
-  },
-});
+// Redis-backed rate limiters
+const authLimiter = createAuthLimiter();
+const apiLimiter = createApiLimiter();
+const iotScanLimiter = createIoTLimiter();
+const userLimiter = createUserLimiter(100, 60000); // 100 requests per minute per user
+const apiKeyLimiter = createApiKeyLimiter(1000, 60000); // 1000 requests per minute per API key
 
-// Limiter umum untuk seluruh API
-const apiLimiter = rateLimit({
-  windowMs: 1 * 60 * 1000, // 1 menit
-  max: 60,
-  message: {
-    success: false,
-    message: "Terlalu banyak request. Silakan coba lagi setelah 1 menit.",
-    code: "RATE_LIMIT_EXCEEDED",
-  },
-  standardHeaders: true,
-  legacyHeaders: false,
-});
-
-// Limiter khusus untuk endpoint scan IoT (lebih longgar karena device)
-const iotScanLimiter = rateLimit({
-  windowMs: 1 * 60 * 1000, // 1 menit
-  max: 120, // Perangkat IoT bisa scan lebih sering
-  message: {
-    success: false,
-    message: "Rate limit exceeded for IoT device.",
-    code: "IOT_RATE_LIMIT_EXCEEDED",
-  },
-  standardHeaders: true,
-  legacyHeaders: false,
-});
-
-module.exports = { authLimiter, apiLimiter, iotScanLimiter };
+// Backward compatibility - export old limiters (they now use Redis internally)
+module.exports = {
+  authLimiter,
+  apiLimiter,
+  iotScanLimiter,
+  userLimiter,
+  apiKeyLimiter,
+  // Legacy names
+  auth: authLimiter,
+  api: apiLimiter,
+  iot: iotScanLimiter,
+  user: userLimiter,
+  apiKey: apiKeyLimiter,
+};

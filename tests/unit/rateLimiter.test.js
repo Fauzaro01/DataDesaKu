@@ -1,9 +1,8 @@
-const { authLimiter, apiLimiter, iotScanLimiter } = require('../../middleware/rateLimiter');
+const { authLimiter, apiLimiter, iotScanLimiter, userLimiter, apiKeyLimiter } = require('../../middleware/rateLimiter');
 
 describe('Rate Limiters', () => {
   test('authLimiter should be configured with 15min window and 20 max', () => {
     expect(authLimiter).toBeDefined();
-    // Rate limit options are internal, just verify the middleware exists
     expect(typeof authLimiter).toBe('function');
   });
 
@@ -15,5 +14,15 @@ describe('Rate Limiters', () => {
   test('iotScanLimiter should be configured', () => {
     expect(iotScanLimiter).toBeDefined();
     expect(typeof iotScanLimiter).toBe('function');
+  });
+
+  test('userLimiter should be configured', () => {
+    expect(userLimiter).toBeDefined();
+    expect(typeof userLimiter).toBe('function');
+  });
+
+  test('apiKeyLimiter should be configured', () => {
+    expect(apiKeyLimiter).toBeDefined();
+    expect(typeof apiKeyLimiter).toBe('function');
   });
 });

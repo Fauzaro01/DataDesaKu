@@ -390,12 +390,15 @@ io.on('connection', (socket) => {
   });
 });
 
+const { closeRedis } = require('./middleware/redisRateLimiter');
+
 // Graceful shutdown
 const gracefulShutdown = async (signal) => {
   console.log(`\n[🛑] Received ${signal}. Shutting down gracefully...`);
   try {
     await prisma.$disconnect();
     console.log('[✓] Prisma disconnected');
+    await closeRedis();
     server.close(() => {
       console.log('[✓] HTTP server closed');
       process.exit(0);
