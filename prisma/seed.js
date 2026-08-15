@@ -11,6 +11,19 @@ async function main() {
     const userPassword = await bcrypt.hash('user123', 12);
 
     try {
+        // Create default desa first
+        const desa = await prisma.desa.upsert({
+            where: { kode: 'DEFAULT' },
+            update: {},
+            create: {
+                nama: 'Desa Default',
+                kode: 'DEFAULT',
+                isActive: true,
+            }
+        });
+
+        console.log('✅ Default desa created:', desa.nama);
+
         // Buat admin default
         const admin = await prisma.user.upsert({
             where: { email: 'admin@datadesaku.com' },
@@ -20,7 +33,8 @@ async function main() {
                 password: adminPassword,
                 nama: 'Administrator DataDesaKu',
                 role: 'ADMIN',
-                isActive: true
+                isActive: true,
+                desaId: desa.id
             }
         });
 
@@ -35,7 +49,8 @@ async function main() {
                 password: userPassword,
                 nama: 'User Demo DataDesaKu',
                 role: 'USER',
-                isActive: true
+                isActive: true,
+                desaId: desa.id
             }
         });
 

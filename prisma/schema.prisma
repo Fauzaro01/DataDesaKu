@@ -59,6 +59,9 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  desaId  Int
+  desa    Desa       @relation(fields: [desaId], references: [id])
+
   // User biasa hanya bisa membuat pengajuan untuk dirinya sendiri
   pengajuanPenduduk PengajuanPenduduk[]
   
@@ -68,6 +71,7 @@ model User {
   // Relasi one-to-one dengan penduduk (setelah pengajuan disetujui)
   penduduk          Penduduk?
   
+  @@index([desaId])
   @@map("users")
 }
 
@@ -96,9 +100,13 @@ model Penduduk {
   userId           Int?             @unique
   user             User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
 
+  desaId           Int
+  desa             Desa             @relation(fields: [desaId], references: [id])
+
   @@index([deletedAt])
   @@index([userId])
-  @@index([deletedAt, uidKartu])
+  @@index([desaId])
+  @@index([desaId, deletedAt, uidKartu])
 
   @@map("penduduk")
 }
@@ -134,8 +142,12 @@ model PengajuanPenduduk {
   approvedById     Int?
   approvedBy       User?            @relation("AdminApproval", fields: [approvedById], references: [id], onDelete: SetNull)
 
+  desaId           Int
+  desa             Desa             @relation(fields: [desaId], references: [id])
+
   @@index([status])
   @@index([userId])
+  @@index([desaId])
   @@index([createdAt])
 
   @@map("pengajuan_penduduk")
@@ -159,6 +171,9 @@ model InfoDesa {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
+  desaId        Int      @unique
+  desa          Desa     @relation(fields: [desaId], references: [id])
+
   @@map("info_desa")
 }
 
@@ -174,9 +189,33 @@ model ActivityLog {
   userAgent  String?
   createdAt  DateTime @default(now())
 
+  desaId     Int
+  desa       Desa       @relation(fields: [desaId], references: [id])
+
   @@index([userId])
+  @@index([desaId])
   @@index([tableName])
   @@index([createdAt])
 
   @@map("activity_logs")
+}
+
+model Desa {
+  id          Int      @id @default(autoincrement())
+  nama        String
+  kode        String   @unique
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users       User[]
+  penduduk    Penduduk[]
+  pengajuan   PengajuanPenduduk[]
+  infoDesa    InfoDesa?
+  activityLogs ActivityLog[]
+
+  @@index([kode])
+  @@index([isActive])
+
+  @@map("desa")
 }
