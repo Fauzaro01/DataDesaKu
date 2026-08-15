@@ -3,6 +3,7 @@ const router = express.Router();
 const prisma = require("../lib/prisma");
 const { ensureAuthenticated, ensureAdmin } = require("../config/passport");
 const { logActivity } = require("../lib/activityLog");
+const { infoDesaValidation, handleValidationErrors } = require("../middleware/validators");
 const { ValidationError } = require("../lib/errors");
 const { isPrismaError, handlePrismaError } = require("../middleware/prismaErrorHandler");
 
@@ -26,7 +27,7 @@ router.get("/", ensureAuthenticated, ensureAdmin, async (req, res) => {
 });
 
 // POST /admin/info-desa - Simpan / Update info desa
-router.post("/", ensureAuthenticated, ensureAdmin, async (req, res) => {
+router.post("/", ensureAuthenticated, ensureAdmin, infoDesaValidation, handleValidationErrors("/admin/info-desa"), async (req, res) => {
   try {
     const {
       namaDesa,
@@ -43,18 +44,6 @@ router.post("/", ensureAuthenticated, ensureAdmin, async (req, res) => {
       luasWilayah,
       jumlahDusun,
     } = req.body;
-
-    // Validasi field wajib
-    if (
-      !namaDesa ||
-      !kecamatan ||
-      !kabupaten ||
-      !provinsi ||
-      !kepalaDesa ||
-      !alamatKantor
-    ) {
-      throw new ValidationError("Field yang bertanda * wajib diisi");
-    }
 
     const existing = await prisma.infoDesa.findFirst();
 

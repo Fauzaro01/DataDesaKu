@@ -8,6 +8,15 @@ const {
   ensureAuthenticated,
 } = require("../config/passport");
 const { authLimiter } = require("../middleware/rateLimiter");
+const {
+  registerValidation,
+  loginValidation,
+  profileEditValidation,
+  changePasswordValidation,
+  forgotPasswordValidation,
+  resetPasswordValidation,
+  handleValidationErrors,
+} = require("../middleware/validators");
 
 const router = express.Router();
 
@@ -20,25 +29,9 @@ router.get("/register", ensureGuest, (req, res) => {
 });
 
 // Proses Register (POST)
-router.post("/register", authLimiter, ensureGuest, async (req, res) => {
+router.post("/register", authLimiter, ensureGuest, registerValidation, handleValidationErrors("/auth/register"), async (req, res) => {
   try {
     const { nama, email, password, confirmPassword } = req.body;
-
-    // Validasi input
-    if (!nama || !email || !password || !confirmPassword) {
-      req.flash("error", "Semua field harus diisi");
-      return res.redirect("/auth/register");
-    }
-
-    if (password !== confirmPassword) {
-      req.flash("error", "Konfirmasi password tidak cocok");
-      return res.redirect("/auth/register");
-    }
-
-    if (password.length < 6) {
-      req.flash("error", "Password minimal 6 karakter");
-      return res.redirect("/auth/register");
-    }
 
     // Cek apakah email sudah terdaftar
     const existingUser = await prisma.user.findUnique({
@@ -82,7 +75,7 @@ router.get("/login", ensureGuest, (req, res) => {
 });
 
 // Proses Login (POST)
-router.post("/login", authLimiter, ensureGuest, (req, res, next) => {
+router.post("/login", authLimiter, ensureGuest, loginValidation, handleValidationErrors("/auth/login"), (req, res, next) => {
   passport.authenticate("local", (err, user, info) => {
     if (err) {
       console.error("Login error:", err);
@@ -135,14 +128,9 @@ router.get("/forgot-password", ensureGuest, (req, res) => {
 });
 
 // Proses Lupa Password (POST)
-router.post("/forgot-password", authLimiter, ensureGuest, async (req, res) => {
+router.post("/forgot-password", authLimiter, ensureGuest, forgotPasswordValidation, handleValidationErrors("/auth/forgot-password"), async (req, res) => {
   try {
     const { email } = req.body;
-
-    if (!email) {
-      req.flash("error", "Email wajib diisi");
-      return res.redirect("/auth/forgot-password");
-    }
 
     // Find user by email
     const user = await prisma.user.findUnique({
@@ -216,25 +204,10 @@ router.get("/reset-password/:token", ensureGuest, async (req, res) => {
 });
 
 // Proses Reset Password (POST)
-router.post("/reset-password/:token", authLimiter, ensureGuest, async (req, res) => {
+router.post("/reset-password/:token", authLimiter, ensureGuest, resetPasswordValidation, handleValidationErrors(), async (req, res) => {
   try {
     const { token } = req.params;
-    const { password, confirmPassword } = req.body;
-
-    if (!password || !confirmPassword) {
-      req.flash("error", "Semua field wajib diisi");
-      return res.redirect(`/auth/reset-password/${token}`);
-    }
-
-    if (password.length < 6) {
-      req.flash("error", "Password minimal 6 karakter");
-      return res.redirect(`/auth/reset-password/${token}`);
-    }
-
-    if (password !== confirmPassword) {
-      req.flash("error", "Konfirmasi password tidak cocok");
-      return res.redirect(`/auth/reset-password/${token}`);
-    }
+    const { newPassword, confirmPassword } = req.body;
 
     // Verify token
     const user = await prisma.user.findFirst({
@@ -250,7 +223,7 @@ router.post("/reset-password/:token", authLimiter, ensureGuest, async (req, res)
     }
 
     // Update password
-    const hashedPassword = await bcrypt.hash(password, 12);
+    const hashedPassword = await bcrypt.hash(newPassword, 12);
     await prisma.user.update({
       where: { id: user.id },
       data: {
@@ -270,14 +243,9 @@ router.post("/reset-password/:token", authLimiter, ensureGuest, async (req, res)
 });
 
 // Edit Profil (POST) - ganti nama & email
-router.post("/profile/edit", ensureAuthenticated, async (req, res) => {
+router.post("/profile/edit", ensureAuthenticated, profileEditValidation, handleValidationErrors("/profile"), async (req, res) => {
   try {
     const { nama, email } = req.body;
-
-    if (!nama || !email) {
-      req.flash("error", "Nama dan email wajib diisi");
-      return res.redirect("/profile");
-    }
 
     // Cek apakah email sudah dipakai user lain
     const existingUser = await prisma.user.findFirst({
@@ -307,24 +275,11 @@ router.post("/profile/edit", ensureAuthenticated, async (req, res) => {
 router.post(
   "/profile/change-password",
   ensureAuthenticated,
+  changePasswordValidation,
+  handleValidationErrors("/profile"),
   async (req, res) => {
     try {
       const { currentPassword, newPassword, confirmPassword } = req.body;
-
-      if (!currentPassword || !newPassword || !confirmPassword) {
-        req.flash("error", "Semua field password wajib diisi");
-        return res.redirect("/profile");
-      }
-
-      if (newPassword.length < 6) {
-        req.flash("error", "Password baru minimal 6 karakter");
-        return res.redirect("/profile");
-      }
-
-      if (newPassword !== confirmPassword) {
-        req.flash("error", "Konfirmasi password tidak cocok");
-        return res.redirect("/profile");
-      }
 
       // Ambil user lengkap dengan password hash
       const user = await prisma.user.findUnique({ where: { id: req.user.id } });

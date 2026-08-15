@@ -4,6 +4,7 @@ const path = require("path");
 const crypto = require("crypto");
 const prisma = require("../lib/prisma");
 const { ensureAuthenticated, ensureAdmin } = require("../config/passport");
+const { pengajuanValidation, handleValidationErrors } = require("../middleware/validators");
 
 const router = express.Router();
 
@@ -98,6 +99,8 @@ router.get("/", ensureAuthenticated, async (req, res) => {
 router.post(
   "/",
   ensureAuthenticated,
+  pengajuanValidation,
+  handleValidationErrors("/pengajuan"),
   upload.single("foto"),
   async (req, res) => {
     try {
@@ -117,31 +120,9 @@ router.post(
         namaIbu,
       } = req.body;
 
-      // Validasi input
-      if (
-        !nik ||
-        !nama ||
-        !alamat ||
-        !tanggalLahir ||
-        !jenisKelamin ||
-        !agama ||
-        !statusPerkawinan ||
-        !pekerjaan ||
-        !tempatLahir
-      ) {
-        req.flash("error", "Semua field wajib harus diisi");
-        return res.redirect("/pengajuan");
-      }
-
       // Validasi foto
       if (!req.file) {
         req.flash("error", "Foto profil wajib diupload");
-        return res.redirect("/pengajuan");
-      }
-
-      // Validasi NIK
-      if (!/^\d{16}$/.test(nik)) {
-        req.flash("error", "NIK harus 16 digit angka");
         return res.redirect("/pengajuan");
       }
 

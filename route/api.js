@@ -4,8 +4,24 @@ const prisma = require("../lib/prisma");
 const { apiKeyAuth } = require("../middleware/apiKeyAuth");
 const { apiLimiter, iotScanLimiter } = require("../middleware/rateLimiter");
 const { ValidationError, NotFoundError } = require("../lib/errors");
+const { scanKartuValidation, assignKartuValidation } = require("../middleware/validators");
 const router = express.Router();
 const cache = new NodeCache({ stdTTL: 300 });
+
+// API validation error handler (returns JSON instead of flash+redirect)
+const handleApiValidationErrors = (req, res, next) => {
+  const { validationResult } = require("express-validator");
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({
+      success: false,
+      message: errors.array().map(e => e.msg).join(", "),
+      code: "VALIDATION_ERROR",
+      errors: errors.array(),
+    });
+  }
+  next();
+};
 
 // Terapkan rate limiter umum ke seluruh API
 router.use(apiLimiter);
@@ -71,19 +87,9 @@ router.get("/kartu", async (req, res, next) => {
 
 // POST /api/kartu/scan - Endpoint untuk scan kartu dari IoT device
 // Dilindungi API Key agar hanya device terdaftar yang bisa mengakses
-router.post("/kartu/scan", iotScanLimiter, apiKeyAuth, async (req, res, next) => {
+router.post("/kartu/scan", iotScanLimiter, apiKeyAuth, scanKartuValidation, handleApiValidationErrors, async (req, res, next) => {
   try {
     const { uid_kartu, device_id, timestamp } = req.body;
-
-    // Validasi input
-    if (!uid_kartu) {
-      throw new ValidationError("UID kartu diperlukan", "MISSING_UID");
-    }
-
-    // Validasi format UID (contoh: harus 8-16 karakter alphanumeric)
-    if (!/^[A-Fa-f0-9]{8,16}$/i.test(uid_kartu)) {
-      throw new ValidationError("Format UID kartu tidak valid", "INVALID_UID_FORMAT");
-    }
 
     // Check if UID already exists
     const existingCard = await prisma.penduduk.findFirst({
@@ -219,14 +225,9 @@ router.get("/kartu/pending", async (req, res, next) => {
 });
 
 // POST /api/kartu/assign - Mendaftarkan UID kartu ke penduduk
-router.post("/kartu/assign", apiKeyAuth, async (req, res, next) => {
+router.post("/kartu/assign", apiKeyAuth, assignKartuValidation, handleApiValidationErrors, async (req, res, next) => {
   try {
     const { uid_kartu, penduduk_id } = req.body;
-
-    // Validasi input
-    if (!uid_kartu || !penduduk_id) {
-      throw new ValidationError("UID kartu dan ID penduduk diperlukan");
-    }
 
     // Check if UID already assigned
     const existingCard = await prisma.penduduk.findFirst({
