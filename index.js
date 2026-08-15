@@ -21,8 +21,8 @@ const io = new Server(server);
 app.set('io', io);
 
 // Middleware setup
-app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
+app.use(express.urlencoded({ extended: true, limit: '10kb' }));
+app.use(express.json({ limit: '10kb' }));
 app.use(cookieParser());
 app.use(doubleCsrfProtection);
 app.use(express.static(path.join(__dirname, 'public')));
@@ -385,6 +385,28 @@ io.on('connection', (socket) => {
     console.log(`[WebSocket] Client disconnected: ${socket.id}`);
   });
 });
+
+// Graceful shutdown
+const gracefulShutdown = async (signal) => {
+  console.log(`\n[🛑] Received ${signal}. Shutting down gracefully...`);
+  try {
+    await prisma.$disconnect();
+    console.log('[✓] Prisma disconnected');
+    server.close(() => {
+      console.log('[✓] HTTP server closed');
+      process.exit(0);
+    });
+    io.close(() => {
+      console.log('[✓] Socket.IO server closed');
+    });
+  } catch (err) {
+    console.error('[✗] Error during shutdown:', err);
+    process.exit(1);
+  }
+};
+
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 
 server.listen(PORT, () => {
   console.log(`[🚀] DataDesaKu listening at http://localhost:${PORT}`);
