@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <%- include('../../partials/_head') %>
+</head>
+<body class="bg-slate-50 min-h-screen">
+    <!-- Admin Nav -->
+    <nav class="fixed top-0 w-full z-50 bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <a href="/admin" class="flex items-center space-x-2">
+                    <img src="/img/favicon.ico" alt="Logo" class="w-9 h-9 rounded-xl">
+                    <span class="text-lg font-bold text-slate-800">Data<span class="text-sky-600">DesaKu</span></span>
+                </a>
+                <span class="badge bg-sky-100 text-sky-700">ADMIN</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <button id="dark-mode-toggle" type="button" class="w-8 h-8 rounded-lg text-slate-600 hover:text-sky-600 hover:bg-sky-50 transition flex items-center justify-center" title="Toggle dark mode">
+                    <i class="fas fa-moon text-sm"></i>
+                </button>
+                <a href="/admin/kartu" class="text-xs text-slate-500 hover:text-sky-600 transition"><i class="fas fa-arrow-left mr-1"></i>Kembali</a>
+                <form action="/auth/logout" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center text-red-500 hover:bg-red-100 transition"><i class="fas fa-right-from-bracket text-xs"></i></button></form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="pt-24 pb-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Breadcrumb -->
+        <div class="flex items-center gap-2 text-xs text-slate-400 mb-4">
+            <a href="/admin/kartu" class="hover:text-sky-600">Manajemen Kartu</a>
+            <i class="fas fa-chevron-right text-[10px]"></i>
+            <span class="text-slate-600">Pending</span>
+        </div>
+
+        <h1 class="text-2xl font-bold text-slate-900 mb-1">Penduduk Belum Berkartu</h1>
+        <p class="text-sm text-slate-500 mb-8">Daftar penduduk yang belum memiliki kartu RFID terdaftar</p>
+
+        <!-- Flash Messages -->
+        <% if (messages && messages.success) { %>
+        <div class="flash-success mb-6"><i class="fas fa-circle-check mr-2"></i><%= messages.success %></div>
+        <% } %>
+        <% if (messages && messages.error) { %>
+        <div class="flash-error mb-6"><i class="fas fa-circle-exclamation mr-2"></i><%= messages.error %></div>
+        <% } %>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div class="stat-card flex items-center gap-3">
+                <div class="w-10 h-10 bg-amber-100 rounded-xl flex items-center justify-center"><i class="fas fa-clock text-amber-600"></i></div>
+                <div><p class="text-xs text-slate-500">Belum Berkartu</p><p class="text-xl font-bold text-slate-900"><%= pendudukWithoutCard.length %></p></div>
+            </div>
+        </div>
+
+        <!-- List -->
+        <% if (pendudukWithoutCard.length > 0) { %>
+        <div class="card overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200">
+                            <th class="text-left px-5 py-3 font-semibold text-slate-600 text-xs uppercase tracking-wider">Penduduk</th>
+                            <th class="text-left px-5 py-3 font-semibold text-slate-600 text-xs uppercase tracking-wider hidden md:table-cell">NIK</th>
+                            <th class="text-right px-5 py-3 font-semibold text-slate-600 text-xs uppercase tracking-wider">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <% pendudukWithoutCard.forEach(p => { %>
+                        <tr class="hover:bg-slate-50/50 transition">
+                            <td class="px-5 py-3.5">
+                                <div class="flex items-center gap-3">
+                                    <% if (p.foto) { %>
+                                    <img src="/img/upload/<%= p.foto %>" class="w-8 h-8 rounded-lg object-cover">
+                                    <% } else { %>
+                                    <div class="w-8 h-8 bg-amber-100 rounded-lg flex items-center justify-center text-amber-600 font-bold text-xs"><%= p.nama.charAt(0) %></div>
+                                    <% } %>
+                                    <span class="font-medium text-slate-800"><%= p.nama %></span>
+                                </div>
+                            </td>
+                            <td class="px-5 py-3.5 font-mono text-xs text-slate-600 hidden md:table-cell"><%= p.nik %></td>
+                            <td class="px-5 py-3.5 text-right">
+                                <a href="/admin/kartu/daftar/<%= p.id %>" class="inline-flex items-center gap-1 text-xs text-emerald-600 hover:text-emerald-700 font-medium">
+                                    <i class="fas fa-plus mr-1"></i>Daftarkan Kartu
+                                </a>
+                            </td>
+                        </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <% } else { %>
+        <div class="card p-12 text-center">
+            <div class="w-14 h-14 bg-emerald-100 rounded-2xl flex items-center justify-center mx-auto mb-3"><i class="fas fa-circle-check text-emerald-400 text-xl"></i></div>
+            <p class="text-slate-500 text-sm">Semua penduduk sudah memiliki kartu!</p>
+        </div>
+        <% } %>
+    </div>
+
+    <script src="/js/dark-mode.js"></script>
+    <script src="/js/toast.js"></script>
+    <script>
+    setTimeout(() => document.querySelectorAll('.flash-error,.flash-success').forEach(el => { el.style.transition='opacity 0.5s'; el.style.opacity='0'; setTimeout(()=>el.remove(),500); }), 5000);
+    </script>
+</body>
+</html>

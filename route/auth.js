@@ -121,13 +121,13 @@ router.post("/forgot-password", authLimiter, ensureGuest, forgotPasswordValidati
       return res.redirect("/auth/forgot-password");
     }
 
-    // Development: show token in flash message
+    // Development: log reset URL to console (not in flash message to avoid XSS)
     if (process.env.NODE_ENV !== "production") {
       const resetUrl = `${req.protocol}://${req.get("host")}/auth/reset-password/${resetToken}`;
-      req.flash("success", `Link reset password: <a href="${resetUrl}" class="underline">${resetUrl}</a>`);
+      console.log(`[RESET] Reset URL: ${resetUrl}`);
+      req.flash("success", "Link reset password telah dikirim. Cek console untuk link (mode development).");
     } else {
       // Production: would send email
-      console.log(`[RESET] Reset token for ${email}: ${resetToken}`);
       req.flash("success", "Jika email terdaftar, link reset password akan dikirim");
     }
 
