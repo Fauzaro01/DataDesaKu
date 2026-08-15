@@ -99,7 +99,7 @@ const ensureUser = (req, res, next) => {
     return next();
   }
   req.flash("error", "Akses ditolak. Diperlukan role user");
-  res.redirect("/admin/dashboard");
+  res.redirect("/admin");
 };
 // Middleware untuk mengecek apakah user belum login (untuk halaman login/register)
 const ensureGuest = (req, res, next) => {

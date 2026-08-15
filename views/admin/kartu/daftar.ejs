@@ -78,8 +78,8 @@
     try {
         const socket = io();
         socket.on('card-scanned', function(data) {
-            if (data && data.uid) {
-                document.getElementById('uidInput').value = data.uid;
+            if (data && data.uid_kartu) {
+                document.getElementById('uidInput').value = data.uid_kartu;
                 document.getElementById('uidInput').focus();
             }
         });

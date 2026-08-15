@@ -10,6 +10,8 @@ const http = require("http");
 const { Server } = require("socket.io");
 const { cookieParser, generateToken, doubleCsrfProtection } = require("./middleware/csrfProtection");
 const errorHandler = require("./middleware/errorHandler");
+const NodeCache = require("node-cache");
+const filterCache = new NodeCache({ stdTTL: 300 }); // 5 minutes
 
 const app = express();
 const server = http.createServer(app);
@@ -277,12 +279,29 @@ app.get("/penduduk", async (req, res) => {
       return acc;
     }, {});
 
-    // Get unique values untuk filter
-    const [agamaList, pekerjaanList, statusPerkawinanList] = await Promise.all([
-      prisma.penduduk.groupBy({ by: ["agama"] }),
-      prisma.penduduk.groupBy({ by: ["pekerjaan"] }),
-      prisma.penduduk.groupBy({ by: ["statusPerkawinan"] }),
-    ]);
+    // Get total gender counts from DB (not page-only)
+    const genderStats = await prisma.penduduk.groupBy({ by: ['jenisKelamin'], where: { deletedAt: null }, _count: true });
+    const totalLaki = genderStats.find(g => g.jenisKelamin === 'LAKI_LAKI')?._count || 0;
+    const totalPerempuan = genderStats.find(g => g.jenisKelamin === 'PEREMPUAN')?._count || 0;
+
+    // Get unique values untuk filter (cached)
+    let agamaList, pekerjaanList, statusPerkawinanList;
+    const cachedFilters = filterCache.get("penduduk_filters");
+    if (cachedFilters) {
+      agamaList = cachedFilters.agamaList;
+      pekerjaanList = cachedFilters.pekerjaanList;
+      statusPerkawinanList = cachedFilters.statusPerkawinanList;
+    } else {
+      [agamaList, pekerjaanList, statusPerkawinanList] = await Promise.all([
+        prisma.penduduk.groupBy({ by: ["agama"], where: { deletedAt: null } }),
+        prisma.penduduk.groupBy({ by: ["pekerjaan"], where: { deletedAt: null } }),
+        prisma.penduduk.groupBy({ by: ["statusPerkawinan"], where: { deletedAt: null } }),
+      ]);
+      agamaList = agamaList.map(a => a.agama);
+      pekerjaanList = pekerjaanList.map(p => p.pekerjaan);
+      statusPerkawinanList = statusPerkawinanList.map(s => s.statusPerkawinan);
+      filterCache.set("penduduk_filters", { agamaList, pekerjaanList, statusPerkawinanList });
+    }
 
     const totalPages = Math.ceil(total / limit);
 
@@ -300,10 +319,12 @@ app.get("/penduduk", async (req, res) => {
         umurMin: umurMin || "",
         umurMax: umurMax || "",
       },
-      agamaList: agamaList.map((a) => a.agama),
-      pekerjaanList: pekerjaanList.map((p) => p.pekerjaan),
-      statusPerkawinanList: statusPerkawinanList.map((s) => s.statusPerkawinan),
+      agamaList,
+      pekerjaanList,
+      statusPerkawinanList,
       agamaStats,
+      totalLaki,
+      totalPerempuan,
       currentPage: parseInt(page),
       totalPages,
       total,
@@ -321,6 +342,8 @@ app.get("/penduduk", async (req, res) => {
       pekerjaanList: [],
       statusPerkawinanList: [],
       agamaStats: {},
+      totalLaki: 0,
+      totalPerempuan: 0,
       currentPage: 1,
       totalPages: 1,
       total: 0,
