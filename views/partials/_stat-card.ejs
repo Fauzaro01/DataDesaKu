@@ -1,0 +1,17 @@
+<%
+  // Variables: icon, iconBg, iconColor, label, value
+  const ic = typeof icon !== 'undefined' ? icon : 'fa-chart-bar';
+  const ibg = typeof iconBg !== 'undefined' ? iconBg : 'bg-sky-100';
+  const icl = typeof iconColor !== 'undefined' ? iconColor : 'text-sky-600';
+  const lbl = typeof label !== 'undefined' ? label : '';
+  const val = typeof value !== 'undefined' ? value : '0';
+%>
+<div class="stat-card flex items-center gap-3">
+  <div class="w-10 h-10 <%= ibg %> rounded-xl flex items-center justify-center flex-shrink-0">
+    <i class="fas <%= ic %> <%= icl %>"></i>
+  </div>
+  <div>
+    <p class="text-xs text-slate-500"><%= lbl %></p>
+    <p class="text-xl font-bold text-slate-900"><%= val %></p>
+  </div>
+</div>

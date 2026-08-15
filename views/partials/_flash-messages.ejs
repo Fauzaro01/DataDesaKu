@@ -1,0 +1,20 @@
+<% if (typeof messages !== 'undefined' && messages) { %>
+  <% if (messages.error && messages.error.length > 0) { %>
+    <div class="flash-error mb-5 flex items-start gap-3 animate-slide-up" data-flash="error">
+      <i class="fas fa-circle-exclamation text-red-500 mt-0.5"></i>
+      <div class="text-sm"><% messages.error.forEach(e => { %><p><%= e %></p><% }) %></div>
+      <button type="button" class="ml-auto text-red-400 hover:text-red-600" onclick="this.parentElement.remove()">
+        <i class="fas fa-xmark text-sm"></i>
+      </button>
+    </div>
+  <% } %>
+  <% if (messages.success && messages.success.length > 0) { %>
+    <div class="flash-success mb-5 flex items-start gap-3 animate-slide-up" data-flash="success">
+      <i class="fas fa-circle-check text-emerald-500 mt-0.5"></i>
+      <div class="text-sm"><% messages.success.forEach(s => { %><p><%= s %></p><% }) %></div>
+      <button type="button" class="ml-auto text-emerald-400 hover:text-emerald-600" onclick="this.parentElement.remove()">
+        <i class="fas fa-xmark text-sm"></i>
+      </button>
+    </div>
+  <% } %>
+<% } %>
