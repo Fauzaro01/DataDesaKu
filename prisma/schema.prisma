@@ -96,6 +96,10 @@ model Penduduk {
   userId           Int?             @unique
   user             User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
 
+  @@index([deletedAt])
+  @@index([userId])
+  @@index([deletedAt, uidKartu])
+
   @@map("penduduk")
 }
 
@@ -129,6 +133,10 @@ model PengajuanPenduduk {
   
   approvedById     Int?
   approvedBy       User?            @relation("AdminApproval", fields: [approvedById], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([userId])
+  @@index([createdAt])
 
   @@map("pengajuan_penduduk")
 }
@@ -165,6 +173,10 @@ model ActivityLog {
   ipAddress  String?
   userAgent  String?
   createdAt  DateTime @default(now())
+
+  @@index([userId])
+  @@index([tableName])
+  @@index([createdAt])
 
   @@map("activity_logs")
 }
