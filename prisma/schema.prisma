@@ -91,6 +91,7 @@ model Penduduk {
   
   createdAt        DateTime         @default(now())
   updatedAt        DateTime         @updatedAt
+  deletedAt        DateTime?
 
   userId           Int?             @unique
   user             User?            @relation(fields: [userId], references: [id], onDelete: SetNull)

@@ -257,9 +257,9 @@ router.get(
   ensureAdmin,
   async (req, res) => {
     try {
-      // Ambil penduduk yang belum berkartu
+      // Ambil penduduk yang belum berkartu (exclude soft-deleted)
       const pendudukWithoutCard = await prisma.penduduk.findMany({
-        where: { uidKartu: null },
+        where: { uidKartu: null, deletedAt: null },
         select: {
           id: true,
           nama: true,

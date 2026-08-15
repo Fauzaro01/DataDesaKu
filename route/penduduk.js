@@ -90,6 +90,89 @@ router.get("/tambah", ensureAuthenticated, ensureAdmin, (req, res) => {
   });
 });
 
+// Halaman trash (penduduk terhapus)
+router.get("/trash", ensureAuthenticated, ensureAdmin, async (req, res) => {
+  try {
+    const { page = 1 } = req.query;
+    const limit = 10;
+
+    const { penduduk, total, totalPages } = await pendudukService.getDeletedPenduduk({
+      page: parseInt(page),
+      limit,
+    });
+
+    res.render("admin/penduduk/trash", {
+      title: "Penduduk Terhapus - Admin DataDesaKu",
+      user: req.user,
+      penduduk,
+      currentPage: parseInt(page),
+      totalPages,
+      total,
+      messages: req.flash(),
+    });
+  } catch (error) {
+    console.error("Error fetching deleted penduduk:", error);
+    req.flash("error", "Terjadi kesalahan saat memuat data terhapus");
+    res.redirect("/admin/penduduk");
+  }
+});
+
+// Restore penduduk
+router.post("/:id/restore", ensureAuthenticated, ensureAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const restored = await pendudukService.restorePenduduk(id);
+
+    await logActivity({
+      userId: req.user.id,
+      action: "UPDATE",
+      tableName: "penduduk",
+      recordId: id,
+      newValues: { nama: restored.nama, action: "restore" },
+      req,
+    });
+
+    req.flash("success", `Data penduduk ${restored.nama} berhasil dipulihkan`);
+    res.redirect("/admin/penduduk/trash");
+  } catch (error) {
+    console.error("Error restoring penduduk:", error);
+    if (error.isOperational) {
+      req.flash("error", error.message);
+    } else {
+      req.flash("error", "Terjadi kesalahan saat memulihkan data");
+    }
+    res.redirect("/admin/penduduk/trash");
+  }
+});
+
+// Permanent delete
+router.post("/:id/permanent-delete", ensureAuthenticated, ensureAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const deleted = await pendudukService.permanentDeletePenduduk(id);
+
+    await logActivity({
+      userId: req.user.id,
+      action: "DELETE",
+      tableName: "penduduk",
+      recordId: id,
+      oldValues: { nik: deleted.nik, nama: deleted.nama, action: "permanent_delete" },
+      req,
+    });
+
+    req.flash("success", `Data penduduk ${deleted.nama} berhasil dihapus permanen`);
+    res.redirect("/admin/penduduk/trash");
+  } catch (error) {
+    console.error("Error permanently deleting penduduk:", error);
+    if (error.isOperational) {
+      req.flash("error", error.message);
+    } else {
+      req.flash("error", "Terjadi kesalahan saat menghapus data permanen");
+    }
+    res.redirect("/admin/penduduk/trash");
+  }
+});
+
 // Proses tambah penduduk
 router.post("/tambah", ensureAuthenticated, ensureAdmin, pendudukValidation, handleValidationErrors("/admin/penduduk/tambah"), async (req, res) => {
   try {
@@ -201,9 +284,9 @@ router.post(
         uidKartu,
       } = req.body;
 
-      // Get existing penduduk for foto handling
-      const existingPenduduk = await prisma.penduduk.findUnique({
-        where: { id: parseInt(id) },
+      // Get existing penduduk for foto handling (exclude soft-deleted)
+      const existingPenduduk = await prisma.penduduk.findFirst({
+        where: { id: parseInt(id), deletedAt: null },
       });
 
       if (!existingPenduduk) {
@@ -292,7 +375,7 @@ router.post(
         req,
       });
 
-      req.flash("success", `Data penduduk ${penduduk.nama} berhasil dihapus`);
+      req.flash("success", `Data penduduk ${penduduk.nama} berhasil dipindahkan ke sampah`);
       res.redirect("/admin/penduduk");
     } catch (error) {
       console.error("Error deleting penduduk:", error);
