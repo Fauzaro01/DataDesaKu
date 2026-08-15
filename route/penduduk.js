@@ -46,13 +46,21 @@ const uploadFoto = multer({
 // Halaman daftar penduduk
 router.get("/", ensureAuthenticated, ensureAdmin, async (req, res) => {
   try {
-    const { search, page = 1 } = req.query;
+    const { search, page = 1, sort } = req.query;
     const limit = 10;
+
+    // Build sort order
+    let orderBy = { createdAt: "desc" };
+    if (sort === "nama_asc") orderBy = { nama: "asc" };
+    else if (sort === "nama_desc") orderBy = { nama: "desc" };
+    else if (sort === "newest") orderBy = { createdAt: "desc" };
+    else if (sort === "oldest") orderBy = { createdAt: "asc" };
 
     const { penduduk, total, totalPages } = await pendudukService.getAllPenduduk({
       search,
       page: parseInt(page),
       limit,
+      orderBy,
     });
 
     res.render("admin/penduduk/index", {
@@ -60,6 +68,7 @@ router.get("/", ensureAuthenticated, ensureAdmin, async (req, res) => {
       user: req.user,
       penduduk,
       search: search || "",
+      sort: sort || "",
       currentPage: parseInt(page),
       totalPages,
       total,
