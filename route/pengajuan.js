@@ -5,6 +5,7 @@ const crypto = require("crypto");
 const prisma = require("../lib/prisma");
 const { ensureAuthenticated, ensureAdmin } = require("../config/passport");
 const { pengajuanValidation, handleValidationErrors } = require("../middleware/validators");
+const pengajuanService = require("../lib/services/pengajuanService");
 
 const router = express.Router();
 
@@ -50,42 +51,25 @@ const upload = multer({
 // Halaman form pengajuan kependudukan (GET)
 router.get("/", ensureAuthenticated, async (req, res) => {
   try {
-    // Cek apakah user sudah menjadi penduduk
-    const existingPenduduk = await prisma.penduduk.findFirst({
-      where: { userId: req.user.id },
-    });
+    const { canSubmit, reason, pengajuanDitolak } = await pengajuanService.checkCanSubmit(req.user.id);
 
-    if (existingPenduduk) {
-      req.flash("error", "Anda sudah terdaftar sebagai penduduk");
-      return res.redirect("/dashboard");
-    }
-
-    // Ambil pengajuan terakhir user
-    const latestPengajuan = await prisma.pengajuanPenduduk.findFirst({
-      where: { userId: req.user.id },
-      orderBy: { createdAt: "desc" },
-    });
-
-    if (latestPengajuan) {
-      if (latestPengajuan.status === "PENDING") {
-        req.flash(
-          "error",
-          "Anda sudah memiliki pengajuan yang sedang diproses",
-        );
+    if (!canSubmit) {
+      if (reason === "already_penduduk") {
+        req.flash("error", "Anda sudah terdaftar sebagai penduduk");
+        return res.redirect("/dashboard");
+      } else if (reason === "pending_exists") {
+        req.flash("error", "Anda sudah memiliki pengajuan yang sedang diproses");
         return res.redirect("/pengajuan/status");
-      } else if (latestPengajuan.status === "DISETUJUI") {
+      } else if (reason === "already_approved") {
         req.flash("error", "Pengajuan Anda sudah disetujui");
         return res.redirect("/dashboard");
       }
-      // Status DITOLAK: boleh mengajukan kembali
     }
 
     res.render("pengajuan/form", {
       title: "Pengajuan Kependudukan - DataDesaKu",
       user: req.user,
-      // Kirim info pengajuan ditolak agar form bisa menampilkan info
-      pengajuanDitolak:
-        latestPengajuan?.status === "DITOLAK" ? latestPengajuan : null,
+      pengajuanDitolak,
       messages: req.flash(),
     });
   } catch (error) {
@@ -126,74 +110,20 @@ router.post(
         return res.redirect("/pengajuan");
       }
 
-      // Cek apakah NIK sudah digunakan (kecuali oleh pengajuan yang DITOLAK milik user ini)
-      const existingNIK = await prisma.pengajuanPenduduk.findFirst({
-        where: {
-          nik: nik,
-          NOT: {
-            AND: [{ userId: req.user.id }, { status: "DITOLAK" }],
-          },
-        },
-      });
-
-      const existingNIKPenduduk = await prisma.penduduk.findFirst({
-        where: { nik: nik },
-      });
-
-      if (existingNIK || existingNIKPenduduk) {
-        req.flash("error", "NIK sudah terdaftar dalam sistem");
-        return res.redirect("/pengajuan");
-      }
-
-      // Cek pengajuan user yang masih pending
-      const existingUserPengajuan = await prisma.pengajuanPenduduk.findFirst({
-        where: {
-          userId: req.user.id,
-          status: "PENDING",
-        },
-      });
-
-      if (existingUserPengajuan) {
-        req.flash(
-          "error",
-          "Anda sudah memiliki pengajuan yang sedang diproses",
-        );
-        return res.redirect("/pengajuan/status");
-      }
-
-      // Hitung umur dari tanggal lahir
-      const birthDate = new Date(tanggalLahir);
-      const today = new Date();
-      let calculatedAge = today.getFullYear() - birthDate.getFullYear();
-      const monthDiff = today.getMonth() - birthDate.getMonth();
-
-      if (
-        monthDiff < 0 ||
-        (monthDiff === 0 && today.getDate() < birthDate.getDate())
-      ) {
-        calculatedAge--;
-      }
-
-      // Buat pengajuan baru
-      const pengajuan = await prisma.pengajuanPenduduk.create({
-        data: {
-          nik,
-          nama,
-          alamat,
-          umur: calculatedAge,
-          agama,
-          tanggalLahir: new Date(tanggalLahir),
-          jenisKelamin,
-          pekerjaan,
-          statusPerkawinan,
-          tempatLahir,
-          noTelepon: noTelepon || null,
-          namaAyah: namaAyah || null,
-          namaIbu: namaIbu || null,
-          foto: req.file.filename, // Simpan nama file foto
-          userId: req.user.id,
-          status: "PENDING",
-        },
+      await pengajuanService.createPengajuan(req.user.id, {
+        nik,
+        nama,
+        alamat,
+        agama,
+        tanggalLahir,
+        jenisKelamin,
+        pekerjaan,
+        statusPerkawinan,
+        tempatLahir,
+        noTelepon,
+        namaAyah,
+        namaIbu,
+        foto: req.file.filename,
       });
 
       req.flash(
@@ -212,6 +142,8 @@ router.post(
         error.message.includes("File harus berupa gambar")
       ) {
         req.flash("error", error.message);
+      } else if (error.isOperational) {
+        req.flash("error", error.message);
       } else {
         req.flash("error", "Terjadi kesalahan saat mengirim pengajuan");
       }
@@ -223,19 +155,7 @@ router.post(
 // Halaman status pengajuan user
 router.get("/status", ensureAuthenticated, async (req, res) => {
   try {
-    const pengajuan = await prisma.pengajuanPenduduk.findFirst({
-      where: { userId: req.user.id },
-      include: {
-        approvedBy: {
-          select: {
-            nama: true,
-          },
-        },
-      },
-      orderBy: {
-        createdAt: "desc",
-      },
-    });
+    const pengajuan = await pengajuanService.getPengajuanByUserId(req.user.id);
 
     res.render("pengajuan/status", {
       title: "Status Pengajuan - DataDesaKu",
@@ -253,23 +173,7 @@ router.get("/status", ensureAuthenticated, async (req, res) => {
 // Hapus pengajuan yang ditolak
 router.post("/delete", ensureAuthenticated, async (req, res) => {
   try {
-    // Cari pengajuan user yang ditolak
-    const pengajuan = await prisma.pengajuanPenduduk.findFirst({
-      where: {
-        userId: req.user.id,
-        status: "DITOLAK",
-      },
-    });
-
-    if (!pengajuan) {
-      req.flash("error", "Tidak ada pengajuan yang dapat dihapus");
-      return res.redirect("/pengajuan/status");
-    }
-
-    // Hapus pengajuan
-    await prisma.pengajuanPenduduk.delete({
-      where: { id: pengajuan.id },
-    });
+    await pengajuanService.deletePengajuan(req.user.id);
 
     req.flash(
       "success",
@@ -278,7 +182,11 @@ router.post("/delete", ensureAuthenticated, async (req, res) => {
     res.redirect("/dashboard");
   } catch (error) {
     console.error("Error deleting pengajuan:", error);
-    req.flash("error", "Terjadi kesalahan saat menghapus pengajuan");
+    if (error.isOperational) {
+      req.flash("error", error.message);
+    } else {
+      req.flash("error", "Terjadi kesalahan saat menghapus pengajuan");
+    }
     res.redirect("/pengajuan/status");
   }
 });

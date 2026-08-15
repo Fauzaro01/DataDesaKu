@@ -6,12 +6,12 @@ const { logActivity } = require("../lib/activityLog");
 const { infoDesaValidation, handleValidationErrors } = require("../middleware/validators");
 const { ValidationError } = require("../lib/errors");
 const { isPrismaError, handlePrismaError } = require("../middleware/prismaErrorHandler");
+const infoDesaService = require("../lib/services/infoDesaService");
 
 // GET /admin/info-desa - Halaman kelola info desa
 router.get("/", ensureAuthenticated, ensureAdmin, async (req, res) => {
   try {
-    // Ambil info desa (hanya satu record)
-    const infoDesa = await prisma.infoDesa.findFirst();
+    const infoDesa = await infoDesaService.getInfoDesa();
 
     res.render("admin/info-desa", {
       title: "Info Desa - Admin DataDesaKu",
@@ -45,71 +45,32 @@ router.post("/", ensureAuthenticated, ensureAdmin, infoDesaValidation, handleVal
       jumlahDusun,
     } = req.body;
 
-    const existing = await prisma.infoDesa.findFirst();
+    const { infoDesa, action, recordId } = await infoDesaService.upsertInfoDesa({
+      namaDesa,
+      kecamatan,
+      kabupaten,
+      provinsi,
+      kodePos,
+      kepalaDesa,
+      alamatKantor,
+      noTelepon,
+      email,
+      website,
+      deskripsi,
+      luasWilayah,
+      jumlahDusun,
+    });
 
-    if (existing) {
-      // Update jika sudah ada
-      await prisma.infoDesa.update({
-        where: { id: existing.id },
-        data: {
-          namaDesa,
-          kecamatan,
-          kabupaten,
-          provinsi,
-          kodePos: kodePos || null,
-          kepalaDesa,
-          alamatKantor,
-          noTelepon: noTelepon || null,
-          email: email || null,
-          website: website || null,
-          deskripsi: deskripsi || null,
-          luasWilayah: luasWilayah || null,
-          jumlahDusun: jumlahDusun ? parseInt(jumlahDusun) : null,
-        },
-      });
+    await logActivity({
+      userId: req.user.id,
+      action,
+      tableName: "info_desa",
+      recordId,
+      newValues: { namaDesa, kepalaDesa },
+      req,
+    });
 
-      await logActivity({
-        userId: req.user.id,
-        action: "UPDATE",
-        tableName: "info_desa",
-        recordId: existing.id,
-        newValues: { namaDesa, kepalaDesa },
-        req,
-      });
-
-      req.flash("success", "Info desa berhasil diperbarui");
-    } else {
-      // Buat baru jika belum ada
-      const newInfo = await prisma.infoDesa.create({
-        data: {
-          namaDesa,
-          kecamatan,
-          kabupaten,
-          provinsi,
-          kodePos: kodePos || null,
-          kepalaDesa,
-          alamatKantor,
-          noTelepon: noTelepon || null,
-          email: email || null,
-          website: website || null,
-          deskripsi: deskripsi || null,
-          luasWilayah: luasWilayah || null,
-          jumlahDusun: jumlahDusun ? parseInt(jumlahDusun) : null,
-        },
-      });
-
-      await logActivity({
-        userId: req.user.id,
-        action: "CREATE",
-        tableName: "info_desa",
-        recordId: newInfo.id,
-        newValues: { namaDesa, kepalaDesa },
-        req,
-      });
-
-      req.flash("success", "Info desa berhasil disimpan");
-    }
-
+    req.flash("success", action === "CREATE" ? "Info desa berhasil disimpan" : "Info desa berhasil diperbarui");
     res.redirect("/admin/info-desa");
   } catch (error) {
     console.error("Error saving info desa:", error);

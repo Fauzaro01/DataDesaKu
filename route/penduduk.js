@@ -10,6 +10,7 @@ const { logActivity } = require("../lib/activityLog");
 const { pendudukValidation, handleValidationErrors } = require("../middleware/validators");
 const { NotFoundError, ValidationError } = require("../lib/errors");
 const { isPrismaError, handlePrismaError } = require("../middleware/prismaErrorHandler");
+const pendudukService = require("../lib/services/pendudukService");
 
 // Allowed extensions
 const allowedExts = [".jpg", ".jpeg", ".png", ".webp"];
@@ -47,41 +48,12 @@ router.get("/", ensureAuthenticated, ensureAdmin, async (req, res) => {
   try {
     const { search, page = 1 } = req.query;
     const limit = 10;
-    const offset = (page - 1) * limit;
 
-    // Build query conditions
-    const where = search
-      ? {
-          OR: [
-            { nama: { contains: search } },
-            { nik: { contains: search } },
-            { alamat: { contains: search } },
-          ],
-        }
-      : {};
-
-    // Get penduduk dengan pagination
-    const [penduduk, total] = await Promise.all([
-      prisma.penduduk.findMany({
-        where,
-        include: {
-          user: {
-            select: {
-              nama: true,
-              email: true,
-            },
-          },
-        },
-        orderBy: {
-          createdAt: "desc",
-        },
-        skip: offset,
-        take: limit,
-      }),
-      prisma.penduduk.count({ where }),
-    ]);
-
-    const totalPages = Math.ceil(total / limit);
+    const { penduduk, total, totalPages } = await pendudukService.getAllPenduduk({
+      search,
+      page: parseInt(page),
+      limit,
+    });
 
     res.render("admin/penduduk/index", {
       title: "Data Penduduk - Admin DataDesaKu",
@@ -128,45 +100,20 @@ router.post("/tambah", ensureAuthenticated, ensureAdmin, pendudukValidation, han
       uidKartu,
     } = req.body;
 
-    // Cek duplikasi NIK
-    const existingNIK = await prisma.penduduk.findUnique({
-      where: { nik },
-    });
-
-    if (existingNIK) {
-      req.flash("error", "NIK sudah terdaftar");
-      return res.redirect("/admin/penduduk/tambah");
-    }
-
-    // Cek duplikasi UID Kartu jika diisi
-    if (uidKartu) {
-      const existingUID = await prisma.penduduk.findUnique({
-        where: { uidKartu },
-      });
-
-      if (existingUID) {
-        req.flash("error", "UID Kartu sudah digunakan");
-        return res.redirect("/admin/penduduk/tambah");
-      }
-    }
-
-    // Buat data penduduk baru
-    const newPenduduk = await prisma.penduduk.create({
-      data: {
-        nik,
-        nama,
-        alamat,
-        agama,
-        tanggalLahir: new Date(tanggalLahir),
-        jenisKelamin,
-        pekerjaan,
-        statusPerkawinan,
-        tempatLahir,
-        noTelepon: noTelepon || null,
-        namaAyah: namaAyah || null,
-        namaIbu: namaIbu || null,
-        uidKartu: uidKartu || null,
-      },
+    const newPenduduk = await pendudukService.createPenduduk({
+      nik,
+      nama,
+      alamat,
+      agama,
+      tanggalLahir,
+      jenisKelamin,
+      pekerjaan,
+      statusPerkawinan,
+      tempatLahir,
+      noTelepon,
+      namaAyah,
+      namaIbu,
+      uidKartu,
     });
 
     await logActivity({
@@ -182,7 +129,9 @@ router.post("/tambah", ensureAuthenticated, ensureAdmin, pendudukValidation, han
     res.redirect("/admin/penduduk");
   } catch (error) {
     console.error("Error creating penduduk:", error);
-    if (isPrismaError(error)) {
+    if (error.isOperational) {
+      req.flash("error", error.message);
+    } else if (isPrismaError(error)) {
       const appError = handlePrismaError(error);
       req.flash("error", appError.message);
     } else {
@@ -197,14 +146,7 @@ router.get("/:id/edit", ensureAuthenticated, ensureAdmin, async (req, res) => {
   try {
     const { id } = req.params;
 
-    const penduduk = await prisma.penduduk.findUnique({
-      where: { id: parseInt(id) },
-    });
-
-    if (!penduduk) {
-      req.flash("error", "Data penduduk tidak ditemukan");
-      return res.redirect("/admin/penduduk");
-    }
+    const penduduk = await pendudukService.getPendudukById(id);
 
     res.render("admin/penduduk/edit", {
       title: "Edit Penduduk - Admin DataDesaKu",
@@ -214,7 +156,11 @@ router.get("/:id/edit", ensureAuthenticated, ensureAdmin, async (req, res) => {
     });
   } catch (error) {
     console.error("Error loading edit form:", error);
-    req.flash("error", "Terjadi kesalahan saat memuat data");
+    if (error.isOperational) {
+      req.flash("error", error.message);
+    } else {
+      req.flash("error", "Terjadi kesalahan saat memuat data");
+    }
     res.redirect("/admin/penduduk");
   }
 });
@@ -246,7 +192,7 @@ router.post(
         uidKartu,
       } = req.body;
 
-      // Cek apakah penduduk ada
+      // Get existing penduduk for foto handling
       const existingPenduduk = await prisma.penduduk.findUnique({
         where: { id: parseInt(id) },
       });
@@ -256,32 +202,7 @@ router.post(
         return res.redirect("/admin/penduduk");
       }
 
-      // Cek duplikasi NIK (kecuali NIK sendiri)
-      if (nik !== existingPenduduk.nik) {
-        const duplicateNIK = await prisma.penduduk.findUnique({
-          where: { nik },
-        });
-
-        if (duplicateNIK) {
-          req.flash("error", "NIK sudah digunakan oleh penduduk lain");
-          return res.redirect(`/admin/penduduk/${id}/edit`);
-        }
-      }
-
-      // Cek duplikasi UID Kartu (kecuali UID sendiri)
-      if (uidKartu && uidKartu !== existingPenduduk.uidKartu) {
-        const duplicateUID = await prisma.penduduk.findUnique({
-          where: { uidKartu },
-        });
-
-        if (duplicateUID) {
-          req.flash("error", "UID Kartu sudah digunakan oleh penduduk lain");
-          return res.redirect(`/admin/penduduk/${id}/edit`);
-        }
-      }
-
-      // Update data penduduk
-      // Siapkan data foto baru jika ada file yang diupload
+      // Handle foto update
       let newFoto = existingPenduduk.foto;
       if (req.file) {
         // Hapus foto lama jika ada
@@ -298,24 +219,21 @@ router.post(
         newFoto = req.file.filename;
       }
 
-      await prisma.penduduk.update({
-        where: { id: parseInt(id) },
-        data: {
-          nik,
-          nama,
-          alamat,
-          agama,
-          tanggalLahir: new Date(tanggalLahir),
-          jenisKelamin,
-          pekerjaan,
-          statusPerkawinan,
-          tempatLahir,
-          noTelepon: noTelepon || null,
-          namaAyah: namaAyah || null,
-          namaIbu: namaIbu || null,
-          uidKartu: uidKartu || null,
-          foto: newFoto,
-        },
+      const { updatedPenduduk, existingPenduduk: oldPenduduk } = await pendudukService.updatePenduduk(id, {
+        nik,
+        nama,
+        alamat,
+        agama,
+        tanggalLahir,
+        jenisKelamin,
+        pekerjaan,
+        statusPerkawinan,
+        tempatLahir,
+        noTelepon,
+        namaAyah,
+        namaIbu,
+        uidKartu,
+        foto: newFoto,
       });
 
       await logActivity({
@@ -323,7 +241,7 @@ router.post(
         action: "UPDATE",
         tableName: "penduduk",
         recordId: id,
-        oldValues: { nik: existingPenduduk.nik, nama: existingPenduduk.nama },
+        oldValues: { nik: oldPenduduk.nik, nama: oldPenduduk.nama },
         newValues: { nik, nama },
         req,
       });
@@ -332,7 +250,9 @@ router.post(
       res.redirect("/admin/penduduk");
     } catch (error) {
       console.error("Error updating penduduk:", error);
-      if (isPrismaError(error)) {
+      if (error.isOperational) {
+        req.flash("error", error.message);
+      } else if (isPrismaError(error)) {
         const appError = handlePrismaError(error);
         req.flash("error", appError.message);
       } else {
@@ -352,19 +272,7 @@ router.post(
     try {
       const { id } = req.params;
 
-      const penduduk = await prisma.penduduk.findUnique({
-        where: { id: parseInt(id) },
-      });
-
-      if (!penduduk) {
-        req.flash("error", "Data penduduk tidak ditemukan");
-        return res.redirect("/admin/penduduk");
-      }
-
-      // Hapus data penduduk
-      await prisma.penduduk.delete({
-        where: { id: parseInt(id) },
-      });
+      const penduduk = await pendudukService.deletePenduduk(id);
 
       await logActivity({
         userId: req.user.id,
@@ -379,7 +287,11 @@ router.post(
       res.redirect("/admin/penduduk");
     } catch (error) {
       console.error("Error deleting penduduk:", error);
-      req.flash("error", "Terjadi kesalahan saat menghapus data");
+      if (error.isOperational) {
+        req.flash("error", error.message);
+      } else {
+        req.flash("error", "Terjadi kesalahan saat menghapus data");
+      }
       res.redirect("/admin/penduduk");
     }
   },
@@ -390,23 +302,7 @@ router.get("/:id", ensureAuthenticated, ensureAdmin, async (req, res) => {
   try {
     const { id } = req.params;
 
-    const penduduk = await prisma.penduduk.findUnique({
-      where: { id: parseInt(id) },
-      include: {
-        user: {
-          select: {
-            nama: true,
-            email: true,
-            createdAt: true,
-          },
-        },
-      },
-    });
-
-    if (!penduduk) {
-      req.flash("error", "Data penduduk tidak ditemukan");
-      return res.redirect("/admin/penduduk");
-    }
+    const penduduk = await pendudukService.getPendudukById(id, { includeUser: true });
 
     res.render("admin/penduduk/detail", {
       title: `Detail ${penduduk.nama} - Admin DataDesaKu`,
@@ -416,7 +312,11 @@ router.get("/:id", ensureAuthenticated, ensureAdmin, async (req, res) => {
     });
   } catch (error) {
     console.error("Error loading penduduk detail:", error);
-    req.flash("error", "Terjadi kesalahan saat memuat data");
+    if (error.isOperational) {
+      req.flash("error", error.message);
+    } else {
+      req.flash("error", "Terjadi kesalahan saat memuat data");
+    }
     res.redirect("/admin/penduduk");
   }
 });

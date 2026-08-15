@@ -5,6 +5,7 @@ const { apiKeyAuth } = require("../middleware/apiKeyAuth");
 const { apiLimiter, iotScanLimiter } = require("../middleware/rateLimiter");
 const { ValidationError, NotFoundError } = require("../lib/errors");
 const { scanKartuValidation, assignKartuValidation } = require("../middleware/validators");
+const kartuService = require("../lib/services/kartuService");
 const router = express.Router();
 const cache = new NodeCache({ stdTTL: 300 });
 
@@ -41,36 +42,7 @@ router.get("/kartu", async (req, res, next) => {
       });
     }
 
-    const pendudukData = await prisma.penduduk.findMany({
-      select: {
-        id: true,
-        nama: true,
-        nik: true,
-        uidKartu: true,
-        foto: true,
-        createdAt: true,
-        updatedAt: true,
-      },
-      orderBy: [{ uidKartu: { sort: "desc", nulls: "last" } }, { nama: "asc" }],
-    });
-
-    // Separate data into categories
-    const withCard = pendudukData.filter((p) => p.uidKartu);
-    const withoutCard = pendudukData.filter((p) => !p.uidKartu);
-
-    const result = {
-      summary: {
-        total: pendudukData.length,
-        withCard: withCard.length,
-        withoutCard: withoutCard.length,
-        percentage:
-          pendudukData.length > 0
-            ? Math.round((withCard.length / pendudukData.length) * 100)
-            : 0,
-      },
-      withCard,
-      withoutCard,
-    };
+    const result = await kartuService.getAllKartuData();
 
     // Cache the result
     cache.set(cacheKey, result);
@@ -91,46 +63,17 @@ router.post("/kartu/scan", iotScanLimiter, apiKeyAuth, scanKartuValidation, hand
   try {
     const { uid_kartu, device_id, timestamp } = req.body;
 
-    // Check if UID already exists
-    const existingCard = await prisma.penduduk.findFirst({
-      where: { uidKartu: uid_kartu },
-      select: {
-        id: true,
-        nama: true,
-        nik: true,
-        foto: true,
-        tempatLahir: true,
-        tanggalLahir: true,
-        jenisKelamin: true,
-        uidKartu: true,
-      },
-    });
-
-    // Get Socket.IO instance
     const io = req.app.get("io");
 
-    if (existingCard) {
-      // Log scan activity
-      console.log(
-        `[KARTU SCAN] UID ${uid_kartu} sudah terdaftar untuk ${existingCard.nama}`,
-      );
+    const { status, penduduk } = await kartuService.processScan(
+      uid_kartu,
+      device_id,
+      io,
+      cache,
+      timestamp,
+    );
 
-      // Emit WebSocket event untuk kartu terdaftar
-      io.to("admin-scan").emit("card-scanned", {
-        success: true,
-        status: "registered",
-        uid_kartu,
-        penduduk: existingCard,
-        scanned_at: new Date().toISOString(),
-        device_id: device_id || "unknown",
-      });
-
-      io.to("admin-kartu").emit("card-registered-scan", {
-        uid_kartu,
-        penduduk: existingCard,
-        scanned_at: new Date().toISOString(),
-      });
-
+    if (status === "registered") {
       return res.json({
         success: true,
         message: "Kartu sudah terdaftar",
@@ -138,47 +81,16 @@ router.post("/kartu/scan", iotScanLimiter, apiKeyAuth, scanKartuValidation, hand
           uid_kartu,
           status: "registered",
           penduduk: {
-            id: existingCard.id,
-            nama: existingCard.nama,
-            nik: existingCard.nik,
+            id: penduduk.id,
+            nama: penduduk.nama,
+            nik: penduduk.nik,
           },
         },
         code: "ALREADY_REGISTERED",
       });
     }
 
-    // Log new card scan
-    console.log(
-      `[KARTU SCAN] UID baru terdeteksi: ${uid_kartu} dari device: ${device_id || "unknown"}`,
-    );
-
-    // Store in temporary cache for admin to assign
-    const tempData = {
-      uid_kartu,
-      device_id: device_id || null,
-      timestamp: timestamp || new Date().toISOString(),
-      scanned_at: new Date().toISOString(),
-    };
-
-    // Cache with expiration (30 minutes)
-    cache.set(`pending_card_${uid_kartu}`, tempData, 1800);
-
-    // Emit WebSocket event untuk kartu belum terdaftar
-    io.to("admin-scan").emit("card-scanned", {
-      success: true,
-      status: "pending",
-      uid_kartu,
-      penduduk: null,
-      scanned_at: new Date().toISOString(),
-      device_id: device_id || "unknown",
-    });
-
-    io.to("admin-kartu").emit("card-pending-scan", {
-      uid_kartu,
-      scanned_at: new Date().toISOString(),
-      device_id: device_id || "unknown",
-    });
-
+    // Pending
     res.json({
       success: true,
       message: "Kartu baru terdeteksi, menunggu pendaftaran",
@@ -197,22 +109,7 @@ router.post("/kartu/scan", iotScanLimiter, apiKeyAuth, scanKartuValidation, hand
 // GET /api/kartu/pending - Mendapatkan kartu yang belum didaftarkan
 router.get("/kartu/pending", async (req, res, next) => {
   try {
-    const cacheKeys = cache.keys();
-    const pendingCards = [];
-
-    for (const key of cacheKeys) {
-      if (key.startsWith("pending_card_")) {
-        const cardData = cache.get(key);
-        if (cardData) {
-          pendingCards.push(cardData);
-        }
-      }
-    }
-
-    // Sort by scan time (newest first)
-    pendingCards.sort(
-      (a, b) => new Date(b.scanned_at) - new Date(a.scanned_at),
-    );
+    const pendingCards = await kartuService.getPendingCards(cache);
 
     res.json({
       success: true,
@@ -229,39 +126,7 @@ router.post("/kartu/assign", apiKeyAuth, assignKartuValidation, handleApiValidat
   try {
     const { uid_kartu, penduduk_id } = req.body;
 
-    // Check if UID already assigned
-    const existingCard = await prisma.penduduk.findFirst({
-      where: { uidKartu: uid_kartu },
-    });
-
-    if (existingCard) {
-      throw new ValidationError("UID kartu sudah terdaftar");
-    }
-
-    // Check if penduduk exists and doesn't have card
-    const penduduk = await prisma.penduduk.findUnique({
-      where: { id: parseInt(penduduk_id) },
-    });
-
-    if (!penduduk) {
-      throw new NotFoundError("Penduduk tidak ditemukan");
-    }
-
-    if (penduduk.uidKartu) {
-      throw new ValidationError("Penduduk sudah memiliki kartu");
-    }
-
-    // Assign card to penduduk
-    const updatedPenduduk = await prisma.penduduk.update({
-      where: { id: parseInt(penduduk_id) },
-      data: { uidKartu: uid_kartu },
-    });
-
-    // Remove from pending cache
-    cache.del(`pending_card_${uid_kartu}`);
-
-    // Clear kartu data cache to refresh
-    cache.del("all_kartu_data");
+    const updatedPenduduk = await kartuService.assignKartuApi(uid_kartu, penduduk_id, cache);
 
     console.log(
       `[KARTU ASSIGN] UID ${uid_kartu} berhasil didaftarkan untuk ${updatedPenduduk.nama}`,
@@ -300,36 +165,18 @@ router.delete("/kartu/unassign/:pendudukId", apiKeyAuth, async (req, res, next) 
   try {
     const { pendudukId } = req.params;
 
-    const penduduk = await prisma.penduduk.findUnique({
-      where: { id: parseInt(pendudukId) },
-    });
-
-    if (!penduduk) {
-      throw new NotFoundError("Penduduk tidak ditemukan");
-    }
-
-    if (!penduduk.uidKartu) {
-      throw new ValidationError("Penduduk tidak memiliki kartu");
-    }
-
-    const updatedPenduduk = await prisma.penduduk.update({
-      where: { id: parseInt(pendudukId) },
-      data: { uidKartu: null },
-    });
-
-    // Clear cache
-    cache.del("all_kartu_data");
+    const { penduduk, removedUid } = await kartuService.unassignKartu(pendudukId, cache);
 
     console.log(
-      `[KARTU UNASSIGN] Kartu ${penduduk.uidKartu} dihapus dari ${penduduk.nama}`,
+      `[KARTU UNASSIGN] Kartu ${removedUid} dihapus dari ${penduduk.nama}`,
     );
 
     res.json({
       success: true,
       message: "Kartu berhasil dihapus",
       data: {
-        penduduk: updatedPenduduk.nama,
-        removed_uid: penduduk.uidKartu,
+        penduduk: penduduk.nama,
+        removed_uid: removedUid,
       },
     });
   } catch (error) {
@@ -351,25 +198,7 @@ router.get("/kartu/stats", async (req, res, next) => {
       });
     }
 
-    const totalPenduduk = await prisma.penduduk.count();
-    const pendudukWithCard = await prisma.penduduk.count({
-      where: { uidKartu: { not: null } },
-    });
-
-    const pendingCount = cache
-      .keys()
-      .filter((key) => key.startsWith("pending_card_")).length;
-
-    const stats = {
-      total_penduduk: totalPenduduk,
-      dengan_kartu: pendudukWithCard,
-      tanpa_kartu: totalPenduduk - pendudukWithCard,
-      pending_registration: pendingCount,
-      percentage_covered:
-        totalPenduduk > 0
-          ? Math.round((pendudukWithCard / totalPenduduk) * 100)
-          : 0,
-    };
+    const stats = await kartuService.getKartuStats(cache);
 
     cache.set(cacheKey, stats, 60); // Cache for 1 minute
 
