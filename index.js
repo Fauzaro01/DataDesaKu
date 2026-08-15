@@ -76,8 +76,10 @@ const pendudukRoutes = require('./route/penduduk');
 const apiRoutes = require('./route/api');
 const infoDesaRoutes = require('./route/infoDesa');
 const exportRoutes = require('./route/export');
+const swaggerRoutes = require('./route/swagger');
 
 app.use('/auth', authRoutes);
+app.use('/api-docs', swaggerRoutes);
 app.use('/api', apiRoutes);
 app.use('/admin', adminRoutes);
 app.use('/admin/penduduk', pendudukRoutes);
