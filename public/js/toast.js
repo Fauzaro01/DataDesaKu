@@ -62,4 +62,35 @@
   } else {
     initToasts();
   }
+
+  // Form loading state helper
+  window.setFormLoading = function(form, isLoading) {
+    const submitBtn = form.querySelector('button[type="submit"]');
+    if (!submitBtn) return;
+
+    if (isLoading) {
+      submitBtn.disabled = true;
+      submitBtn.dataset.originalHtml = submitBtn.innerHTML;
+      submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Memproses...';
+      submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
+    } else {
+      submitBtn.disabled = false;
+      if (submitBtn.dataset.originalHtml) {
+        submitBtn.innerHTML = submitBtn.dataset.originalHtml;
+        delete submitBtn.dataset.originalHtml;
+      }
+      submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+    }
+  };
+
+  // Auto-attach loading state to all forms with data-loading attribute
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('form[data-loading]').forEach(form => {
+      form.addEventListener('submit', function(e) {
+        // Don't show loading if form validation failed
+        if (e.defaultPrevented) return;
+        window.setFormLoading(this, true);
+      });
+    });
+  });
 })();

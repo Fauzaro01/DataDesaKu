@@ -2,6 +2,8 @@ const passport = require("passport");
 const LocalStrategy = require("passport-local").Strategy;
 const bcrypt = require("bcryptjs");
 const prisma = require("../lib/prisma");
+const { AuthError } = require("../lib/errors");
+const { updateLastLogin } = require("../lib/services/userService");
 
 // Serialize user untuk session
 passport.serializeUser((user, done) => {
@@ -43,24 +45,21 @@ passport.use(
         });
 
         if (!user) {
-          return done(null, false, { message: "Email tidak ditemukan" });
+          return done(new AuthError("Email tidak ditemukan", 401, "USER_NOT_FOUND"));
         }
 
         if (!user.isActive) {
-          return done(null, false, { message: "Akun tidak aktif" });
+          return done(new AuthError("Akun tidak aktif", 403, "ACCOUNT_INACTIVE"));
         }
 
         // Verifikasi password
         const isValidPassword = await bcrypt.compare(password, user.password);
         if (!isValidPassword) {
-          return done(null, false, { message: "Password salah" });
+          return done(new AuthError("Password salah", 401, "INVALID_PASSWORD"));
         }
 
         // Update last login
-        await prisma.user.update({
-          where: { id: user.id },
-          data: { lastLogin: new Date() },
-        });
+        await updateLastLogin(user.id);
 
         return done(null, {
           id: user.id,

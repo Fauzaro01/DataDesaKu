@@ -43,7 +43,7 @@
             </div>
         </div>
 
-        <form action="/pengajuan" method="POST" enctype="multipart/form-data" id="pengajuanForm">
+        <form action="/pengajuan" method="POST" enctype="multipart/form-data" id="pengajuanForm" data-loading>
             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <!-- Step 1: Data Diri -->
             <div id="step1" class="space-y-6">

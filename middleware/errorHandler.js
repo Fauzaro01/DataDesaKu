@@ -1,4 +1,4 @@
-const { AppError } = require('../lib/errors');
+const { AppError, AuthError } = require('../lib/errors');
 const { isPrismaError, handlePrismaError } = require('./prismaErrorHandler');
 
 const errorHandler = (err, req, res, next) => {
@@ -34,6 +34,12 @@ const errorHandler = (err, req, res, next) => {
       code,
       ...(process.env.NODE_ENV !== 'production' && { stack: err.stack }),
     });
+  }
+
+  // Handle AuthError - redirect to login with flash
+  if (err instanceof AuthError) {
+    req.flash('error', message);
+    return res.redirect('/auth/login');
   }
 
   // If request expects HTML, render error page or redirect with flash

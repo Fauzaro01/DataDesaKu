@@ -43,7 +43,7 @@
 
         <!-- Form -->
         <div class="card p-6">
-            <form action="/admin/kartu/daftar/<%= penduduk.id %>" method="POST">
+            <form action="/admin/kartu/daftar/<%= penduduk.id %>" method="POST" data-loading>
                 <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                 <label class="block text-sm font-semibold text-slate-700 mb-2">UID Kartu RFID</label>
                 <div class="relative mb-2">

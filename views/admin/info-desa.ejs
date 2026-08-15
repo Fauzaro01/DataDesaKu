@@ -38,7 +38,7 @@
         <h1 class="text-2xl font-bold text-slate-900 mb-1">Informasi Desa</h1>
         <p class="text-sm text-slate-500 mb-8">Kelola profil dan informasi desa</p>
 
-        <form action="/admin/info-desa" method="POST" class="space-y-6">
+        <form action="/admin/info-desa" method="POST" class="space-y-6" data-loading>
             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <!-- Info Utama -->
             <div class="card p-6">
