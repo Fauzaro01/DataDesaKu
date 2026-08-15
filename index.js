@@ -82,8 +82,36 @@ app.use("/pengajuan", pengajuanRoutes);
 const { ensureAuthenticated, ensureAdmin } = require("./config/passport");
 
 // Home page
-app.get("/", (req, res) => {
-  res.render("index");
+app.get("/", async (req, res) => {
+  try {
+    const totalPenduduk = await prisma.penduduk.count();
+    const infoDesa = await prisma.infoDesa.findFirst();
+    res.render("index", {
+      totalPenduduk,
+      infoDesa,
+    });
+  } catch (error) {
+    res.render("index", { totalPenduduk: 0, infoDesa: null });
+  }
+});
+
+// Tentang Desa page
+app.get("/tentang-desa", async (req, res) => {
+  try {
+    const infoDesa = await prisma.infoDesa.findFirst();
+    res.render("tentang-desa", {
+      title: "Tentang Desa - DataDesaKu",
+      user: req.user || null,
+      infoDesa,
+    });
+  } catch (error) {
+    console.error("Error loading tentang desa:", error);
+    res.render("tentang-desa", {
+      title: "Tentang Desa - DataDesaKu",
+      user: req.user || null,
+      infoDesa: null,
+    });
+  }
 });
 
 // Dashboard untuk user biasa
@@ -168,7 +196,7 @@ app.get("/admin", ensureAdmin, async (req, res) => {
 
 app.get("/penduduk", async (req, res) => {
   try {
-    const { search, page = 1, agama, jenisKelamin, pekerjaan } = req.query;
+    const { search, page = 1, agama, jenisKelamin, pekerjaan, statusPerkawinan, sort, umurMin, umurMax } = req.query;
     const limit = 12; // Menampilkan dalam bentuk card grid
     const offset = (page - 1) * limit;
 
@@ -194,6 +222,25 @@ app.get("/penduduk", async (req, res) => {
     if (pekerjaan && pekerjaan !== "all") {
       where.pekerjaan = { contains: pekerjaan };
     }
+    if (statusPerkawinan && statusPerkawinan !== "all") {
+      where.statusPerkawinan = statusPerkawinan;
+    }
+
+    // Age range filter
+    if (umurMin || umurMax) {
+      const now = new Date();
+      const maxDate = umurMin ? new Date(now.getFullYear() - parseInt(umurMin), now.getMonth(), now.getDate()) : undefined;
+      const minDate = umurMax ? new Date(now.getFullYear() - parseInt(umurMax) - 1, now.getMonth(), now.getDate() + 1) : undefined;
+      where.tanggalLahir = {};
+      if (maxDate) where.tanggalLahir.lte = maxDate;
+      if (minDate) where.tanggalLahir.gte = minDate;
+    }
+
+    // Sort order
+    let orderBy = { nama: "asc" };
+    if (sort === "nama_desc") orderBy = { nama: "desc" };
+    else if (sort === "newest") orderBy = { createdAt: "desc" };
+    else if (sort === "oldest") orderBy = { createdAt: "asc" };
 
     // Get data penduduk dengan informasi terbatas (tanpa data sensitif)
     const [penduduk, total] = await Promise.all([
@@ -210,9 +257,7 @@ app.get("/penduduk", async (req, res) => {
           // Data keluarga dan nomor telepon disembunyikan
           createdAt: true,
         },
-        orderBy: {
-          nama: "asc", // Urutkan berdasarkan nama A-Z
-        },
+        orderBy,
         skip: offset,
         take: limit,
       }),
@@ -231,9 +276,10 @@ app.get("/penduduk", async (req, res) => {
     }, {});
 
     // Get unique values untuk filter
-    const [agamaList, pekerjaanList] = await Promise.all([
+    const [agamaList, pekerjaanList, statusPerkawinanList] = await Promise.all([
       prisma.penduduk.groupBy({ by: ["agama"] }),
       prisma.penduduk.groupBy({ by: ["pekerjaan"] }),
+      prisma.penduduk.groupBy({ by: ["statusPerkawinan"] }),
     ]);
 
     const totalPages = Math.ceil(total / limit);
@@ -247,9 +293,14 @@ app.get("/penduduk", async (req, res) => {
         agama: agama || "all",
         jenisKelamin: jenisKelamin || "all",
         pekerjaan: pekerjaan || "all",
+        statusPerkawinan: statusPerkawinan || "all",
+        sort: sort || "",
+        umurMin: umurMin || "",
+        umurMax: umurMax || "",
       },
       agamaList: agamaList.map((a) => a.agama),
       pekerjaanList: pekerjaanList.map((p) => p.pekerjaan),
+      statusPerkawinanList: statusPerkawinanList.map((s) => s.statusPerkawinan),
       agamaStats,
       currentPage: parseInt(page),
       totalPages,
@@ -263,9 +314,10 @@ app.get("/penduduk", async (req, res) => {
       user: req.user || null,
       penduduk: [],
       search: "",
-      filters: { agama: "all", jenisKelamin: "all", pekerjaan: "all" },
+      filters: { agama: "all", jenisKelamin: "all", pekerjaan: "all", statusPerkawinan: "all", sort: "", umurMin: "", umurMax: "" },
       agamaList: [],
       pekerjaanList: [],
+      statusPerkawinanList: [],
       agamaStats: {},
       currentPage: 1,
       totalPages: 1,
