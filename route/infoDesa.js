@@ -6,9 +6,10 @@ const { logActivity } = require('../lib/activityLog');
 const { infoDesaValidation, handleValidationErrors } = require('../middleware/validators');
 const { isPrismaError, handlePrismaError } = require('../middleware/prismaErrorHandler');
 const infoDesaService = require('../lib/services/infoDesaService');
+const { userLimiter } = require('../middleware/rateLimiter');
 
 // GET /admin/info-desa - Halaman kelola info desa
-router.get('/', ensureAuthenticated, ensureAdmin, async (req, res) => {
+router.get('/', ensureAuthenticated, ensureAdmin, userLimiter, async (req, res) => {
   try {
     const infoDesa = await infoDesaService.getInfoDesa();
 
@@ -26,7 +27,7 @@ router.get('/', ensureAuthenticated, ensureAdmin, async (req, res) => {
 });
 
 // POST /admin/info-desa - Simpan / Update info desa
-router.post('/', ensureAuthenticated, ensureAdmin, infoDesaValidation, handleValidationErrors('/admin/info-desa'), async (req, res) => {
+router.post('/', ensureAuthenticated, ensureAdmin, userLimiter, infoDesaValidation, handleValidationErrors('/admin/info-desa'), async (req, res) => {
   try {
     const {
       namaDesa,

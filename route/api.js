@@ -1,23 +1,23 @@
-const express = require("express");
-const NodeCache = require("node-cache");
-const prisma = require("../lib/prisma");
-const { apiKeyAuth } = require("../middleware/apiKeyAuth");
-const { apiLimiter, iotScanLimiter } = require("../middleware/rateLimiter");
-const { ValidationError, NotFoundError } = require("../lib/errors");
-const { scanKartuValidation, assignKartuValidation } = require("../middleware/validators");
-const kartuService = require("../lib/services/kartuService");
+const express = require('express');
+const NodeCache = require('node-cache');
+const prisma = require('../lib/prisma');
+const { apiKeyAuth } = require('../middleware/apiKeyAuth');
+const { apiLimiter, iotScanLimiter } = require('../middleware/rateLimiter');
+const { ValidationError, NotFoundError } = require('../lib/errors');
+const { scanKartuValidation, assignKartuValidation } = require('../middleware/validators');
+const kartuService = require('../lib/services/kartuService');
 const router = express.Router();
 const cache = new NodeCache({ stdTTL: 300 });
 
 // API validation error handler (returns JSON instead of flash+redirect)
 const handleApiValidationErrors = (req, res, next) => {
-  const { validationResult } = require("express-validator");
+  const { validationResult } = require('express-validator');
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({
       success: false,
-      message: errors.array().map(e => e.msg).join(", "),
-      code: "VALIDATION_ERROR",
+      message: errors.array().map(e => e.msg).join(', '),
+      code: 'VALIDATION_ERROR',
       errors: errors.array(),
     });
   }
@@ -28,17 +28,17 @@ const handleApiValidationErrors = (req, res, next) => {
 router.use(apiLimiter);
 
 // GET /api/kartu - Mendapatkan semua data kartu
-router.get("/kartu", async (req, res, next) => {
+router.get('/kartu', async (req, res, next) => {
   try {
     // Check cache first
-    const cacheKey = "all_kartu_data";
+    const cacheKey = 'all_kartu_data';
     const cachedData = cache.get(cacheKey);
 
     if (cachedData) {
       return res.json({
         success: true,
         data: cachedData,
-        source: "cache",
+        source: 'cache',
       });
     }
 
@@ -50,7 +50,7 @@ router.get("/kartu", async (req, res, next) => {
     res.json({
       success: true,
       data: result,
-      source: "database",
+      source: 'database',
     });
   } catch (error) {
     next(error);
@@ -59,11 +59,11 @@ router.get("/kartu", async (req, res, next) => {
 
 // POST /api/kartu/scan - Endpoint untuk scan kartu dari IoT device
 // Dilindungi API Key agar hanya device terdaftar yang bisa mengakses
-router.post("/kartu/scan", iotScanLimiter, apiKeyAuth, scanKartuValidation, handleApiValidationErrors, async (req, res, next) => {
+router.post('/kartu/scan', iotScanLimiter, apiKeyAuth, scanKartuValidation, handleApiValidationErrors, async (req, res, next) => {
   try {
     const { uid_kartu, device_id, timestamp } = req.body;
 
-    const io = req.app.get("io");
+    const io = req.app.get('io');
 
     const { status, penduduk } = await kartuService.processScan(
       uid_kartu,
@@ -73,33 +73,33 @@ router.post("/kartu/scan", iotScanLimiter, apiKeyAuth, scanKartuValidation, hand
       timestamp,
     );
 
-    if (status === "registered") {
+    if (status === 'registered') {
       return res.json({
         success: true,
-        message: "Kartu sudah terdaftar",
+        message: 'Kartu sudah terdaftar',
         data: {
           uid_kartu,
-          status: "registered",
+          status: 'registered',
           penduduk: {
             id: penduduk.id,
             nama: penduduk.nama,
             nik: penduduk.nik,
           },
         },
-        code: "ALREADY_REGISTERED",
+        code: 'ALREADY_REGISTERED',
       });
     }
 
     // Pending
     res.json({
       success: true,
-      message: "Kartu baru terdeteksi, menunggu pendaftaran",
+      message: 'Kartu baru terdeteksi, menunggu pendaftaran',
       data: {
         uid_kartu,
-        status: "pending",
+        status: 'pending',
         expires_at: new Date(Date.now() + 1800000).toISOString(), // 30 minutes
       },
-      code: "PENDING_REGISTRATION",
+      code: 'PENDING_REGISTRATION',
     });
   } catch (error) {
     next(error);
@@ -107,7 +107,7 @@ router.post("/kartu/scan", iotScanLimiter, apiKeyAuth, scanKartuValidation, hand
 });
 
 // GET /api/kartu/pending - Mendapatkan kartu yang belum didaftarkan
-router.get("/kartu/pending", async (req, res, next) => {
+router.get('/kartu/pending', async (req, res, next) => {
   try {
     const pendingCards = await kartuService.getPendingCards(cache);
 
@@ -122,7 +122,7 @@ router.get("/kartu/pending", async (req, res, next) => {
 });
 
 // POST /api/kartu/assign - Mendaftarkan UID kartu ke penduduk
-router.post("/kartu/assign", apiKeyAuth, assignKartuValidation, handleApiValidationErrors, async (req, res, next) => {
+router.post('/kartu/assign', apiKeyAuth, assignKartuValidation, handleApiValidationErrors, async (req, res, next) => {
   try {
     const { uid_kartu, penduduk_id } = req.body;
 
@@ -133,8 +133,8 @@ router.post("/kartu/assign", apiKeyAuth, assignKartuValidation, handleApiValidat
     );
 
     // Emit WebSocket event untuk update real-time
-    const io = req.app.get("io");
-    io.to("admin-kartu").emit("card-assigned", {
+    const io = req.app.get('io');
+    io.to('admin-kartu').emit('card-assigned', {
       uid_kartu,
       penduduk: {
         id: updatedPenduduk.id,
@@ -145,7 +145,7 @@ router.post("/kartu/assign", apiKeyAuth, assignKartuValidation, handleApiValidat
 
     res.json({
       success: true,
-      message: "Kartu berhasil didaftarkan",
+      message: 'Kartu berhasil didaftarkan',
       data: {
         uid_kartu,
         penduduk: {
@@ -161,7 +161,7 @@ router.post("/kartu/assign", apiKeyAuth, assignKartuValidation, handleApiValidat
 });
 
 // DELETE /api/kartu/unassign/:pendudukId - Hapus kartu dari penduduk
-router.delete("/kartu/unassign/:pendudukId", apiKeyAuth, async (req, res, next) => {
+router.delete('/kartu/unassign/:pendudukId', apiKeyAuth, async (req, res, next) => {
   try {
     const { pendudukId } = req.params;
 
@@ -173,7 +173,7 @@ router.delete("/kartu/unassign/:pendudukId", apiKeyAuth, async (req, res, next) 
 
     res.json({
       success: true,
-      message: "Kartu berhasil dihapus",
+      message: 'Kartu berhasil dihapus',
       data: {
         penduduk: penduduk.nama,
         removed_uid: removedUid,
@@ -185,16 +185,16 @@ router.delete("/kartu/unassign/:pendudukId", apiKeyAuth, async (req, res, next) 
 });
 
 // GET /api/kartu/stats - Statistik kartu
-router.get("/kartu/stats", async (req, res, next) => {
+router.get('/kartu/stats', async (req, res, next) => {
   try {
-    const cacheKey = "kartu_stats";
+    const cacheKey = 'kartu_stats';
     const cachedStats = cache.get(cacheKey);
 
     if (cachedStats) {
       return res.json({
         success: true,
         data: cachedStats,
-        source: "cache",
+        source: 'cache',
       });
     }
 
@@ -205,7 +205,7 @@ router.get("/kartu/stats", async (req, res, next) => {
     res.json({
       success: true,
       data: stats,
-      source: "database",
+      source: 'database',
     });
   } catch (error) {
     next(error);

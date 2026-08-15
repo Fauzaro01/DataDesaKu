@@ -1,12 +1,14 @@
 const express = require('express');
 const { ensureAuthenticated, ensureAdmin } = require('../config/passport');
 const dashboardService = require('../lib/services/dashboardService');
+const { userLimiter } = require('../middleware/rateLimiter');
 
 const router = express.Router();
 
 // All routes require authentication
 router.use(ensureAuthenticated);
 router.use(ensureAdmin);
+router.use(userLimiter);
 
 // Get all dashboard statistics
 router.get('/stats', async (req, res, next) => {

@@ -4,7 +4,7 @@ const {
   ensureGuest,
   ensureAuthenticated,
 } = require('../config/passport');
-const { authLimiter } = require('../middleware/rateLimiter');
+const { authLimiter, userLimiter } = require('../middleware/rateLimiter');
 const {
   registerValidation,
   loginValidation,
@@ -186,7 +186,7 @@ router.post('/reset-password/:token', authLimiter, ensureGuest, resetPasswordVal
 });
 
 // Edit Profil (POST) - ganti nama & email
-router.post('/profile/edit', ensureAuthenticated, profileEditValidation, handleValidationErrors('/profile'), async (req, res) => {
+router.post('/profile/edit', ensureAuthenticated, userLimiter, profileEditValidation, handleValidationErrors('/profile'), async (req, res) => {
   try {
     const { nama, email } = req.body;
 
@@ -209,6 +209,7 @@ router.post('/profile/edit', ensureAuthenticated, profileEditValidation, handleV
 router.post(
   '/profile/change-password',
   ensureAuthenticated,
+  userLimiter,
   changePasswordValidation,
   handleValidationErrors('/profile'),
   async (req, res) => {

@@ -10,6 +10,9 @@ const { NotFoundError, ValidationError } = require('../lib/errors');
 const { isPrismaError, handlePrismaError } = require('../middleware/prismaErrorHandler');
 const pendudukService = require('../lib/services/pendudukService');
 const { upload } = require('../lib/upload');
+const { userLimiter } = require('../middleware/rateLimiter');
+
+router.use(userLimiter);
 
 // Halaman daftar penduduk
 router.get('/', ensureAuthenticated, ensureAdmin, async (req, res) => {

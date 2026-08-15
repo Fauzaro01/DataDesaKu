@@ -47,7 +47,6 @@ module.exports = defineConfig({
       NODE_ENV: 'test',
       DATABASE_URL: 'mysql://root:testpassword@localhost:3306/datadesaku_test',
       SESSION_SECRET: 'test-secret-key-for-e2e',
-      NODE_ENV: 'test',
     },
   },
   timeout: 60000,

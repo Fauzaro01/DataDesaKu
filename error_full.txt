@@ -1,0 +1,39 @@
+
+
+Oops! Something went wrong! :(
+
+ESLint: 8.57.1
+
+Error: .eslintrc.json#overrides[2]:
+	Environment key "playwright" is unknown
+
+    at C:\Users\Fauzaro01\Documents\Github\DataDesaKu\node_modules\@eslint\eslintrc\dist\eslintrc.cjs:2079:23
+    at Array.forEach (<anonymous>)
+    at ConfigValidator.validateEnvironment (C:\Users\Fauzaro01\Documents\Github\DataDesaKu\node_modules\@eslint\eslintrc\dist\eslintrc.cjs:2073:34)
+    at ConfigValidator.validateConfigArray (C:\Users\Fauzaro01\Documents\Github\DataDesaKu\node_modules\@eslint\eslintrc\dist\eslintrc.cjs:2223:18)
+    at CascadingConfigArrayFactory._finalizeConfigArray (C:\Users\Fauzaro01\Documents\Github\DataDesaKu\node_modules\@eslint\eslintrc\dist\eslintrc.cjs:3985:23)
+    at CascadingConfigArrayFactory.getConfigArrayForFile (C:\Users\Fauzaro01\Documents\Github\DataDesaKu\node_modules\@eslint\eslintrc\dist\eslintrc.cjs:3791:21)
+    at FileEnumerator._iterateFilesRecursive (C:\Users\Fauzaro01\Documents\Github\DataDesaKu\node_modules\eslint\lib\cli-engine\file-enumerator.js:450:49)
+    at _iterateFilesRecursive.next (<anonymous>)
+    at FileEnumerator.iterateFiles (C:\Users\Fauzaro01\Documents\Github\DataDesaKu\node_modules\eslint\lib\cli-engine\file-enumerator.js:299:49)
+    at iterateFiles.next (<anonymous>)
+
+Command failed: npx eslint .
+
+Oops! Something went wrong! :(
+
+ESLint: 8.57.1
+
+Error: .eslintrc.json#overrides[2]:
+	Environment key "playwright" is unknown
+
+    at C:\Users\Fauzaro01\Documents\Github\DataDesaKu\node_modules\@eslint\eslintrc\dist\eslintrc.cjs:2079:23
+    at Array.forEach (<anonymous>)
+    at ConfigValidator.validateEnvironment (C:\Users\Fauzaro01\Documents\Github\DataDesaKu\node_modules\@eslint\eslintrc\dist\eslintrc.cjs:2073:34)
+    at ConfigValidator.validateConfigArray (C:\Users\Fauzaro01\Documents\Github\DataDesaKu\node_modules\@eslint\eslintrc\dist\eslintrc.cjs:2223:18)
+    at CascadingConfigArrayFactory._finalizeConfigArray (C:\Users\Fauzaro01\Documents\Github\DataDesaKu\node_modules\@eslint\eslintrc\dist\eslintrc.cjs:3985:23)
+    at CascadingConfigArrayFactory.getConfigArrayForFile (C:\Users\Fauzaro01\Documents\Github\DataDesaKu\node_modules\@eslint\eslintrc\dist\eslintrc.cjs:3791:21)
+    at FileEnumerator._iterateFilesRecursive (C:\Users\Fauzaro01\Documents\Github\DataDesaKu\node_modules\eslint\lib\cli-engine\file-enumerator.js:450:49)
+    at _iterateFilesRecursive.next (<anonymous>)
+    at FileEnumerator.iterateFiles (C:\Users\Fauzaro01\Documents\Github\DataDesaKu\node_modules\eslint\lib\cli-engine\file-enumerator.js:299:49)
+    at iterateFiles.next (<anonymous>)

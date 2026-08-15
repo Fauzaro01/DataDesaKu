@@ -4,6 +4,7 @@ const meilisearch = require('../lib/meilisearch');
 const { apiLimiter, userLimiter } = require('../middleware/rateLimiter');
 const { ValidationError } = require('../lib/errors');
 const prisma = require('../lib/prisma');
+const { ensureAuthenticated, ensureAdmin } = require('../config/passport');
 
 // Apply rate limiting
 router.use(apiLimiter);
@@ -28,17 +29,28 @@ router.get('/search/penduduk', userLimiter, async (req, res, next) => {
       facets,           // Comma-separated facet names
     } = req.query;
 
+    // Prevent type confusion - ensure query parameters are strings
+    const query = Array.isArray(q) ? q[0] : q;
+    const genderStr = Array.isArray(gender) ? gender[0] : gender;
+    const religionStr = Array.isArray(religion) ? religion[0] : religion;
+    const maritalStr = Array.isArray(marital) ? marital[0] : marital;
+    const jobStr = Array.isArray(job) ? job[0] : job;
+    const sortStr = Array.isArray(sort) ? sort[0] : sort;
+    const pageNum = Array.isArray(page) ? parseInt(page[0]) : parseInt(page);
+    const limitNum = Array.isArray(limit) ? parseInt(limit[0]) : parseInt(limit);
+    const facetsStr = Array.isArray(facets) ? facets[0] : facets;
+
     // Build filters
     const filters = [];
-    if (gender) filters.push(`jenisKelamin = "${gender}"`);
-    if (religion) filters.push(`agama = "${religion}"`);
-    if (marital) filters.push(`statusPerkawinan = "${marital}"`);
-    if (job) filters.push(`pekerjaan = "${job}"`);
+    if (genderStr) filters.push(`jenisKelamin = "${genderStr}"`);
+    if (religionStr) filters.push(`agama = "${religionStr}"`);
+    if (maritalStr) filters.push(`statusPerkawinan = "${maritalStr}"`);
+    if (jobStr) filters.push(`pekerjaan = "${jobStr}"`);
     // Always filter out soft-deleted
     filters.push('deletedAt IS NULL');
 
     // Parse sort
-    const [sortField, sortDir] = sort.split(':');
+    const [sortField, sortDir] = sortStr.split(':');
     const validSortFields = ['nama', 'createdAt', 'tanggalLahir', 'nik'];
     const validSortDirs = ['asc', 'desc'];
     const sortArray = validSortFields.includes(sortField) && validSortDirs.includes(sortDir)
@@ -49,17 +61,21 @@ router.get('/search/penduduk', userLimiter, async (req, res, next) => {
     const facetNames = facets ? facets.split(',') : ['jenisKelamin', 'agama', 'statusPerkawinan', 'pekerjaan'];
 
     const result = await meilisearch.searchPenduduk({
-      query: q,
+      query: query,
       filters,
       sort: sortArray,
-      page: parseInt(page),
-      limit: Math.min(parseInt(limit), 100),
+      page: pageNum,
+      limit: Math.min(limitNum, 100),
       attributesToRetrieve: ['id', 'nik', 'nama', 'alamat', 'jenisKelamin', 'agama', 'pekerjaan', 'foto', 'createdAt'],
     });
 
     // Get facets if requested
     let facetDistribution = {};
-    if (facets || true) {
+    if (facets) {
+      const facetsResult = await meilisearch.getFacets(facetNames);
+      facetDistribution = facetsResult;
+    } else {
+      // Default facets
       const facetsResult = await meilisearch.getFacets(facetNames);
       facetDistribution = facetsResult;
     }
@@ -181,22 +197,26 @@ router.get('/search/suggestions', userLimiter, async (req, res, next) => {
   try {
     const { q = '', limit = 5 } = req.query;
 
-    if (!q || q.length < 2) {
+    // Prevent type confusion - ensure q is a string
+    const query = Array.isArray(q) ? q[0] : q;
+    if (!query || typeof query !== 'string' || query.length < 2) {
       return res.json({ success: true, data: [] });
     }
 
+    const qStr = query;
+
     let suggestions = [];
     if (meilisearch.isMeiliSearchEnabled()) {
-      suggestions = await meilisearch.getSuggestions(q, parseInt(limit));
+      suggestions = await meilisearch.getSuggestions(qStr, parseInt(limit));
     } else {
       // Fallback to database
       const results = await prisma.penduduk.findMany({
         where: {
           deletedAt: null,
           OR: [
-            { nama: { contains: q } },
-            { nik: { contains: q } },
-            { pekerjaan: { contains: q } },
+            { nama: { contains: qStr } },
+            { nik: { contains: qStr } },
+            { pekerjaan: { contains: qStr } },
           ],
         },
         select: { id: true, nama: true, nik: true, pekerjaan: true },
@@ -243,11 +263,10 @@ router.get('/search/facets', userLimiter, async (req, res, next) => {
 });
 
 // Reindex endpoint (admin only)
-router.post('/search/reindex', async (req, res, next) => {
+router.post('/search/reindex', ensureAuthenticated, ensureAdmin, userLimiter, async (req, res, next) => {
   try {
-    // Check if user is admin (this would be done via middleware in real app)
-    const { user } = req;
-    if (!user || user.role !== 'ADMIN') {
+    // Check if user is admin
+    if (!req.user || req.user.role !== 'ADMIN') {
       return res.status(403).json({ success: false, message: 'Admin access required' });
     }
 

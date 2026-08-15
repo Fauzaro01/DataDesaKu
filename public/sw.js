@@ -179,14 +179,14 @@ self.addEventListener('notificationclick', (event) => {
   if (event.action) {
     // Handle action buttons
     switch (event.action) {
-      case 'view':
-        event.waitUntil(clients.openWindow(event.notification.data.url || '/'));
-        break;
-      case 'dismiss':
-        // Just close
-        break;
-      default:
-        event.waitUntil(clients.openWindow(event.notification.data.url || '/'));
+    case 'view':
+      event.waitUntil(clients.openWindow(event.notification.data.url || '/'));
+      break;
+    case 'dismiss':
+      // Just close
+      break;
+    default:
+      event.waitUntil(clients.openWindow(event.notification.data.url || '/'));
     }
   } else {
     // Default click - open the app
