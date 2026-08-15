@@ -1,15 +1,15 @@
 require('dotenv').config({ quiet: true });
 const express = require('express');
-const logger = require('morgan');
 const path = require('path');
 const session = require('express-session');
 const flash = require('connect-flash');
-const { passport, ensureUser } = require('./config/passport');
+const { passport } = require('./config/passport');
 const prisma = require('./lib/prisma');
 const http = require('http');
 const { Server } = require('socket.io');
 const { cookieParser, generateToken, doubleCsrfProtection } = require('./middleware/csrfProtection');
 const errorHandler = require('./middleware/errorHandler');
+const { requestLogger, logger } = require('./lib/logger');
 const NodeCache = require('node-cache');
 const filterCache = new NodeCache({ stdTTL: 300 }); // 5 minutes
 
@@ -19,6 +19,7 @@ const io = new Server(server);
 
 // Make io accessible to routes
 app.set('io', io);
+app.set('logger', logger);
 
 // Middleware setup
 app.use(express.urlencoded({ extended: true, limit: '10kb' }));
@@ -26,7 +27,8 @@ app.use(express.json({ limit: '10kb' }));
 app.use(cookieParser());
 app.use(doubleCsrfProtection);
 app.use(express.static(path.join(__dirname, 'public')));
-app.use(logger('dev'));
+// Custom request logger with request ID
+app.use(requestLogger);
 app.set('view engine', 'ejs');
 
 // Session configuration

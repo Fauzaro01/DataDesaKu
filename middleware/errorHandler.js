@@ -1,5 +1,6 @@
 const { AppError, AuthError } = require('../lib/errors');
 const { isPrismaError, handlePrismaError } = require('./prismaErrorHandler');
+const { logError } = require('../lib/logger');
 
 const errorHandler = (err, req, res, next) => {
   // Convert Prisma errors to AppError
@@ -21,10 +22,16 @@ const errorHandler = (err, req, res, next) => {
   const code = err.code || 'INTERNAL_ERROR';
   const message = err.isOperational ? err.message : 'Terjadi kesalahan internal server';
 
-  // Log error (don't log operational errors in production as they're expected)
-  if (!err.isOperational || process.env.NODE_ENV !== 'production') {
-    console.error(`[${code}] ${message}`, err.stack || '');
-  }
+  // Log error using structured logger
+  logError(err, {
+    code,
+    statusCode,
+    url: req.originalUrl,
+    method: req.method,
+    ip: req.ip,
+    userId: req.user?.id,
+    reqId: req.id,
+  });
 
   // If request expects JSON (API), send JSON response
   if (req.accepts('json') && !req.accepts('html')) {
