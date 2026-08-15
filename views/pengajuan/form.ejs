@@ -78,7 +78,7 @@
                             <label class="block text-xs font-semibold text-slate-600 mb-1.5">Agama <span class="text-red-400">*</span></label>
                             <select name="agama" class="form-input" required>
                                 <option value="">Pilih...</option>
-                                <% ['Islam','Kristen','Katolik','Hindu','Buddha','Konghucu'].forEach(a => { %>
+                                <% ['ISLAM','KRISTEN','KATOLIK','HINDU','BUDDHA','KONGHUCU'].forEach(a => { %>
                                 <option value="<%= a %>"><%= a %></option>
                                 <% }) %>
                             </select>
@@ -99,7 +99,7 @@
                             <label class="block text-xs font-semibold text-slate-600 mb-1.5">Status Perkawinan <span class="text-red-400">*</span></label>
                             <select name="statusPerkawinan" class="form-input" required>
                                 <option value="">Pilih...</option>
-                                <% ['Belum Kawin','Kawin','Cerai Hidup','Cerai Mati'].forEach(s => { %>
+                                <% ['BELUM_MENIKAH','MENIKAH','CERAI_HIDUP','CERAI_MATI'].forEach(s => { %>
                                 <option value="<%= s %>"><%= s %></option>
                                 <% }) %>
                             </select>

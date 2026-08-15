@@ -19,7 +19,42 @@
                     <i class="fas fa-moon text-sm"></i>
                 </button>
                 <a href="/admin" class="text-xs text-slate-500 hover:text-sky-600 transition hidden sm:inline"><i class="fas fa-home mr-1"></i>Dashboard</a>
-                <form action="/auth/logout" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center text-red-500 hover:bg-red-100 transition"><i class="fas fa-right-from-bracket text-xs"></i></button></form> class="flex flex-col sm:flex-row gap-3">
+                <form action="/auth/logout" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center text-red-500 hover:bg-red-100 transition"><i class="fas fa-right-from-bracket text-xs"></i></button></form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="pt-24 pb-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 animate-fade-in">
+        <!-- Flash -->
+        <%- include('../partials/_flash-messages') %>
+
+        <!-- Header -->
+        <div class="flex items-center gap-2 text-sm text-slate-400 mb-1">
+            <a href="/admin" class="hover:text-sky-600">Dashboard</a>
+            <i class="fas fa-chevron-right text-[10px]"></i>
+            <span class="text-slate-600">Review Pengajuan</span>
+        </div>
+        <h1 class="text-2xl font-bold text-slate-900 mb-6">Review Pengajuan Kependudukan</h1>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div class="stat-card flex items-center gap-3">
+                <div class="w-10 h-10 bg-amber-100 rounded-xl flex items-center justify-center"><i class="fas fa-clock text-amber-600"></i></div>
+                <div><p class="text-xs text-slate-500">Pending</p><p class="text-xl font-bold text-slate-900"><%= stats.pending %></p></div>
+            </div>
+            <div class="stat-card flex items-center gap-3">
+                <div class="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center"><i class="fas fa-circle-check text-emerald-600"></i></div>
+                <div><p class="text-xs text-slate-500">Disetujui</p><p class="text-xl font-bold text-slate-900"><%= stats.disetujui %></p></div>
+            </div>
+            <div class="stat-card flex items-center gap-3">
+                <div class="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center"><i class="fas fa-circle-xmark text-red-500"></i></div>
+                <div><p class="text-xs text-slate-500">Ditolak</p><p class="text-xl font-bold text-slate-900"><%= stats.ditolak %></p></div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="card p-4 mb-6">
+            <form method="GET" action="/admin/pengajuan" class="flex flex-col sm:flex-row gap-3">
                 <div class="relative flex-1">
                     <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
                     <input type="text" name="search" value="<%= search %>" placeholder="Cari nama, NIK..." class="form-input pl-10">

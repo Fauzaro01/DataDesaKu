@@ -1,33 +1,32 @@
-const express = require("express");
+const express = require('express');
 const router = express.Router();
-const prisma = require("../lib/prisma");
-const { ensureAuthenticated, ensureAdmin } = require("../config/passport");
-const { logActivity } = require("../lib/activityLog");
-const { infoDesaValidation, handleValidationErrors } = require("../middleware/validators");
-const { ValidationError } = require("../lib/errors");
-const { isPrismaError, handlePrismaError } = require("../middleware/prismaErrorHandler");
-const infoDesaService = require("../lib/services/infoDesaService");
+const prisma = require('../lib/prisma');
+const { ensureAuthenticated, ensureAdmin } = require('../config/passport');
+const { logActivity } = require('../lib/activityLog');
+const { infoDesaValidation, handleValidationErrors } = require('../middleware/validators');
+const { isPrismaError, handlePrismaError } = require('../middleware/prismaErrorHandler');
+const infoDesaService = require('../lib/services/infoDesaService');
 
 // GET /admin/info-desa - Halaman kelola info desa
-router.get("/", ensureAuthenticated, ensureAdmin, async (req, res) => {
+router.get('/', ensureAuthenticated, ensureAdmin, async (req, res) => {
   try {
     const infoDesa = await infoDesaService.getInfoDesa();
 
-    res.render("admin/info-desa", {
-      title: "Info Desa - Admin DataDesaKu",
+    res.render('admin/info-desa', {
+      title: 'Info Desa - Admin DataDesaKu',
       user: req.user,
       infoDesa,
       messages: req.flash(),
     });
   } catch (error) {
-    console.error("Error loading info desa:", error);
-    req.flash("error", "Terjadi kesalahan saat memuat info desa");
-    res.redirect("/admin");
+    console.error('Error loading info desa:', error);
+    req.flash('error', 'Terjadi kesalahan saat memuat info desa');
+    res.redirect('/admin');
   }
 });
 
 // POST /admin/info-desa - Simpan / Update info desa
-router.post("/", ensureAuthenticated, ensureAdmin, infoDesaValidation, handleValidationErrors("/admin/info-desa"), async (req, res) => {
+router.post('/', ensureAuthenticated, ensureAdmin, infoDesaValidation, handleValidationErrors('/admin/info-desa'), async (req, res) => {
   try {
     const {
       namaDesa,
@@ -64,25 +63,25 @@ router.post("/", ensureAuthenticated, ensureAdmin, infoDesaValidation, handleVal
     await logActivity({
       userId: req.user.id,
       action,
-      tableName: "info_desa",
+      tableName: 'info_desa',
       recordId,
       newValues: { namaDesa, kepalaDesa },
       req,
     });
 
-    req.flash("success", action === "CREATE" ? "Info desa berhasil disimpan" : "Info desa berhasil diperbarui");
-    res.redirect("/admin/info-desa");
+    req.flash('success', action === 'CREATE' ? 'Info desa berhasil disimpan' : 'Info desa berhasil diperbarui');
+    res.redirect('/admin/info-desa');
   } catch (error) {
-    console.error("Error saving info desa:", error);
+    console.error('Error saving info desa:', error);
     if (isPrismaError(error)) {
       const appError = handlePrismaError(error);
-      req.flash("error", appError.message);
+      req.flash('error', appError.message);
     } else if (error.isOperational) {
-      req.flash("error", error.message);
+      req.flash('error', error.message);
     } else {
-      req.flash("error", "Terjadi kesalahan saat menyimpan info desa");
+      req.flash('error', 'Terjadi kesalahan saat menyimpan info desa');
     }
-    res.redirect("/admin/info-desa");
+    res.redirect('/admin/info-desa');
   }
 });
 

@@ -1,16 +1,16 @@
-require("dotenv").config({ quiet: true });
-const express = require("express");
-const logger = require("morgan");
-const path = require("path");
-const session = require("express-session");
-const flash = require("connect-flash");
-const { passport, ensureUser } = require("./config/passport");
-const prisma = require("./lib/prisma");
-const http = require("http");
-const { Server } = require("socket.io");
-const { cookieParser, generateToken, doubleCsrfProtection } = require("./middleware/csrfProtection");
-const errorHandler = require("./middleware/errorHandler");
-const NodeCache = require("node-cache");
+require('dotenv').config({ quiet: true });
+const express = require('express');
+const logger = require('morgan');
+const path = require('path');
+const session = require('express-session');
+const flash = require('connect-flash');
+const { passport, ensureUser } = require('./config/passport');
+const prisma = require('./lib/prisma');
+const http = require('http');
+const { Server } = require('socket.io');
+const { cookieParser, generateToken, doubleCsrfProtection } = require('./middleware/csrfProtection');
+const errorHandler = require('./middleware/errorHandler');
+const NodeCache = require('node-cache');
 const filterCache = new NodeCache({ stdTTL: 300 }); // 5 minutes
 
 const app = express();
@@ -18,32 +18,32 @@ const server = http.createServer(app);
 const io = new Server(server);
 
 // Make io accessible to routes
-app.set("io", io);
+app.set('io', io);
 
 // Middleware setup
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(cookieParser());
 app.use(doubleCsrfProtection);
-app.use(express.static(path.join(__dirname, "public")));
-app.use(logger("dev"));
-app.set("view engine", "ejs");
+app.use(express.static(path.join(__dirname, 'public')));
+app.use(logger('dev'));
+app.set('view engine', 'ejs');
 
 // Session configuration
 if (!process.env.SESSION_SECRET) {
   console.warn(
-    "[WARNING] SESSION_SECRET tidak diset di .env! Menggunakan default (tidak aman untuk production).",
+    '[WARNING] SESSION_SECRET tidak diset di .env! Menggunakan default (tidak aman untuk production).',
   );
 }
 app.use(
   session({
     secret:
       process.env.SESSION_SECRET ||
-      "datadesaku-secret-key-change-in-production",
+      'datadesaku-secret-key-change-in-production',
     resave: false,
     saveUninitialized: false,
     cookie: {
-      secure: process.env.NODE_ENV === "production", // true jika HTTPS di production
+      secure: process.env.NODE_ENV === 'production', // true jika HTTPS di production
       httpOnly: true, // Cegah akses dari JavaScript client
       sameSite: 'lax', // Cegah CSRF via cross-site request
       maxAge: 24 * 60 * 60 * 1000, // 24 jam
@@ -67,52 +67,52 @@ app.use((req, res, next) => {
 });
 
 // Routes
-const authRoutes = require("./route/auth");
-const pengajuanRoutes = require("./route/pengajuan");
-const adminRoutes = require("./route/admin");
-const pendudukRoutes = require("./route/penduduk");
-const apiRoutes = require("./route/api");
-const infoDesaRoutes = require("./route/infoDesa");
-const exportRoutes = require("./route/export");
+const authRoutes = require('./route/auth');
+const pengajuanRoutes = require('./route/pengajuan');
+const adminRoutes = require('./route/admin');
+const pendudukRoutes = require('./route/penduduk');
+const apiRoutes = require('./route/api');
+const infoDesaRoutes = require('./route/infoDesa');
+const exportRoutes = require('./route/export');
 
-app.use("/auth", authRoutes);
-app.use("/api", apiRoutes);
-app.use("/admin", adminRoutes);
-app.use("/admin/penduduk", pendudukRoutes);
-app.use("/admin/info-desa", infoDesaRoutes);
-app.use("/admin/export", exportRoutes);
-app.use("/pengajuan", pengajuanRoutes);
+app.use('/auth', authRoutes);
+app.use('/api', apiRoutes);
+app.use('/admin', adminRoutes);
+app.use('/admin/penduduk', pendudukRoutes);
+app.use('/admin/info-desa', infoDesaRoutes);
+app.use('/admin/export', exportRoutes);
+app.use('/pengajuan', pengajuanRoutes);
 
 // Protected routes
-const { ensureAuthenticated, ensureAdmin } = require("./config/passport");
+const { ensureAuthenticated, ensureAdmin } = require('./config/passport');
 
 // Home page
-app.get("/", async (req, res) => {
+app.get('/', async (req, res) => {
   try {
     const totalPenduduk = await prisma.penduduk.count({ where: { deletedAt: null } });
     const infoDesa = await prisma.infoDesa.findFirst();
-    res.render("index", {
+    res.render('index', {
       totalPenduduk,
       infoDesa,
     });
   } catch (error) {
-    res.render("index", { totalPenduduk: 0, infoDesa: null });
+    res.render('index', { totalPenduduk: 0, infoDesa: null });
   }
 });
 
 // Tentang Desa page
-app.get("/tentang-desa", async (req, res) => {
+app.get('/tentang-desa', async (req, res) => {
   try {
     const infoDesa = await prisma.infoDesa.findFirst();
-    res.render("tentang-desa", {
-      title: "Tentang Desa - DataDesaKu",
+    res.render('tentang-desa', {
+      title: 'Tentang Desa - DataDesaKu',
       user: req.user || null,
       infoDesa,
     });
   } catch (error) {
-    console.error("Error loading tentang desa:", error);
-    res.render("tentang-desa", {
-      title: "Tentang Desa - DataDesaKu",
+    console.error('Error loading tentang desa:', error);
+    res.render('tentang-desa', {
+      title: 'Tentang Desa - DataDesaKu',
       user: req.user || null,
       infoDesa: null,
     });
@@ -120,15 +120,15 @@ app.get("/tentang-desa", async (req, res) => {
 });
 
 // Dashboard untuk user biasa
-app.get("/dashboard", ensureAuthenticated, (req, res) => {
-  res.render("dashboard/user", {
-    title: "Dashboard - DataDesaKu",
+app.get('/dashboard', ensureAuthenticated, (req, res) => {
+  res.render('dashboard/user', {
+    title: 'Dashboard - DataDesaKu',
     user: req.user,
   });
 });
 
 // Profile user
-app.get("/profile", ensureAuthenticated, async (req, res) => {
+app.get('/profile', ensureAuthenticated, async (req, res) => {
   try {
     // Ambil data user lengkap dengan relasi penduduk
     const user = await prisma.user.findUnique({
@@ -136,46 +136,46 @@ app.get("/profile", ensureAuthenticated, async (req, res) => {
       include: {
         penduduk: true, // Include data penduduk jika sudah terverifikasi
         pengajuanPenduduk: {
-          orderBy: { createdAt: "desc" },
+          orderBy: { createdAt: 'desc' },
           take: 1, // Ambil pengajuan terakhir
         },
       },
     });
 
     if (!user) {
-      req.flash("error", "User tidak ditemukan");
-      return res.redirect("/dashboard");
+      req.flash('error', 'User tidak ditemukan');
+      return res.redirect('/dashboard');
     }
 
-    res.render("profile", {
-      title: "Profil Saya - DataDesaKu",
+    res.render('profile', {
+      title: 'Profil Saya - DataDesaKu',
       user: user,
       messages: req.flash(),
     });
   } catch (error) {
-    console.error("Error loading profile:", error);
-    req.flash("error", "Terjadi kesalahan saat memuat profil");
-    res.redirect("/dashboard");
+    console.error('Error loading profile:', error);
+    req.flash('error', 'Terjadi kesalahan saat memuat profil');
+    res.redirect('/dashboard');
   }
 });
 
 // Dashboard untuk admin
-app.get("/admin", ensureAdmin, async (req, res) => {
+app.get('/admin', ensureAdmin, async (req, res) => {
   try {
     // Ambil statistik dari database
     const totalPenduduk = await prisma.penduduk.count({ where: { deletedAt: null } });
     const pengajuanPending = await prisma.pengajuanPenduduk.count({
-      where: { status: "PENDING" },
+      where: { status: 'PENDING' },
     });
     const pengajuanDisetujui = await prisma.pengajuanPenduduk.count({
-      where: { status: "DISETUJUI" },
+      where: { status: 'DISETUJUI' },
     });
     const pendudukDenganKartu = await prisma.penduduk.count({
       where: { uidKartu: { not: null }, deletedAt: null },
     });
 
-    res.render("dashboard/admin", {
-      title: "Admin Dashboard - DataDesaKu",
+    res.render('dashboard/admin', {
+      title: 'Admin Dashboard - DataDesaKu',
       user: req.user,
       stats: {
         totalPenduduk,
@@ -185,9 +185,9 @@ app.get("/admin", ensureAdmin, async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Error loading admin dashboard:", error);
-    res.render("dashboard/admin", {
-      title: "Admin Dashboard - DataDesaKu",
+    console.error('Error loading admin dashboard:', error);
+    res.render('dashboard/admin', {
+      title: 'Admin Dashboard - DataDesaKu',
       user: req.user,
       stats: {
         totalPenduduk: 0,
@@ -199,7 +199,7 @@ app.get("/admin", ensureAdmin, async (req, res) => {
   }
 });
 
-app.get("/penduduk", async (req, res) => {
+app.get('/penduduk', async (req, res) => {
   try {
     const { search, page = 1, agama, jenisKelamin, pekerjaan, statusPerkawinan, sort, umurMin, umurMax } = req.query;
     const limit = 12; // Menampilkan dalam bentuk card grid
@@ -218,16 +218,16 @@ app.get("/penduduk", async (req, res) => {
     }
 
     // Filter conditions
-    if (agama && agama !== "all") {
+    if (agama && agama !== 'all') {
       where.agama = agama;
     }
-    if (jenisKelamin && jenisKelamin !== "all") {
+    if (jenisKelamin && jenisKelamin !== 'all') {
       where.jenisKelamin = jenisKelamin;
     }
-    if (pekerjaan && pekerjaan !== "all") {
+    if (pekerjaan && pekerjaan !== 'all') {
       where.pekerjaan = { contains: pekerjaan };
     }
-    if (statusPerkawinan && statusPerkawinan !== "all") {
+    if (statusPerkawinan && statusPerkawinan !== 'all') {
       where.statusPerkawinan = statusPerkawinan;
     }
 
@@ -242,10 +242,10 @@ app.get("/penduduk", async (req, res) => {
     }
 
     // Sort order
-    let orderBy = { nama: "asc" };
-    if (sort === "nama_desc") orderBy = { nama: "desc" };
-    else if (sort === "newest") orderBy = { createdAt: "desc" };
-    else if (sort === "oldest") orderBy = { createdAt: "asc" };
+    let orderBy = { nama: 'asc' };
+    if (sort === 'nama_desc') orderBy = { nama: 'desc' };
+    else if (sort === 'newest') orderBy = { createdAt: 'desc' };
+    else if (sort === 'oldest') orderBy = { createdAt: 'asc' };
 
     // Get data penduduk dengan informasi terbatas (tanpa data sensitif)
     const [penduduk, total] = await Promise.all([
@@ -271,7 +271,7 @@ app.get("/penduduk", async (req, res) => {
 
     // Get statistics untuk ditampilkan
     const stats = await prisma.penduduk.groupBy({
-      by: ["agama"],
+      by: ['agama'],
       _count: { agama: true },
     });
 
@@ -287,38 +287,38 @@ app.get("/penduduk", async (req, res) => {
 
     // Get unique values untuk filter (cached)
     let agamaList, pekerjaanList, statusPerkawinanList;
-    const cachedFilters = filterCache.get("penduduk_filters");
+    const cachedFilters = filterCache.get('penduduk_filters');
     if (cachedFilters) {
       agamaList = cachedFilters.agamaList;
       pekerjaanList = cachedFilters.pekerjaanList;
       statusPerkawinanList = cachedFilters.statusPerkawinanList;
     } else {
       [agamaList, pekerjaanList, statusPerkawinanList] = await Promise.all([
-        prisma.penduduk.groupBy({ by: ["agama"], where: { deletedAt: null } }),
-        prisma.penduduk.groupBy({ by: ["pekerjaan"], where: { deletedAt: null } }),
-        prisma.penduduk.groupBy({ by: ["statusPerkawinan"], where: { deletedAt: null } }),
+        prisma.penduduk.groupBy({ by: ['agama'], where: { deletedAt: null } }),
+        prisma.penduduk.groupBy({ by: ['pekerjaan'], where: { deletedAt: null } }),
+        prisma.penduduk.groupBy({ by: ['statusPerkawinan'], where: { deletedAt: null } }),
       ]);
       agamaList = agamaList.map(a => a.agama);
       pekerjaanList = pekerjaanList.map(p => p.pekerjaan);
       statusPerkawinanList = statusPerkawinanList.map(s => s.statusPerkawinan);
-      filterCache.set("penduduk_filters", { agamaList, pekerjaanList, statusPerkawinanList });
+      filterCache.set('penduduk_filters', { agamaList, pekerjaanList, statusPerkawinanList });
     }
 
     const totalPages = Math.ceil(total / limit);
 
-    res.render("penduduk", {
-      title: "Data Penduduk Desa - DataDesaKu",
+    res.render('penduduk', {
+      title: 'Data Penduduk Desa - DataDesaKu',
       user: req.user || null,
       penduduk,
-      search: search || "",
+      search: search || '',
       filters: {
-        agama: agama || "all",
-        jenisKelamin: jenisKelamin || "all",
-        pekerjaan: pekerjaan || "all",
-        statusPerkawinan: statusPerkawinan || "all",
-        sort: sort || "",
-        umurMin: umurMin || "",
-        umurMax: umurMax || "",
+        agama: agama || 'all',
+        jenisKelamin: jenisKelamin || 'all',
+        pekerjaan: pekerjaan || 'all',
+        statusPerkawinan: statusPerkawinan || 'all',
+        sort: sort || '',
+        umurMin: umurMin || '',
+        umurMax: umurMax || '',
       },
       agamaList,
       pekerjaanList,
@@ -332,13 +332,13 @@ app.get("/penduduk", async (req, res) => {
       messages: req.flash(),
     });
   } catch (error) {
-    console.error("Error fetching public penduduk data:", error);
-    res.render("penduduk", {
-      title: "Data Penduduk Desa - DataDesaKu",
+    console.error('Error fetching public penduduk data:', error);
+    res.render('penduduk', {
+      title: 'Data Penduduk Desa - DataDesaKu',
       user: req.user || null,
       penduduk: [],
-      search: "",
-      filters: { agama: "all", jenisKelamin: "all", pekerjaan: "all", statusPerkawinan: "all", sort: "", umurMin: "", umurMax: "" },
+      search: '',
+      filters: { agama: 'all', jenisKelamin: 'all', pekerjaan: 'all', statusPerkawinan: 'all', sort: '', umurMin: '', umurMax: '' },
       agamaList: [],
       pekerjaanList: [],
       statusPerkawinanList: [],
@@ -348,7 +348,7 @@ app.get("/penduduk", async (req, res) => {
       currentPage: 1,
       totalPages: 1,
       total: 0,
-      messages: [{ error: ["Terjadi kesalahan saat memuat data"] }],
+      messages: [{ error: ['Terjadi kesalahan saat memuat data'] }],
     });
   }
 });
@@ -367,27 +367,27 @@ app.use(errorHandler);
 const PORT = process.env.PORT || 3000;
 
 // Socket.IO connection handling
-io.on("connection", (socket) => {
+io.on('connection', (socket) => {
   console.log(`[WebSocket] Client connected: ${socket.id}`);
 
   // Join admin rooms
-  socket.on("join-admin-scan", () => {
-    socket.join("admin-scan");
+  socket.on('join-admin-scan', () => {
+    socket.join('admin-scan');
     console.log(`[WebSocket] Client ${socket.id} joined admin-scan room`);
   });
 
-  socket.on("join-admin-kartu", () => {
-    socket.join("admin-kartu");
+  socket.on('join-admin-kartu', () => {
+    socket.join('admin-kartu');
     console.log(`[WebSocket] Client ${socket.id} joined admin-kartu room`);
   });
 
-  socket.on("disconnect", () => {
+  socket.on('disconnect', () => {
     console.log(`[WebSocket] Client disconnected: ${socket.id}`);
   });
 });
 
 server.listen(PORT, () => {
   console.log(`[🚀] DataDesaKu listening at http://localhost:${PORT}`);
-  console.log(`[📱] Environment: ${process.env.NODE_ENV || "development"}`);
-  console.log(`[🔌] WebSocket server ready`);
+  console.log(`[📱] Environment: ${process.env.NODE_ENV || 'development'}`);
+  console.log('[🔌] WebSocket server ready');
 });
