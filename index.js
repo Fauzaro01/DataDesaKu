@@ -25,13 +25,8 @@ app.set('logger', logger);
 app.use(express.urlencoded({ extended: true, limit: '10kb' }));
 app.use(express.json({ limit: '10kb' }));
 app.use(cookieParser());
-app.use(doubleCsrfProtection);
-app.use(express.static(path.join(__dirname, 'public')));
-// Custom request logger with request ID
-app.use(requestLogger);
-app.set('view engine', 'ejs');
 
-// Session configuration
+// Session configuration (must be before CSRF middleware for req.sessionID)
 if (!process.env.SESSION_SECRET) {
   console.warn(
     '[WARNING] SESSION_SECRET tidak diset di .env! Menggunakan default (tidak aman untuk production).',
@@ -52,6 +47,12 @@ app.use(
     },
   }),
 );
+
+app.use(doubleCsrfProtection);
+app.use(express.static(path.join(__dirname, 'public')));
+// Custom request logger with request ID
+app.use(requestLogger);
+app.set('view engine', 'ejs');
 
 // Passport middleware
 app.use(passport.initialize());
