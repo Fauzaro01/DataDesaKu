@@ -11,6 +11,7 @@ const { generateCsrfToken: generateToken, doubleCsrfProtection } = doubleCsrf({
     httpOnly: false, // needs to be readable by JS for AJAX
   },
   ignoredMethods: ['GET', 'HEAD', 'OPTIONS'],
+  getSessionIdentifier: (req) => req.sessionID || req.ip,
   errorConfig: {
     statusCode: 403,
     message: 'CSRF token mismatch or missing',
