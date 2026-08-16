@@ -1,7 +1,7 @@
 const { doubleCsrf } = require('csrf-csrf');
 const cookieParser = require('cookie-parser');
 
-const { generateToken, doubleCsrfProtection } = doubleCsrf({
+const { generateCsrfToken: generateToken, doubleCsrfProtection } = doubleCsrf({
   getSecret: () => process.env.SESSION_SECRET || 'datadesaku-csrf-secret',
   cookieName: 'x-csrf-token',
   cookieOptions: {
