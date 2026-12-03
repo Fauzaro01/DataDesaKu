@@ -1,13 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><%= title %></title>
-    <link href="/tailwind.css" rel="stylesheet">
-    <link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <%- include('../../partials/_head') %>
 </head>
 <body class="bg-slate-50 min-h-screen">
     <!-- Admin Nav -->
@@ -21,32 +15,39 @@
                 <span class="badge bg-sky-100 text-sky-700">ADMIN</span>
             </div>
             <div class="flex items-center gap-3">
+                <button id="dark-mode-toggle" type="button" class="w-8 h-8 rounded-lg text-slate-600 hover:text-sky-600 hover:bg-sky-50 transition flex items-center justify-center" title="Toggle dark mode">
+                    <i class="fas fa-moon text-sm"></i>
+                </button>
                 <a href="/admin" class="text-xs text-slate-500 hover:text-sky-600 transition hidden sm:inline"><i class="fas fa-home mr-1"></i>Dashboard</a>
                 <a href="/profile" class="w-8 h-8 bg-sky-100 rounded-lg flex items-center justify-center text-sky-600 hover:bg-sky-200 transition"><i class="fas fa-user text-xs"></i></a>
-                <form action="/auth/logout" method="POST"><button type="submit" class="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center text-red-500 hover:bg-red-100 transition"><i class="fas fa-right-from-bracket text-xs"></i></button></form>
+                <form action="/auth/logout" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center text-red-500 hover:bg-red-100 transition"><i class="fas fa-right-from-bracket text-xs"></i></button></form>
             </div>
         </div>
     </nav>
 
-    <div class="pt-24 pb-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 animate-fade-in">
-        <!-- Flash -->
-        <% if (messages && messages.success) { %><div class="flash-success mb-6"><i class="fas fa-circle-check mr-2"></i><%= messages.success %></div><% } %>
-        <% if (messages && messages.error) { %><div class="flash-error mb-6"><i class="fas fa-circle-exclamation mr-2"></i><%= messages.error %></div><% } %>
-
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12">
         <!-- Header -->
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
-                <div class="flex items-center gap-2 text-sm text-slate-400 mb-1">
-                    <a href="/admin" class="hover:text-sky-600">Dashboard</a>
-                    <i class="fas fa-chevron-right text-[10px]"></i>
-                    <span class="text-slate-600">Data Penduduk</span>
-                </div>
-                <h1 class="text-2xl font-bold text-slate-900">Data Penduduk</h1>
-                <p class="text-sm text-slate-500">Total <strong><%= total %></strong> penduduk terdaftar</p>
+                <h1 class="text-2xl font-bold text-slate-800">Data Penduduk</h1>
+                <p class="text-sm text-slate-500 mt-1">Kelola data penduduk desa</p>
             </div>
-            <a href="/admin/penduduk/tambah" class="btn-primary text-sm inline-flex items-center gap-2 self-start">
-                <i class="fas fa-plus"></i> Tambah Penduduk
-            </a>
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="flex gap-2">
+                    <a href="/admin/export/penduduk/pdf" class="btn-secondary text-xs px-3 py-2" target="_blank">
+                        <i class="fas fa-file-pdf mr-1"></i>PDF
+                    </a>
+                    <a href="/admin/export/penduduk/excel" class="btn-secondary text-xs px-3 py-2" target="_blank">
+                        <i class="fas fa-file-excel mr-1"></i>Excel
+                    </a>
+                </div>
+                <a href="/admin/penduduk/trash" class="btn-secondary text-xs px-3 py-2">
+                    <i class="fas fa-trash mr-1"></i>Terhapus
+                </a>
+                <a href="/admin/penduduk/tambah" class="btn-primary text-sm inline-flex items-center gap-2 self-start">
+                    <i class="fas fa-plus"></i> Tambah Penduduk
+                </a>
+            </div>
         </div>
 
         <!-- Search -->
@@ -56,8 +57,15 @@
                     <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
                     <input type="text" name="search" value="<%= search %>" placeholder="Cari nama, NIK, atau alamat..." class="form-input pl-10">
                 </div>
+                <select name="sort" class="form-input sm:w-40">
+                    <option value="">Urutkan</option>
+                    <option value="nama_asc" <%= sort === 'nama_asc' ? 'selected' : '' %>>Nama A-Z</option>
+                    <option value="nama_desc" <%= sort === 'nama_desc' ? 'selected' : '' %>>Nama Z-A</option>
+                    <option value="newest" <%= sort === 'newest' ? 'selected' : '' %>>Terbaru</option>
+                    <option value="oldest" <%= sort === 'oldest' ? 'selected' : '' %>>Terlama</option>
+                </select>
                 <button type="submit" class="btn-primary text-sm px-5">Cari</button>
-                <% if (search) { %><a href="/admin/penduduk" class="btn-secondary text-sm px-5">Reset</a><% } %>
+                <% if (search || sort) { %><a href="/admin/penduduk" class="btn-secondary text-sm px-5">Reset</a><% } %>
             </form>
         </div>
 
@@ -104,7 +112,8 @@
                                 <div class="flex items-center justify-end gap-1.5">
                                     <a href="/admin/penduduk/<%= p.id %>" class="w-8 h-8 bg-sky-50 rounded-lg flex items-center justify-center text-sky-600 hover:bg-sky-100 transition" title="Detail"><i class="fas fa-eye text-xs"></i></a>
                                     <a href="/admin/penduduk/<%= p.id %>/edit" class="w-8 h-8 bg-amber-50 rounded-lg flex items-center justify-center text-amber-600 hover:bg-amber-100 transition" title="Edit"><i class="fas fa-pen text-xs"></i></a>
-                                    <form action="/admin/penduduk/<%= p.id %>/delete" method="POST" onsubmit="return confirm('Hapus data penduduk <%= p.nama %>?')">
+                                    <form action="/admin/penduduk/<%= p.id %>/delete" method="POST" onsubmit="return confirm('Pindahkan data <%= p.nama %> ke sampah?')">
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                         <button type="submit" class="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center text-red-500 hover:bg-red-100 transition" title="Hapus"><i class="fas fa-trash text-xs"></i></button>
                                     </form>
                                 </div>
@@ -129,15 +138,17 @@
                 <p class="text-xs text-slate-500">Halaman <strong><%= currentPage %></strong> dari <strong><%= totalPages %></strong></p>
                 <div class="flex gap-1.5">
                     <% if (currentPage > 1) { %>
-                    <a href="/admin/penduduk?page=<%= currentPage - 1 %><%= search ? '&search=' + search : '' %>" class="btn-secondary text-xs px-3 py-1.5"><i class="fas fa-chevron-left mr-1"></i>Prev</a>
+                    <a href="/admin/penduduk?page=<%= currentPage - 1 %><%= search ? '&search=' + search : '' %><%= sort ? '&sort=' + sort : '' %>" class="btn-secondary text-xs px-3 py-1.5"><i class="fas fa-chevron-left mr-1"></i>Prev</a>
                     <% } %>
                     <% if (currentPage < totalPages) { %>
-                    <a href="/admin/penduduk?page=<%= currentPage + 1 %><%= search ? '&search=' + search : '' %>" class="btn-secondary text-xs px-3 py-1.5">Next<i class="fas fa-chevron-right ml-1"></i></a>
+                    <a href="/admin/penduduk?page=<%= currentPage + 1 %><%= search ? '&search=' + search : '' %><%= sort ? '&sort=' + sort : '' %>" class="btn-secondary text-xs px-3 py-1.5">Next<i class="fas fa-chevron-right ml-1"></i></a>
                     <% } %>
                 </div>
             </div>
             <% } %>
         </div>
     </div>
+    <script src="/js/dark-mode.js"></script>
+    <script src="/js/toast.js"></script>`n    <script src="/js/pwa.js"></script>
 </body>
 </html>

@@ -1,13 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><%= title %></title>
-    <link href="/tailwind.css" rel="stylesheet">
-    <link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <%- include('../partials/_head') %>
 </head>
 <body class="bg-slate-50 min-h-screen">
     <!-- Nav -->
@@ -18,18 +12,11 @@
                 <span class="text-lg font-bold text-slate-800">Data<span class="text-sky-600">DesaKu</span></span>
             </a>
             <div class="flex items-center gap-4">
+                <button id="dark-mode-toggle" type="button" class="w-8 h-8 rounded-lg text-slate-600 hover:text-sky-600 hover:bg-sky-50 transition flex items-center justify-center" title="Toggle dark mode">
+                    <i class="fas fa-moon text-sm"></i>
+                </button>
                 <a href="/dashboard" class="text-sm text-sky-600 hover:text-sky-700 font-medium"><i class="fas fa-arrow-left mr-1"></i>Dashboard</a>
-                <form action="/auth/logout" method="POST"><button type="submit" class="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center text-red-500 hover:bg-red-100 transition"><i class="fas fa-right-from-bracket text-xs"></i></button></form>
-            </div>
-        </div>
-    </nav>
-
-    <div class="pt-24 pb-12 max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 animate-fade-in">
-        <!-- Flash -->
-        <% if (messages && messages.success) { %><div class="flash-success mb-6"><i class="fas fa-circle-check mr-2"></i><%= messages.success %></div><% } %>
-        <% if (messages && messages.error) { %><div class="flash-error mb-6"><i class="fas fa-circle-exclamation mr-2"></i><%= messages.error %></div><% } %>
-
-        <h1 class="text-2xl font-bold text-slate-900 mb-1">Status Pengajuan</h1>
+                <form action="/auth/logout" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center text-red-500 hover:bg-red-100 transition"><i class="fas fa-right-from-bracket text-xs"></i></button></form>
         <p class="text-sm text-slate-500 mb-8">Pantau status pengajuan kependudukan Anda</p>
 
         <% if (pengajuan) { %>
@@ -122,8 +109,9 @@
         <!-- Actions for Ditolak -->
         <% if (pengajuan.status === 'DITOLAK') { %>
         <div class="flex gap-3">
-            <a href="/pengajuan/form" class="btn-primary text-sm flex-1 text-center"><i class="fas fa-redo mr-2"></i>Ajukan Kembali</a>
+            <a href="/pengajuan" class="btn-primary text-sm flex-1 text-center"><i class="fas fa-redo mr-2"></i>Ajukan Kembali</a>
             <form action="/pengajuan/delete" method="POST" class="flex-1" onsubmit="return confirm('Hapus pengajuan ini?')">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                 <button type="submit" class="w-full btn-secondary text-sm !border-red-200 !text-red-500 hover:!bg-red-50"><i class="fas fa-trash mr-2"></i>Hapus Pengajuan</button>
             </form>
         </div>
@@ -137,9 +125,11 @@
             </div>
             <p class="text-slate-500 font-medium mb-1">Belum ada pengajuan</p>
             <p class="text-sm text-slate-400 mb-6">Anda belum membuat pengajuan kependudukan</p>
-            <a href="/pengajuan/form" class="btn-primary text-sm inline-flex items-center gap-2"><i class="fas fa-plus"></i> Buat Pengajuan</a>
+            <a href="/pengajuan" class="btn-primary text-sm inline-flex items-center gap-2"><i class="fas fa-plus"></i> Buat Pengajuan</a>
         </div>
         <% } %>
     </div>
+    <script src="/js/dark-mode.js"></script>
+    <script src="/js/toast.js"></script>`n    <script src="/js/pwa.js"></script>
 </body>
 </html>

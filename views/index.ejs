@@ -1,13 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DataDesaKu - Sistem Pendataan Penduduk Desa</title>
-    <link href="/tailwind.css" rel="stylesheet">
-    <link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <%- include('partials/_head') %>
 </head>
 <body class="bg-slate-50 min-h-screen">
     <!-- Navigation -->
@@ -20,8 +14,12 @@
                 </a>
                 <div class="hidden md:flex items-center space-x-1">
                     <a href="/" class="px-4 py-2 rounded-lg text-sm font-medium text-sky-600 bg-sky-50">Beranda</a>
+                    <a href="/tentang-desa" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-sky-600 hover:bg-sky-50 transition-all">Tentang Desa</a>
                     <a href="/penduduk" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-sky-600 hover:bg-sky-50 transition-all">Data Penduduk</a>
                     <div class="w-px h-6 bg-slate-200 mx-2"></div>
+                    <button id="dark-mode-toggle" type="button" class="w-8 h-8 rounded-lg text-slate-600 hover:text-sky-600 hover:bg-sky-50 transition flex items-center justify-center" title="Toggle dark mode">
+                        <i class="fas fa-moon text-sm"></i>
+                    </button>
                     <% if (user) { %>
                         <% if (user.role === 'ADMIN') { %>
                             <a href="/admin" class="btn-primary text-sm px-4 py-2"><i class="fas fa-shield-halved mr-2"></i>Admin Panel</a>
@@ -39,7 +37,11 @@
             </div>
             <div id="mobile-menu" class="hidden md:hidden pb-4 space-y-1">
                 <a href="/" class="block px-4 py-2.5 rounded-lg text-sm font-medium text-sky-600 bg-sky-50">Beranda</a>
+                <a href="/tentang-desa" class="block px-4 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">Tentang Desa</a>
                 <a href="/penduduk" class="block px-4 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">Data Penduduk</a>
+                <button id="dark-mode-toggle-mobile" type="button" class="block w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100" onclick="document.getElementById('dark-mode-toggle').click()">
+                    <i class="fas fa-moon mr-2 text-sm"></i>Mode Gelap
+                </button>
                 <% if (user) { %>
                     <a href="<%= user.role === 'ADMIN' ? '/admin' : '/dashboard' %>" class="block px-4 py-2.5 rounded-lg text-sm font-medium text-white bg-sky-600 text-center"><%= user.role === 'ADMIN' ? 'Admin Panel' : 'Dashboard' %></a>
                 <% } else { %>
@@ -158,15 +160,15 @@
             </div>
             <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
                 <div class="text-center">
-                    <div class="text-4xl sm:text-5xl font-extrabold text-white mb-2">250+</div>
+                    <div class="text-4xl sm:text-5xl font-extrabold text-white mb-2"><%= infoDesa ? '✓' : '1' %></div>
                     <div class="text-sky-200 text-sm font-medium">Desa Terdaftar</div>
                 </div>
                 <div class="text-center">
-                    <div class="text-4xl sm:text-5xl font-extrabold text-white mb-2">50K+</div>
+                    <div class="text-4xl sm:text-5xl font-extrabold text-white mb-2"><%= totalPenduduk || 0 %></div>
                     <div class="text-sky-200 text-sm font-medium">Data Penduduk</div>
                 </div>
                 <div class="text-center">
-                    <div class="text-4xl sm:text-5xl font-extrabold text-white mb-2">99%</div>
+                    <div class="text-4xl sm:text-5xl font-extrabold text-white mb-2"><%= infoDesa ? '✓' : '99%' %></div>
                     <div class="text-sky-200 text-sm font-medium">Akurasi Data</div>
                 </div>
                 <div class="text-center">
@@ -206,16 +208,15 @@
                     </div>
                     <p class="text-slate-400 mb-6 max-w-sm text-sm leading-relaxed">Platform digital terpadu untuk modernisasi pendataan penduduk desa dengan teknologi terdepan.</p>
                     <div class="flex space-x-3">
-                        <a href="#" class="w-9 h-9 bg-slate-800 rounded-lg flex items-center justify-center text-slate-400 hover:bg-sky-600 hover:text-white transition-all"><i class="fab fa-facebook-f text-sm"></i></a>
-                        <a href="#" class="w-9 h-9 bg-slate-800 rounded-lg flex items-center justify-center text-slate-400 hover:bg-sky-600 hover:text-white transition-all"><i class="fab fa-twitter text-sm"></i></a>
-                        <a href="#" class="w-9 h-9 bg-slate-800 rounded-lg flex items-center justify-center text-slate-400 hover:bg-sky-600 hover:text-white transition-all"><i class="fab fa-instagram text-sm"></i></a>
-                        <a href="#" class="w-9 h-9 bg-slate-800 rounded-lg flex items-center justify-center text-slate-400 hover:bg-sky-600 hover:text-white transition-all"><i class="fab fa-github text-sm"></i></a>
+                        <a href="https://github.com/fauzaro01/DataDesaKu" target="_blank" rel="noopener" class="w-9 h-9 bg-slate-800 rounded-lg flex items-center justify-center text-slate-400 hover:bg-sky-600 hover:text-white transition-all" aria-label="GitHub Repository"><i class="fab fa-github text-sm"></i></a>
+                        <a href="mailto:info@datadesaku.com" class="w-9 h-9 bg-slate-800 rounded-lg flex items-center justify-center text-slate-400 hover:bg-sky-600 hover:text-white transition-all" aria-label="Email"><i class="fas fa-envelope text-sm"></i></a>
                     </div>
                 </div>
                 <div>
                     <h3 class="font-semibold text-sm uppercase tracking-wider text-slate-300 mb-4">Navigasi</h3>
                     <ul class="space-y-2.5 text-sm text-slate-400">
                         <li><a href="/" class="hover:text-white transition-colors">Beranda</a></li>
+                        <li><a href="/tentang-desa" class="hover:text-white transition-colors">Tentang Desa</a></li>
                         <li><a href="/penduduk" class="hover:text-white transition-colors">Data Penduduk</a></li>
                         <li><a href="/auth/login" class="hover:text-white transition-colors">Login</a></li>
                         <li><a href="/auth/register" class="hover:text-white transition-colors">Registrasi</a></li>
@@ -236,6 +237,9 @@
         </div>
     </footer>
 
+    <script src="/js/dark-mode.js"></script>
+    <script src="/js/toast.js"></script>
+    <script src="/js/pwa.js"></script>
     <script>
         document.getElementById('mobile-menu-btn').addEventListener('click', function() {
             document.getElementById('mobile-menu').classList.toggle('hidden');

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <%- include('partials/_head') %>
+</head>
+<body class="bg-slate-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-card border-b border-white/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <a href="/" class="flex items-center space-x-3">
+                    <img src="/img/favicon.ico" alt="Logo" class="w-9 h-9 rounded-xl shadow-lg shadow-sky-200">
+                    <span class="text-lg font-bold text-slate-800">Data<span class="text-sky-600">DesaKu</span></span>
+                </a>
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="/" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-sky-600 hover:bg-sky-50 transition-all">Beranda</a>
+                    <a href="/tentang-desa" class="px-4 py-2 rounded-lg text-sm font-medium text-sky-600 bg-sky-50">Tentang Desa</a>
+                    <a href="/penduduk" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-sky-600 hover:bg-sky-50 transition-all">Data Penduduk</a>
+                    <div class="w-px h-6 bg-slate-200 mx-2"></div>
+                    <button id="dark-mode-toggle" type="button" class="w-8 h-8 rounded-lg text-slate-600 hover:text-sky-600 hover:bg-sky-50 transition flex items-center justify-center" title="Toggle dark mode">
+                        <i class="fas fa-moon text-sm"></i>
+                    </button>
+                    <% if (user) { %>
+                        <% if (user.role === 'ADMIN') { %>
+                            <a href="/admin" class="btn-primary text-sm px-4 py-2"><i class="fas fa-shield-halved mr-2"></i>Admin Panel</a>
+                        <% } else { %>
+                            <a href="/dashboard" class="btn-primary text-sm px-4 py-2"><i class="fas fa-grid-2 mr-2"></i>Dashboard</a>
+                        <% } %>
+                    <% } else { %>
+                        <a href="/auth/login" class="btn-secondary text-sm px-4 py-2">Masuk</a>
+                        <a href="/auth/register" class="btn-primary text-sm px-4 py-2">Daftar</a>
+                    <% } %>
+                </div>
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition">
+                    <i class="fas fa-bars text-lg"></i>
+                </button>
+            </div>
+            <div id="mobile-menu" class="hidden md:hidden pb-4 space-y-1">
+                <a href="/" class="block px-4 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">Beranda</a>
+                <a href="/tentang-desa" class="block px-4 py-2.5 rounded-lg text-sm font-medium text-sky-600 bg-sky-50">Tentang Desa</a>
+                <a href="/penduduk" class="block px-4 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">Data Penduduk</a>
+                <button id="dark-mode-toggle-mobile" type="button" class="block w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100" onclick="document.getElementById('dark-mode-toggle').click()">
+                    <i class="fas fa-moon mr-2 text-sm"></i>Mode Gelap
+                </button>
+                <% if (user) { %>
+                    <a href="<%= user.role === 'ADMIN' ? '/admin' : '/dashboard' %>" class="block px-4 py-2.5 rounded-lg text-sm font-medium text-white bg-sky-600 text-center"><%= user.role === 'ADMIN' ? 'Admin Panel' : 'Dashboard' %></a>
+                <% } else { %>
+                    <a href="/auth/login" class="block px-4 py-2.5 rounded-lg text-sm font-medium text-sky-600 border border-sky-200 text-center">Masuk</a>
+                    <a href="/auth/register" class="block px-4 py-2.5 rounded-lg text-sm font-medium text-white bg-sky-600 text-center">Daftar</a>
+                <% } %>
+            </div>
+        </div>
+    </nav>
+
+    <% if (infoDesa) { %>
+    <!-- Hero Section -->
+    <section class="relative pt-32 pb-16 sm:pt-40 sm:pb-20 overflow-hidden">
+        <div class="absolute inset-0 -z-10">
+            <div class="absolute top-20 left-10 w-72 h-72 bg-sky-200 rounded-full blur-3xl opacity-30 animate-float"></div>
+            <div class="absolute bottom-10 right-10 w-96 h-96 bg-purple-200 rounded-full blur-3xl opacity-20 animate-float" style="animation-delay:-3s"></div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="text-center max-w-4xl mx-auto animate-fade-in">
+                <div class="inline-flex items-center px-4 py-1.5 bg-sky-50 border border-sky-100 text-sky-700 rounded-full text-sm font-medium mb-8">
+                    <i class="fas fa-map-location-dot mr-2"></i>Profil Desa
+                </div>
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 mb-4 leading-tight tracking-tight">
+                    <%= infoDesa.namaDesa %>
+                </h1>
+                <p class="text-lg sm:text-xl text-slate-500 mb-2">
+                    Kecamatan <%= infoDesa.kecamatan %>, Kabupaten <%= infoDesa.kabupaten %>
+                </p>
+                <p class="text-slate-400 text-sm">Provinsi <%= infoDesa.provinsi %><% if (infoDesa.kodePos) { %> &middot; Kode Pos <%= infoDesa.kodePos %><% } %></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Info Cards -->
+    <section class="pb-16 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 animate-slide-up">
+                <div class="card p-6 text-center">
+                    <div class="w-12 h-12 bg-sky-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-map-pin text-sky-600 text-lg"></i>
+                    </div>
+                    <p class="text-xs text-slate-500 font-medium mb-1">Kecamatan</p>
+                    <p class="text-lg font-bold text-slate-900"><%= infoDesa.kecamatan %></p>
+                </div>
+                <div class="card p-6 text-center">
+                    <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-building-columns text-purple-600 text-lg"></i>
+                    </div>
+                    <p class="text-xs text-slate-500 font-medium mb-1">Kabupaten</p>
+                    <p class="text-lg font-bold text-slate-900"><%= infoDesa.kabupaten %></p>
+                </div>
+                <div class="card p-6 text-center">
+                    <div class="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-mountain-sun text-emerald-600 text-lg"></i>
+                    </div>
+                    <p class="text-xs text-slate-500 font-medium mb-1">Provinsi</p>
+                    <p class="text-lg font-bold text-slate-900"><%= infoDesa.provinsi %></p>
+                </div>
+                <div class="card p-6 text-center">
+                    <div class="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-landmark text-amber-600 text-lg"></i>
+                    </div>
+                    <p class="text-xs text-slate-500 font-medium mb-1">Kepala Desa</p>
+                    <p class="text-lg font-bold text-slate-900"><%= infoDesa.kepalaDesa %></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Alamat & Kontak -->
+    <section class="pb-16 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Alamat Kantor -->
+                <div class="card p-7">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 bg-sky-100 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-location-dot text-sky-600"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800">Alamat Kantor</h3>
+                    </div>
+                    <p class="text-slate-500 text-sm leading-relaxed"><%= infoDesa.alamatKantor %></p>
+                </div>
+                <!-- Kontak -->
+                <div class="card p-7">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-phone text-purple-600"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800">Kontak</h3>
+                    </div>
+                    <div class="space-y-3 text-sm">
+                        <% if (infoDesa.noTelepon) { %>
+                        <div class="flex items-center gap-3 text-slate-500">
+                            <i class="fas fa-phone text-slate-400 w-4"></i>
+                            <span><%= infoDesa.noTelepon %></span>
+                        </div>
+                        <% } %>
+                        <% if (infoDesa.email) { %>
+                        <div class="flex items-center gap-3 text-slate-500">
+                            <i class="fas fa-envelope text-slate-400 w-4"></i>
+                            <a href="mailto:<%= infoDesa.email %>" class="text-sky-600 hover:text-sky-700 transition"><%= infoDesa.email %></a>
+                        </div>
+                        <% } %>
+                        <% if (infoDesa.website) { %>
+                        <div class="flex items-center gap-3 text-slate-500">
+                            <i class="fas fa-globe text-slate-400 w-4"></i>
+                            <a href="<%= infoDesa.website %>" target="_blank" class="text-sky-600 hover:text-sky-700 transition"><%= infoDesa.website %></a>
+                        </div>
+                        <% } %>
+                        <% if (!infoDesa.noTelepon && !infoDesa.email && !infoDesa.website) { %>
+                        <p class="text-slate-400 text-sm">Belum ada informasi kontak</p>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Detail Wilayah & Deskripsi -->
+    <section class="pb-20 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Deskripsi -->
+                <div class="card p-7">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-info-circle text-emerald-600"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800">Tentang Desa</h3>
+                    </div>
+                    <% if (infoDesa.deskripsi) { %>
+                    <p class="text-slate-500 text-sm leading-relaxed"><%= infoDesa.deskripsi %></p>
+                    <% } else { %>
+                    <p class="text-slate-400 text-sm italic">Belum ada deskripsi desa</p>
+                    <% } %>
+                </div>
+                <!-- Data Wilayah -->
+                <div class="card p-7">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 bg-amber-100 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-chart-area text-amber-600"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800">Data Wilayah</h3>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="text-center p-4 bg-slate-50 rounded-xl">
+                            <p class="text-2xl font-bold text-sky-600"><%= infoDesa.luasWilayah || '-' %></p>
+                            <p class="text-xs text-slate-500 mt-1">Luas (km&sup2;)</p>
+                        </div>
+                        <div class="text-center p-4 bg-slate-50 rounded-xl">
+                            <p class="text-2xl font-bold text-purple-600"><%= infoDesa.jumlahDusun || '-' %></p>
+                            <p class="text-xs text-slate-500 mt-1">Jumlah Dusun</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <% } else { %>
+    <!-- No InfoDesa Placeholder -->
+    <section class="pt-32 pb-20 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mx-auto text-center animate-fade-in">
+            <div class="w-20 h-20 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                <i class="fas fa-map-location-dot text-slate-300 text-3xl"></i>
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 mb-4">Tentang Desa</h1>
+            <p class="text-slate-500 text-lg mb-8">Informasi desa belum tersedia. Admin dapat mengatur informasi desa melalui panel admin.</p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="/" class="btn-secondary text-base px-8 py-3.5 flex items-center justify-center">
+                    <i class="fas fa-arrow-left mr-2"></i>Kembali ke Beranda
+                </a>
+            </div>
+        </div>
+    </section>
+    <% } %>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-white pt-16 pb-8 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="flex items-center space-x-3">
+                    <img src="/img/favicon.ico" alt="Logo" class="w-9 h-9 rounded-xl">
+                    <span class="font-bold">DataDesaKu</span>
+                </div>
+                <div class="flex gap-6 text-sm text-slate-400">
+                    <a href="/" class="hover:text-white transition">Beranda</a>
+                    <a href="/tentang-desa" class="hover:text-white transition">Tentang Desa</a>
+                    <a href="/penduduk" class="hover:text-white transition">Data Penduduk</a>
+                    <a href="/auth/login" class="hover:text-white transition">Login</a>
+                </div>
+            </div>
+            <div class="border-t border-slate-800 mt-8 pt-6 text-center text-sm text-slate-500">
+                <p>&copy; 2026 DataDesaKu. Seluruh hak cipta dilindungi.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/js/dark-mode.js"></script>
+    <script src="/js/toast.js"></script>`n    <script src="/js/pwa.js"></script>
+    <script>
+        document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+    </script>
+</body>
+</html>

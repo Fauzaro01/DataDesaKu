@@ -1,13 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><%= title %></title>
-    <link href="/tailwind.css" rel="stylesheet">
-    <link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <%- include('../../partials/_head') %>
 </head>
 <body class="bg-slate-50 min-h-screen">
     <!-- Admin Nav -->
@@ -21,23 +15,16 @@
                 <span class="badge bg-sky-100 text-sky-700">ADMIN</span>
             </div>
             <div class="flex items-center gap-3">
+                <button id="dark-mode-toggle" type="button" class="w-8 h-8 rounded-lg text-slate-600 hover:text-sky-600 hover:bg-sky-50 transition flex items-center justify-center" title="Toggle dark mode">
+                    <i class="fas fa-moon text-sm"></i>
+                </button>
                 <a href="/admin" class="text-xs text-slate-500 hover:text-sky-600 transition hidden sm:inline"><i class="fas fa-home mr-1"></i>Dashboard</a>
-                <form action="/auth/logout" method="POST"><button type="submit" class="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center text-red-500 hover:bg-red-100 transition"><i class="fas fa-right-from-bracket text-xs"></i></button></form>
+                <form action="/auth/logout" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center text-red-500 hover:bg-red-100 transition"><i class="fas fa-right-from-bracket text-xs"></i></button></form>
             </div>
         </div>
     </nav>
 
     <div class="pt-24 pb-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 animate-fade-in">
-        <!-- Flash -->
-        <% if (messages && messages.success) { %><div class="flash-success mb-6"><i class="fas fa-circle-check mr-2"></i><%= messages.success %></div><% } %>
-        <% if (messages && messages.error) { %><div class="flash-error mb-6"><i class="fas fa-circle-exclamation mr-2"></i><%= messages.error %></div><% } %>
-
-        <!-- Header -->
-        <div class="flex items-center gap-2 text-sm text-slate-400 mb-1">
-            <a href="/admin" class="hover:text-sky-600">Dashboard</a>
-            <i class="fas fa-chevron-right text-[10px]"></i>
-            <span class="text-slate-600">Kartu Penduduk</span>
-        </div>
         <h1 class="text-2xl font-bold text-slate-900 mb-6">Manajemen Kartu Penduduk</h1>
 
         <!-- Stats -->
@@ -110,6 +97,7 @@
                                 <td class="px-5 py-3.5 font-mono text-xs text-emerald-600 hidden md:table-cell"><i class="fas fa-microchip mr-1"></i><%= p.uidKartu %></td>
                                 <td class="px-5 py-3.5 text-right">
                                     <form action="/admin/kartu/hapus/<%= p.id %>" method="POST" onsubmit="return confirm('Hapus kartu dari <%= p.nama %>?')">
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                         <button type="submit" class="text-xs text-red-500 hover:text-red-700 font-medium"><i class="fas fa-unlink mr-1"></i>Lepas</button>
                                     </form>
                                 </td>
@@ -158,7 +146,10 @@
             <% } %>
         </div>
     </div>
+    </div>
 
+    <script src="/js/dark-mode.js"></script>
+    <script src="/js/toast.js"></script>`n    <script src="/js/pwa.js"></script>
     <script>
     function switchTab(n){
         document.getElementById('tab1').classList.toggle('hidden',n!==1);

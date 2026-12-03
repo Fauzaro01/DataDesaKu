@@ -1,7 +1,9 @@
-const passport = require("passport");
-const LocalStrategy = require("passport-local").Strategy;
-const bcrypt = require("bcryptjs");
-const prisma = require("../lib/prisma");
+const passport = require('passport');
+const LocalStrategy = require('passport-local').Strategy;
+const bcrypt = require('bcryptjs');
+const prisma = require('../lib/prisma');
+const { AuthError } = require('../lib/errors');
+const { updateLastLogin } = require('../lib/services/userService');
 
 // Serialize user untuk session
 passport.serializeUser((user, done) => {
@@ -32,8 +34,8 @@ passport.deserializeUser(async (id, done) => {
 passport.use(
   new LocalStrategy(
     {
-      usernameField: "email",
-      passwordField: "password",
+      usernameField: 'email',
+      passwordField: 'password',
     },
     async (email, password, done) => {
       try {
@@ -43,24 +45,21 @@ passport.use(
         });
 
         if (!user) {
-          return done(null, false, { message: "Email tidak ditemukan" });
+          return done(new AuthError('Email tidak ditemukan', 401, 'USER_NOT_FOUND'));
         }
 
         if (!user.isActive) {
-          return done(null, false, { message: "Akun tidak aktif" });
+          return done(new AuthError('Akun tidak aktif', 403, 'ACCOUNT_INACTIVE'));
         }
 
         // Verifikasi password
         const isValidPassword = await bcrypt.compare(password, user.password);
         if (!isValidPassword) {
-          return done(null, false, { message: "Password salah" });
+          return done(new AuthError('Password salah', 401, 'INVALID_PASSWORD'));
         }
 
         // Update last login
-        await prisma.user.update({
-          where: { id: user.id },
-          data: { lastLogin: new Date() },
-        });
+        await updateLastLogin(user.id);
 
         return done(null, {
           id: user.id,
@@ -81,32 +80,33 @@ const ensureAuthenticated = (req, res, next) => {
   if (req.isAuthenticated()) {
     return next();
   }
-  req.flash("error", "Silakan login terlebih dahulu");
-  res.redirect("/auth/login");
+  req.flash('error', 'Silakan login terlebih dahulu');
+  res.redirect('/auth/login');
 };
 
 // Middleware untuk mengecek role admin
 const ensureAdmin = (req, res, next) => {
-  if (req.isAuthenticated() && req.user.role === "ADMIN") {
+  if (req.isAuthenticated() && req.user.role === 'ADMIN') {
     return next();
   }
-  req.flash("error", "Akses ditolak. Diperlukan role admin");
-  res.redirect("/");
+  req.flash('error', 'Akses ditolak. Diperlukan role admin');
+  res.redirect('/');
 };
 
 const ensureUser = (req, res, next) => {
-  if (req.isAuthenticated() && req.user.role === "USER") {
+  if (req.isAuthenticated() && req.user.role === 'USER') {
     return next();
   }
-  req.flash("error", "Akses ditolak. Diperlukan role user");
-  res.redirect("/admin/dashboard");
+  req.flash('error', 'Akses ditolak. Diperlukan role user');
+  res.redirect('/admin');
 };
+
 // Middleware untuk mengecek apakah user belum login (untuk halaman login/register)
 const ensureGuest = (req, res, next) => {
   if (!req.isAuthenticated()) {
     return next();
   }
-  res.redirect("/dashboard");
+  res.redirect('/dashboard');
 };
 
 module.exports = {

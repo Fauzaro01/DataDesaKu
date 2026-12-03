@@ -1,0 +1,82 @@
+# =============================================
+# DataDesaKu - Docker Compose Configuration
+# =============================================
+
+version: '3.8'
+
+services:
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: datadesaku-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-datadesaku_root}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-datadesaku}
+      MYSQL_USER: ${MYSQL_USER:-datadesaku}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-datadesaku_pass}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - datadesaku-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-datadesaku_root}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Node.js Application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: datadesaku-app
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: mysql://${MYSQL_USER:-datadesaku}:${MYSQL_PASSWORD:-datadesaku_pass}@mysql:3306/${MYSQL_DATABASE:-datadesaku}
+      SESSION_SECRET: ${SESSION_SECRET:-change-this-secret-in-production}
+      IOT_API_KEY: ${IOT_API_KEY:-change-this-api-key-in-production}
+    ports:
+      - "3000:3000"
+    volumes:
+      - upload_data:/app/public/img/upload
+    networks:
+      - datadesaku-network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Adminer - Database Web UI (optional)
+  adminer:
+    image: adminer:latest
+    container_name: datadesaku-adminer
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      ADMINER_DEFAULT_SERVER: mysql
+    ports:
+      - "8080:8080"
+    networks:
+      - datadesaku-network
+
+volumes:
+  mysql_data:
+    driver: local
+  upload_data:
+    driver: local
+
+networks:
+  datadesaku-network:
+    driver: bridge

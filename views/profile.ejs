@@ -1,13 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><%= title %></title>
-    <link href="/tailwind.css" rel="stylesheet">
-    <link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <%- include('partials/_head') %>
 </head>
 <body class="bg-slate-50 min-h-screen">
     <!-- Nav -->
@@ -18,8 +12,11 @@
                 <span class="text-lg font-bold text-slate-800">Data<span class="text-sky-600">DesaKu</span></span>
             </a>
             <div class="flex items-center gap-4">
+                <button id="dark-mode-toggle" type="button" class="w-8 h-8 rounded-lg text-slate-600 hover:text-sky-600 hover:bg-sky-50 transition flex items-center justify-center" title="Toggle dark mode">
+                    <i class="fas fa-moon text-sm"></i>
+                </button>
                 <a href="<%= user.role === 'ADMIN' ? '/admin' : '/dashboard' %>" class="text-sm text-sky-600 hover:text-sky-700 font-medium"><i class="fas fa-arrow-left mr-1"></i>Dashboard</a>
-                <form action="/auth/logout" method="POST"><button type="submit" class="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center text-red-500 hover:bg-red-100 transition"><i class="fas fa-right-from-bracket text-xs"></i></button></form>
+                <form action="/auth/logout" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center text-red-500 hover:bg-red-100 transition"><i class="fas fa-right-from-bracket text-xs"></i></button></form>
             </div>
         </div>
     </nav>
@@ -44,7 +41,8 @@
             </div>
 
             <!-- Edit Name Form -->
-            <form action="/auth/profile/edit" method="POST" class="mb-6">
+            <form action="/auth/profile/edit" method="POST" class="mb-6" data-loading>
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                 <label class="block text-sm font-semibold text-slate-700 mb-2">Nama Lengkap</label>
                 <div class="flex gap-3">
                     <input type="text" name="nama" value="<%= user.nama %>" class="form-input flex-1" required>
@@ -57,7 +55,8 @@
         <div class="card p-8">
             <h3 class="text-lg font-bold text-slate-900 mb-1">Ubah Kata Sandi</h3>
             <p class="text-sm text-slate-500 mb-6">Pastikan kata sandi baru minimal 6 karakter</p>
-            <form action="/auth/profile/password" method="POST" class="space-y-4">
+            <form action="/auth/profile/change-password" method="POST" class="space-y-4" data-loading>
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-2">Kata Sandi Saat Ini</label>
                     <div class="relative">
@@ -85,6 +84,8 @@
         </div>
     </div>
 
+    <script src="/js/dark-mode.js"></script>
+    <script src="/js/toast.js"></script>`n    <script src="/js/pwa.js"></script>
     <script>
     function togglePw(btn){const i=btn.previousElementSibling||btn.parentElement.querySelector('input');if(i.type==='password'){i.type='text';btn.innerHTML='<i class="fas fa-eye-slash text-sm"></i>'}else{i.type='password';btn.innerHTML='<i class="fas fa-eye text-sm"></i>'}}
     const np=document.getElementById('newPw'),cp=document.getElementById('confirmPw'),pm=document.getElementById('pwMatch'),pb=document.getElementById('pwBtn');

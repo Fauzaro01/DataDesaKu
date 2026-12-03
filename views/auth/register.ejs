@@ -1,13 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><%= title %></title>
-    <link href="/tailwind.css" rel="stylesheet">
-    <link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <%- include('../partials/_head') %>
 </head>
 <body class="bg-slate-50 min-h-screen flex flex-col">
     <nav class="bg-white/80 backdrop-blur-md border-b border-slate-100">
@@ -17,6 +11,9 @@
                 <span class="font-bold text-slate-800">Data<span class="text-sky-600">DesaKu</span></span>
             </a>
             <div class="flex items-center gap-3 text-sm">
+                <button id="dark-mode-toggle" type="button" class="w-8 h-8 rounded-lg text-slate-600 hover:text-sky-600 hover:bg-sky-50 transition flex items-center justify-center" title="Toggle dark mode">
+                    <i class="fas fa-moon text-sm"></i>
+                </button>
                 <a href="/auth/login" class="text-slate-500 hover:text-sky-600 font-medium transition">Login</a>
                 <a href="/" class="text-slate-500 hover:text-sky-600 font-medium transition">Beranda</a>
             </div>
@@ -38,14 +35,10 @@
                 <p class="text-slate-500 text-sm">Bergabunglah dengan sistem DataDesaKu</p>
             </div>
 
-            <% if (messages.error && messages.error.length > 0) { %>
-                <div class="flash-error mb-5 flex items-start gap-3"><i class="fas fa-circle-exclamation text-red-500 mt-0.5"></i><div class="text-sm"><% messages.error.forEach(e => { %><p><%= e %></p><% }) %></div></div>
-            <% } %>
-            <% if (messages.success && messages.success.length > 0) { %>
-                <div class="flash-success mb-5 flex items-start gap-3"><i class="fas fa-circle-check text-emerald-500 mt-0.5"></i><div class="text-sm"><% messages.success.forEach(s => { %><p><%= s %></p><% }) %></div></div>
-            <% } %>
+            <%- include('../partials/_flash-messages') %>
 
-            <form id="regForm" action="/auth/register" method="POST" class="card p-6 sm:p-8 hover:shadow-none space-y-5">
+            <form id="regForm" action="/auth/register" method="POST" class="card p-6 sm:p-8 hover:shadow-none space-y-5" data-loading>
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                 <div>
                     <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Nama Lengkap</label>
                     <div class="relative">
@@ -102,6 +95,8 @@
         </div>
     </div>
 
+    <script src="/js/dark-mode.js"></script>
+    <script src="/js/toast.js"></script>`n    <script src="/js/pwa.js"></script>
     <script>
         function togglePw(id) { const f=document.getElementById(id); const e=document.getElementById(id+'-eye'); f.type=f.type==='password'?'text':'password'; e.classList.toggle('fa-eye'); e.classList.toggle('fa-eye-slash'); }
         document.getElementById('confirmPassword').addEventListener('input', function() {

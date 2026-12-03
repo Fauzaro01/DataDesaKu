@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <%- include('../../partials/_head') %>
+</head>
+<body class="bg-slate-50 min-h-screen">
+    <!-- Admin Nav -->
+    <nav class="fixed top-0 w-full z-50 bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <a href="/admin" class="flex items-center space-x-2">
+                    <img src="/img/favicon.ico" alt="Logo" class="w-9 h-9 rounded-xl">
+                    <span class="text-lg font-bold text-slate-800">Data<span class="text-sky-600">DesaKu</span></span>
+                </a>
+                <span class="badge bg-sky-100 text-sky-700">ADMIN</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <button id="dark-mode-toggle" type="button" class="w-8 h-8 rounded-lg text-slate-600 hover:text-sky-600 hover:bg-sky-50 transition flex items-center justify-center" title="Toggle dark mode">
+                    <i class="fas fa-moon text-sm"></i>
+                </button>
+                <a href="/admin" class="text-xs text-slate-500 hover:text-sky-600 transition hidden sm:inline"><i class="fas fa-home mr-1"></i>Dashboard</a>
+                <a href="/profile" class="w-8 h-8 bg-sky-100 rounded-lg flex items-center justify-center text-sky-600 hover:bg-sky-200 transition"><i class="fas fa-user text-xs"></i></a>
+                <form action="/auth/logout" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center text-red-500 hover:bg-red-100 transition"><i class="fas fa-right-from-bracket text-xs"></i></button></form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12">
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-800">Penduduk Terhapus</h1>
+                <p class="text-sm text-slate-500 mt-1">Data penduduk yang telah dihapus (soft delete)</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="/admin/penduduk" class="btn-secondary text-xs px-3 py-2">
+                    <i class="fas fa-arrow-left mr-1"></i>Kembali
+                </a>
+            </div>
+        </div>
+
+        <!-- Flash Messages -->
+        <%- include('../../partials/_flash-messages') %>
+
+        <!-- Info -->
+        <div class="card p-4 mb-6 flex items-center gap-3 bg-amber-50 border border-amber-200">
+            <i class="fas fa-triangle-exclamation text-amber-500"></i>
+            <p class="text-sm text-amber-700">Data di sini dapat dipulihkan atau dihapus secara permanen. Penghapusan permanen tidak dapat dibatalkan.</p>
+        </div>
+
+        <!-- Table -->
+        <div class="card overflow-hidden">
+            <% if (penduduk.length > 0) { %>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200">
+                            <th class="text-left px-5 py-3.5 font-semibold text-slate-600 text-xs uppercase tracking-wider">Penduduk</th>
+                            <th class="text-left px-5 py-3.5 font-semibold text-slate-600 text-xs uppercase tracking-wider">NIK</th>
+                            <th class="text-left px-5 py-3.5 font-semibold text-slate-600 text-xs uppercase tracking-wider hidden md:table-cell">Dihapus Pada</th>
+                            <th class="text-left px-5 py-3.5 font-semibold text-slate-600 text-xs uppercase tracking-wider hidden lg:table-cell">Kartu</th>
+                            <th class="text-right px-5 py-3.5 font-semibold text-slate-600 text-xs uppercase tracking-wider">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <% penduduk.forEach(p => { %>
+                        <tr class="hover:bg-slate-50/50 transition">
+                            <td class="px-5 py-4">
+                                <div class="flex items-center gap-3">
+                                    <% if (p.foto) { %>
+                                    <img src="/img/upload/<%= p.foto %>" alt="" class="w-9 h-9 rounded-lg object-cover">
+                                    <% } else { %>
+                                    <div class="w-9 h-9 bg-slate-100 rounded-lg flex items-center justify-center text-slate-400 font-bold text-xs"><%= p.nama.charAt(0) %></div>
+                                    <% } %>
+                                    <div>
+                                        <p class="font-semibold text-slate-800"><%= p.nama %></p>
+                                        <p class="text-xs text-slate-400"><%= p.jenisKelamin === 'LAKI_LAKI' ? 'Laki-laki' : 'Perempuan' %> · <%= p.pekerjaan %></p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-5 py-4 font-mono text-xs text-slate-600"><%= p.nik %></td>
+                            <td class="px-5 py-4 text-slate-600 hidden md:table-cell text-xs">
+                                <%= p.deletedAt ? new Date(p.deletedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-' %>
+                            </td>
+                            <td class="px-5 py-4 hidden lg:table-cell">
+                                <% if (p.uidKartu) { %>
+                                <span class="badge bg-emerald-100 text-emerald-700 text-[10px]"><i class="fas fa-id-card mr-1"></i>Terdaftar</span>
+                                <% } else { %>
+                                <span class="badge bg-slate-100 text-slate-500 text-[10px]">Belum Ada</span>
+                                <% } %>
+                            </td>
+                            <td class="px-5 py-4 text-right">
+                                <div class="flex items-center justify-end gap-1.5">
+                                    <!-- Restore -->
+                                    <form action="/admin/penduduk/<%= p.id %>/restore" method="POST" onsubmit="return confirm('Pulihkan data <%= p.nama %>?')">
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                        <button type="submit" class="w-8 h-8 bg-emerald-50 rounded-lg flex items-center justify-center text-emerald-600 hover:bg-emerald-100 transition" title="Pulihkan"><i class="fas fa-rotate-left text-xs"></i></button>
+                                    </form>
+                                    <!-- Permanent Delete -->
+                                    <form action="/admin/penduduk/<%= p.id %>/permanent-delete" method="POST" onsubmit="return confirm('PERINGATAN: Hapus permanen data <%= p.nama %>? Tindakan ini TIDAK DAPAT dibatalkan!')">
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                        <button type="submit" class="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center text-red-500 hover:bg-red-100 transition" title="Hapus Permanen"><i class="fas fa-fire text-xs"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+            <% } else { %>
+            <div class="text-center py-16">
+                <div class="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-4"><i class="fas fa-trash-can text-slate-300 text-2xl"></i></div>
+                <p class="text-slate-500 font-medium mb-1">Sampah kosong</p>
+                <p class="text-sm text-slate-400 mb-4">Tidak ada data penduduk yang dihapus</p>
+                <a href="/admin/penduduk" class="btn-secondary text-sm inline-flex items-center gap-2"><i class="fas fa-arrow-left"></i> Kembali ke Data Penduduk</a>
+            </div>
+            <% } %>
+
+            <!-- Pagination -->
+            <% if (totalPages > 1) { %>
+            <div class="flex items-center justify-between px-5 py-4 border-t border-slate-100">
+                <p class="text-xs text-slate-500">Halaman <strong><%= currentPage %></strong> dari <strong><%= totalPages %></strong> · <strong><%= total %></strong> data terhapus</p>
+                <div class="flex gap-1.5">
+                    <% if (currentPage > 1) { %>
+                    <a href="/admin/penduduk/trash?page=<%= currentPage - 1 %>" class="btn-secondary text-xs px-3 py-1.5"><i class="fas fa-chevron-left mr-1"></i>Prev</a>
+                    <% } %>
+                    <% if (currentPage < totalPages) { %>
+                    <a href="/admin/penduduk/trash?page=<%= currentPage + 1 %>" class="btn-secondary text-xs px-3 py-1.5">Next<i class="fas fa-chevron-right ml-1"></i></a>
+                    <% } %>
+                </div>
+            </div>
+            <% } %>
+        </div>
+    </div>
+    <script src="/js/dark-mode.js"></script>
+    <script src="/js/toast.js"></script>`n    <script src="/js/pwa.js"></script>
+</body>
+</html>
