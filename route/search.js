@@ -66,7 +66,7 @@ router.get('/search/penduduk', userLimiter, async (req, res, next) => {
       sort: sortArray,
       page: pageNum,
       limit: Math.min(limitNum, 100),
-      attributesToRetrieve: ['id', 'nik', 'nama', 'alamat', 'jenisKelamin', 'agama', 'pekerjaan', 'foto', 'createdAt'],
+      attributesToRetrieve: ['id', 'nama', 'alamat', 'jenisKelamin', 'agama', 'pekerjaan', 'foto', 'createdAt'],
     });
 
     // Get facets if requested

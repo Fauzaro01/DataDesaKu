@@ -36,8 +36,7 @@ ALTER TABLE `penduduk` ADD COLUMN `desaId` INT NOT NULL DEFAULT 1;
 ALTER TABLE `penduduk` ADD CONSTRAINT `penduduk_desaId_fkey` FOREIGN KEY (`desaId`) REFERENCES `desa`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 CREATE INDEX `penduduk_desaId_idx` ON `penduduk`(`desaId`);
 
--- Update existing index to include desaId
-DROP INDEX `penduduk_deletedAt_uidKartu_idx` ON `penduduk`;
+-- Create composite index including desaId
 CREATE INDEX `penduduk_desaId_deletedAt_uidKartu_idx` ON `penduduk`(`desaId`, `deletedAt`, `uidKartu`);
 
 -- Add desaId to pengajuan_penduduk table

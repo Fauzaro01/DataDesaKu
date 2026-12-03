@@ -32,8 +32,7 @@ if (!process.env.SESSION_SECRET) {
     '[WARNING] SESSION_SECRET tidak diset di .env! Menggunakan default (tidak aman untuk production).',
   );
 }
-app.use(
-  session({
+const sessionMiddleware = session({
     secret:
       process.env.SESSION_SECRET ||
       'datadesaku-secret-key-change-in-production',
@@ -45,10 +44,17 @@ app.use(
       sameSite: 'lax', // Cegah CSRF via cross-site request
       maxAge: 24 * 60 * 60 * 1000, // 24 jam
     },
-  }),
-);
+  });
 
-app.use(doubleCsrfProtection);
+app.use(sessionMiddleware);
+
+// Skip CSRF for IoT API-key endpoints
+app.use((req, res, next) => {
+  if (req.path === '/api/kartu/scan') {
+    return next();
+  }
+  return doubleCsrfProtection(req, res, next);
+});
 app.use(express.static(path.join(__dirname, 'public')));
 // Custom request logger with request ID
 app.use(requestLogger);
@@ -377,24 +383,33 @@ app.use(errorHandler);
 
 const PORT = process.env.PORT || 3000;
 
+// Share session & passport with Socket.IO for admin room auth
+io.engine.use(sessionMiddleware);
+io.engine.use(passport.initialize());
+io.engine.use(passport.session());
+
 // Socket.IO connection handling
 io.on('connection', (socket) => {
   console.log(`[WebSocket] Client connected: ${socket.id}`);
+  const isAdmin = socket.request.user && socket.request.user.role === 'ADMIN';
 
-  // Join admin rooms
+  // Join admin rooms (authenticated admins only)
   socket.on('join-admin-scan', () => {
+    if (!isAdmin) return;
     socket.join('admin-scan');
-    console.log(`[WebSocket] Client ${socket.id} joined admin-scan room`);
+    console.log(`[WebSocket] Admin ${socket.id} joined admin-scan room`);
   });
 
   socket.on('join-admin-kartu', () => {
+    if (!isAdmin) return;
     socket.join('admin-kartu');
-    console.log(`[WebSocket] Client ${socket.id} joined admin-kartu room`);
+    console.log(`[WebSocket] Admin ${socket.id} joined admin-kartu room`);
   });
 
   socket.on('join-admin-dashboard', () => {
+    if (!isAdmin) return;
     socket.join('admin-dashboard');
-    console.log(`[WebSocket] Client ${socket.id} joined admin-dashboard room`);
+    console.log(`[WebSocket] Admin ${socket.id} joined admin-dashboard room`);
   });
 
   socket.on('disconnect', () => {

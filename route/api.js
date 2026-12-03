@@ -2,6 +2,7 @@ const express = require('express');
 const NodeCache = require('node-cache');
 const prisma = require('../lib/prisma');
 const { apiKeyAuth } = require('../middleware/apiKeyAuth');
+const { ensureAuthenticated, ensureAdmin } = require('../config/passport');
 const { apiLimiter, iotScanLimiter } = require('../middleware/rateLimiter');
 const { ValidationError, NotFoundError } = require('../lib/errors');
 const { scanKartuValidation, assignKartuValidation } = require('../middleware/validators');
@@ -28,7 +29,7 @@ const handleApiValidationErrors = (req, res, next) => {
 router.use(apiLimiter);
 
 // GET /api/kartu - Mendapatkan semua data kartu
-router.get('/kartu', async (req, res, next) => {
+router.get('/kartu', ensureAuthenticated, ensureAdmin, async (req, res, next) => {
   try {
     // Check cache first
     const cacheKey = 'all_kartu_data';
@@ -107,7 +108,7 @@ router.post('/kartu/scan', iotScanLimiter, apiKeyAuth, scanKartuValidation, hand
 });
 
 // GET /api/kartu/pending - Mendapatkan kartu yang belum didaftarkan
-router.get('/kartu/pending', async (req, res, next) => {
+router.get('/kartu/pending', ensureAuthenticated, ensureAdmin, async (req, res, next) => {
   try {
     const pendingCards = await kartuService.getPendingCards(cache);
 

@@ -16,8 +16,6 @@ const STATIC_ASSETS = [
   '/manifest.json',
   '/tailwind.css',
   '/img/favicon.ico',
-  '/img/icon-192.png',
-  '/img/icon-512.png',
 ];
 
 // Cache strategies

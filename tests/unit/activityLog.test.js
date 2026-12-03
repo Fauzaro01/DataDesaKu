@@ -32,6 +32,7 @@ describe('ActivityLog', () => {
     expect(prisma.activityLog.create).toHaveBeenCalledWith({
       data: {
         userId: 1,
+        desaId: 1,
         action: 'CREATE',
         tableName: 'penduduk',
         recordId: '42',
@@ -54,6 +55,7 @@ describe('ActivityLog', () => {
     expect(prisma.activityLog.create).toHaveBeenCalledWith({
       data: {
         userId: null,
+        desaId: 1,
         action: 'LOGIN',
         tableName: 'users',
         recordId: null,
